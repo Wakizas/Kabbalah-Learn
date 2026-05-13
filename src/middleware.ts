@@ -49,10 +49,15 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  // Protect API routes (except auth callback and public routes)
+  // Protect API routes (except public routes)
+  const publicApiRoutes = ['/api/auth', '/api/setup']
+  const isPublicApi = publicApiRoutes.some(route =>
+    request.nextUrl.pathname.startsWith(route)
+  )
+
   if (
     request.nextUrl.pathname.startsWith('/api/') &&
-    !request.nextUrl.pathname.startsWith('/api/auth')
+    !isPublicApi
   ) {
     if (!user) {
       return NextResponse.json(

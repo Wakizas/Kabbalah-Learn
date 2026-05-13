@@ -39,7 +39,54 @@ export async function getCurrentProfile() {
     .eq('id', userId)
     .single()
   
-  if (error) throw error
+  if (error) {
+    // Profile doesn't exist yet — try to create it
+    if (error.code === 'PGRST116') {
+      const { data: authData } = await supabase.auth.getUser()
+      const newProfile = await ensureProfile(userId, authData.user?.email, authData.user?.user_metadata?.name)
+      if (newProfile) return newProfile
+    }
+    throw error
+  }
+  return data
+}
+
+/**
+ * Ensure a profile row exists for the given user ID.
+ * Uses the admin client to bypass RLS.
+ */
+async function ensureProfile(userId: string, email?: string, name?: string) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!supabaseUrl || !serviceRoleKey) return null
+
+  const adminClient = new (await import('@supabase/supabase-js')).createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+
+  const { data, error: insertError } = await adminClient
+    .from('profiles')
+    .insert({
+      id: userId,
+      email: email ?? '',
+      name: name ?? email?.split('@')[0] ?? '',
+      total_points: 0,
+      level: 'Novice',
+      is_admin: false,
+    })
+    .select()
+    .single()
+
+  if (insertError) {
+    // Profile might have been created concurrently — try to fetch it
+    const { data: existing } = await adminClient
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single()
+    return existing
+  }
+
   return data
 }
 
@@ -54,6 +101,16 @@ export async function getChapters() {
     .order('sort_order')
   
   if (error) throw error
+
+  // Fetch quiz counts per chapter
+  const { data: quizData } = await supabase
+    .from('quizzes')
+    .select('chapter_id')
+
+  const quizCountMap = new Map<number, number>()
+  for (const q of (quizData || [])) {
+    quizCountMap.set(q.chapter_id, (quizCountMap.get(q.chapter_id) || 0) + 1)
+  }
   
   // Build tree: filter top-level, attach children
   const topLevel = data.filter((c: { parent_id: number | null }) => c.parent_id === null)
@@ -70,7 +127,11 @@ export async function getChapters() {
   
   return topLevel.map((chapter: { id: number }) => ({
     ...chapter,
-    children: childrenMap.get(chapter.id) || [],
+    _count: { quizzes: quizCountMap.get(chapter.id) || 0 },
+    children: (childrenMap.get(chapter.id) || []).map((c: { id: number }) => ({
+      ...c,
+      _count: { quizzes: quizCountMap.get(c.id) || 0 },
+    })),
   }))
 }
 
@@ -91,8 +152,37 @@ export async function getChapter(id: number) {
     .select('*')
     .eq('parent_id', id)
     .order('sort_order')
+
+  // Get quizzes for this chapter
+  const { data: quizzes } = await supabase
+    .from('quizzes')
+    .select('*')
+    .eq('chapter_id', id)
+
+  // Get quiz counts for children
+  const childIds = (children || []).map((c: { id: number }) => c.id)
+  const quizCountMap = new Map<number, number>()
+  if (childIds.length > 0) {
+    const { data: childQuizData } = await supabase
+      .from('quizzes')
+      .select('chapter_id')
+      .in('chapter_id', childIds)
+    for (const q of (childQuizData || [])) {
+      quizCountMap.set(q.chapter_id, (quizCountMap.get(q.chapter_id) || 0) + 1)
+    }
+  }
+  // Also count quizzes for the chapter itself
+  const chapterQuizCount = (quizzes || []).length
   
-  return { ...data, children: children || [] }
+  return {
+    ...data,
+    _count: { quizzes: chapterQuizCount },
+    quizzes: quizzes || [],
+    children: (children || []).map((c: { id: number }) => ({
+      ...c,
+      _count: { quizzes: quizCountMap.get(c.id) || 0 },
+    })),
+  }
 }
 
 // ─── User Progress ─────────────────────────────────────────────────────────
@@ -775,6 +865,10 @@ export async function getUserData() {
   const { count: totalChapters } = await supabase
     .from('chapters')
     .select('*', { count: 'exact', head: true })
+
+  const { count: totalQuizzes } = await supabase
+    .from('quizzes')
+    .select('*', { count: 'exact', head: true })
   
   return {
     user: {
@@ -791,6 +885,7 @@ export async function getUserData() {
       chaptersRead: chaptersRead ?? 0,
       quizzesPassed: quizzesPassed ?? 0,
       totalChapters: totalChapters ?? 0,
+      totalQuizzes: totalQuizzes ?? 0,
     },
     badges: (userBadges || []).map((b: { badge: { id: string; name: string; description: string; icon: string }; earned_at: string }) => ({
       id: b.badge.id,

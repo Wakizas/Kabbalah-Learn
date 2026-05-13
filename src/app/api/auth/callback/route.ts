@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr'
+import { createClient } from '@supabase/supabase-js'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function GET(request: NextRequest) {
@@ -18,7 +19,6 @@ export async function GET(request: NextRequest) {
             return request.cookies.getAll()
           },
           setAll(cookiesToSet) {
-            // Set cookies on both the request and the response
             cookiesToSet.forEach(({ name, value }) =>
               request.cookies.set(name, value)
             )
@@ -30,12 +30,42 @@ export async function GET(request: NextRequest) {
       }
     )
 
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-    if (!error) {
+    const { error, data } = await supabase.auth.exchangeCodeForSession(code)
+    if (!error && data.user) {
+      // Auto-create profile if it doesn't exist
+      await ensureProfile(data.user.id, data.user.email, data.user.user_metadata?.name)
       return response
     }
   }
 
   // Redirect to home on error — the app will show the login page
   return NextResponse.redirect(`${origin}`)
+}
+
+async function ensureProfile(userId: string, email: string | undefined, name: string | undefined) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!supabaseUrl || !serviceRoleKey) return
+
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+
+  // Check if profile exists
+  const { data: existing } = await adminClient
+    .from('profiles')
+    .select('id')
+    .eq('id', userId)
+    .single()
+
+  if (!existing) {
+    await adminClient.from('profiles').insert({
+      id: userId,
+      email: email ?? '',
+      name: name ?? email?.split('@')[0] ?? '',
+      total_points: 0,
+      level: 'Novice',
+      is_admin: false,
+    })
+  }
 }

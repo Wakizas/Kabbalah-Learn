@@ -129,14 +129,21 @@ export default function Home() {
       name: user.user_metadata?.name ?? user.email?.split('@')[0] ?? null,
     })
 
+    // Ensure profile exists (auto-create if needed)
+    try {
+      await fetch('/api/auth/profile', { method: 'POST' })
+    } catch {
+      // Profile creation may fail silently — the user can still use the app
+    }
+
     // Fetch user profile data from Supabase
     try {
       const res = await fetch('/api/user')
       if (res.ok) {
         const data = await res.json()
-        setIsAdmin(data.user.isAdmin)
-        setUserPoints(data.user.totalPoints)
-        const level = getLevelForPoints(data.user.totalPoints)
+        setIsAdmin(data.user?.isAdmin ?? false)
+        setUserPoints(data.user?.totalPoints ?? 0)
+        const level = getLevelForPoints(data.user?.totalPoints ?? 0)
         setUserLevel(level.name)
       }
     } catch (err) {

@@ -3,6 +3,41 @@
  * that the frontend expects (matching the old Prisma schema).
  */
 
+// ─── Quiz mapping ─────────────────────────────────────────────────────────
+
+interface SupabaseQuiz {
+  id: number
+  chapter_id: number
+  question: string
+  options: string[] | string  // JSONB can be parsed or string
+  correct_answer: number
+  explanation: string
+}
+
+interface FrontendQuiz {
+  id: number
+  chapterId: number
+  question: string
+  options: string[]
+  correctAnswer: number
+  explanation: string
+}
+
+export function mapQuiz(q: SupabaseQuiz): FrontendQuiz {
+  return {
+    id: q.id,
+    chapterId: q.chapter_id,
+    question: q.question,
+    options: Array.isArray(q.options) ? q.options : JSON.parse(q.options as string),
+    correctAnswer: q.correct_answer,
+    explanation: q.explanation,
+  }
+}
+
+export function mapQuizzes(quizzes: SupabaseQuiz[]): FrontendQuiz[] {
+  return quizzes.map(mapQuiz)
+}
+
 // ─── Chapter mapping ─────────────────────────────────────────────────────
 
 interface SupabaseChapter {
@@ -14,6 +49,8 @@ interface SupabaseChapter {
   sort_order: number
   created_at: string
   children?: SupabaseChapter[]
+  _count?: { quizzes: number }
+  quizzes?: SupabaseQuiz[]
 }
 
 interface FrontendChapter {
@@ -26,6 +63,7 @@ interface FrontendChapter {
   createdAt: string
   children?: FrontendChapter[]
   _count?: { quizzes: number }
+  quizzes?: FrontendQuiz[]
 }
 
 export function mapChapter(ch: SupabaseChapter): FrontendChapter {
@@ -38,7 +76,8 @@ export function mapChapter(ch: SupabaseChapter): FrontendChapter {
     order: ch.sort_order,
     createdAt: ch.created_at,
     children: ch.children ? ch.children.map(mapChapter) : [],
-    _count: { quizzes: 0 },
+    _count: ch._count ?? { quizzes: 0 },
+    quizzes: ch.quizzes ? ch.quizzes.map(mapQuiz) : undefined,
   }
 }
 
@@ -104,39 +143,4 @@ export function mapProgress(p: SupabaseProgress): FrontendProgress {
 
 export function mapProgressList(progresses: SupabaseProgress[]): FrontendProgress[] {
   return progresses.map(mapProgress)
-}
-
-// ─── Quiz mapping ─────────────────────────────────────────────────────────
-
-interface SupabaseQuiz {
-  id: number
-  chapter_id: number
-  question: string
-  options: string[] | string  // JSONB can be parsed or string
-  correct_answer: number
-  explanation: string
-}
-
-interface FrontendQuiz {
-  id: number
-  chapterId: number
-  question: string
-  options: string[]
-  correctAnswer: number
-  explanation: string
-}
-
-export function mapQuiz(q: SupabaseQuiz): FrontendQuiz {
-  return {
-    id: q.id,
-    chapterId: q.chapter_id,
-    question: q.question,
-    options: Array.isArray(q.options) ? q.options : JSON.parse(q.options as string),
-    correctAnswer: q.correct_answer,
-    explanation: q.explanation,
-  }
-}
-
-export function mapQuizzes(quizzes: SupabaseQuiz[]): FrontendQuiz[] {
-  return quizzes.map(mapQuiz)
 }
