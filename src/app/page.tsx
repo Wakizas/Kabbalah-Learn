@@ -15,6 +15,7 @@ import DashboardView from '@/components/views/DashboardView'
 import FlashcardsView from '@/components/views/FlashcardsView'
 import AdminView from '@/components/views/AdminView'
 import { AuthView } from '@/components/views/AuthView'
+import { SetupView } from '@/components/views/SetupView'
 import type { User } from '@supabase/supabase-js'
 
 // ─── View mapping ────────────────────────────────────────────────────────────
@@ -28,6 +29,13 @@ const VIEW_MAP: Record<string, React.ComponentType> = {
   admin: AdminView,
 }
 
+// ─── Check if Supabase is configured ─────────────────────────────────────────
+
+function isSupabaseConfigured(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  return !!url && (url.startsWith('http://') || url.startsWith('https://'))
+}
+
 // ─── Main Page ───────────────────────────────────────────────────────────────
 
 export default function Home() {
@@ -38,9 +46,18 @@ export default function Home() {
   } = useAppStore()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [supabaseReady, setSupabaseReady] = useState(false)
 
   // ─── Supabase Auth State Listener ────────────────────────────────────────
   useEffect(() => {
+    // Check if Supabase is configured
+    if (!isSupabaseConfigured()) {
+      setSupabaseReady(false)
+      setLoading(false)
+      return
+    }
+
+    setSupabaseReady(true)
     const supabase = createClient()
 
     // Get initial session
@@ -135,6 +152,11 @@ export default function Home() {
         </motion.div>
       </div>
     )
+  }
+
+  // ─── Supabase not configured: show setup page ──────────────────────────────
+  if (!supabaseReady) {
+    return <SetupView />
   }
 
   // Error state
