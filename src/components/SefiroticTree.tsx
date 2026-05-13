@@ -98,20 +98,32 @@ function SephirahSphere({ sephirah, isSelected, onClick }: SephirahSphereProps) 
         />
       </mesh>
 
-      {/* Label */}
+      {/* Label - inside the sphere */}
       <Html
-        position={[0, 1.2, 0]}
+        position={[0, 0, 0]}
         center
-        distanceFactor={8}
+        distanceFactor={10}
         style={{ pointerEvents: 'none' }}
       >
-        <div className="flex flex-col items-center select-none">
-          <span className="text-white text-xs font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] whitespace-nowrap">
+        <div className="flex flex-col items-center justify-center select-none" style={{ width: '70px', height: '70px' }}>
+          <span
+            className="font-bold whitespace-nowrap leading-tight"
+            style={{
+              fontSize: '10px',
+              color: 'white',
+              textShadow: '0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.7)',
+            }}
+          >
             {sephirah.name}
           </span>
           <span
-            className="text-amber-200/80 text-lg drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-            style={{ fontFamily: 'serif' }}
+            className="leading-tight mt-0.5"
+            style={{
+              fontFamily: 'serif',
+              fontSize: '16px',
+              color: 'rgba(255,215,0,0.85)',
+              textShadow: '0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.7)',
+            }}
           >
             {sephirah.hebrewName}
           </span>
