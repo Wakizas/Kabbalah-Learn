@@ -59,10 +59,12 @@ async function ensureProfile(userId: string, email: string | undefined, name: st
     .single()
 
   if (!existing) {
+    const safeEmail = email ?? ''
+    const safeName = name ?? email?.split('@')[0] ?? 'Utilisateur'
     await adminClient.from('profiles').insert({
       id: userId,
-      email: email ?? '',
-      name: name ?? email?.split('@')[0] ?? '',
+      email: safeEmail,
+      name: safeName,
       total_points: 0,
       level: 'Novice',
       is_admin: false,

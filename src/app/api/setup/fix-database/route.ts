@@ -142,6 +142,14 @@ ALTER TABLE public.profiles ALTER COLUMN level SET DEFAULT 'Novice';
 ALTER TABLE public.profiles ALTER COLUMN is_admin SET DEFAULT false;
 ALTER TABLE public.profiles ALTER COLUMN created_at SET DEFAULT now();
 
+-- Fix existing NULL values BEFORE adding NOT NULL constraints
+UPDATE public.profiles SET email = '' WHERE email IS NULL;
+UPDATE public.profiles SET name = 'Utilisateur' WHERE name IS NULL;
+UPDATE public.profiles SET total_points = 0 WHERE total_points IS NULL;
+UPDATE public.profiles SET level = 'Novice' WHERE level IS NULL;
+UPDATE public.profiles SET is_admin = false WHERE is_admin IS NULL;
+UPDATE public.profiles SET created_at = now() WHERE created_at IS NULL;
+
 -- Drop old/wrong columns
 ALTER TABLE public.profiles DROP COLUMN IF EXISTS full_name;
 ALTER TABLE public.profiles DROP COLUMN IF EXISTS first_name;
@@ -149,6 +157,8 @@ ALTER TABLE public.profiles DROP COLUMN IF EXISTS last_name;
 ALTER TABLE public.profiles DROP COLUMN IF EXISTS username;
 
 -- 2. Create/replace the handle_new_user() trigger function
+--    Key fix: use COALESCE(new.email, '') to handle NULL emails
+--    Key fix: add EXCEPTION handler to never block user creation
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -158,14 +168,17 @@ BEGIN
   INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, avatar_url, created_at)
   VALUES (
     new.id,
-    new.email,
-    COALESCE(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    COALESCE(new.email, ''),
+    COALESCE(new.raw_user_meta_data->>'name', split_part(COALESCE(new.email, ''), '@', 1), 'Utilisateur'),
     0,
     'Novice',
     false,
     new.raw_user_meta_data->>'avatar_url',
     now()
   );
+  RETURN new;
+EXCEPTION WHEN OTHERS THEN
+  -- Never block user creation even if profile insert fails
   RETURN new;
 END;
 $$;
@@ -210,8 +223,8 @@ CREATE POLICY "Service role can do anything on profiles" ON public.profiles
 INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, created_at)
 SELECT
   u.id,
-  u.email,
-  COALESCE(u.raw_user_meta_data->>'name', split_part(u.email, '@', 1)),
+  COALESCE(u.email, ''),
+  COALESCE(u.raw_user_meta_data->>'name', split_part(COALESCE(u.email, ''), '@', 1), 'Utilisateur'),
   0,
   'Novice',
   false,

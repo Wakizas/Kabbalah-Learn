@@ -225,3 +225,49 @@ Stage Summary:
 - Diagnostic: Two new API endpoints for checking database health and returning fix scripts
 - Key files created: scripts/fix-database.sql, src/app/api/setup/fix-database/route.ts
 - Key files modified: src/app/api/setup/route.ts, src/components/views/AuthView.tsx, src/components/views/SetupView.tsx
+
+---
+Task ID: 9
+Agent: Main Agent
+Task: Fix "column 'email' of relation 'profiles' contains null values" (error 23502) during signup and SQL fix script execution
+
+Work Log:
+- Investigated the specific PostgreSQL error 23502 (not_null_violation)
+- Discovered TWO separate issues causing database errors:
+  1. The `handle_new_user()` trigger function uses `new.email` which can be NULL, violating the NOT NULL constraint on `profiles.email`
+  2. The SQL fix scripts were running `ALTER TABLE SET NOT NULL` BEFORE updating existing NULL values, causing the fix script itself to fail
+- Also discovered that the default Supabase trigger uses `full_name` (doesn't exist) instead of `name`
+- Verified the profiles table schema via OpenAPI spec: only `id` and `email` are required, other fields have defaults
+- Confirmed the trigger is broken by testing `auth.admin.createUser()` - returns "Database error creating new user"
+- Updated ALL SQL fix scripts in 4 locations to:
+  a. Use `COALESCE(new.email, '')` instead of `new.email` in trigger function
+  b. Use `COALESCE(new.raw_user_meta_data->>'name', split_part(COALESCE(new.email, ''), '@', 1), 'Utilisateur')` for name
+  c. Add `EXCEPTION WHEN OTHERS THEN RETURN new;` to never block user creation
+  d. Add UPDATE statements to fix existing NULL values BEFORE SET NOT NULL constraints
+  e. Use `COALESCE(u.email, '')` in backfill scripts
+- Updated `ensureProfile()` in 3 locations to use `email ?? ''` and `name ?? 'Utilisateur'` instead of empty string fallback
+- Created `/api/setup/apply-fix/route.ts` - API endpoint for programmatic trigger fix via direct DB connection
+  - Accepts database password from user
+  - Tries eu-west-1 pooler first (detected as correct region)
+  - Falls back to other regions and direct connection
+- Created `/scripts/fix-trigger-minimal.sql` - Minimal SQL script that's easy to copy and run
+- Updated AuthView with:
+  - Better `isDatabaseError()` detection (catches error code 23502 and "contains null")
+  - Auto-fix section with database password input
+  - Clearer error messages explaining the trigger issue
+- Attempted to fix trigger remotely but couldn't:
+  - No Supabase CLI or psql available in sandbox
+  - Direct DB connection requires password (tried pooler with eu-west-1 region)
+  - Supabase Management API requires personal access token
+  - No RPC functions exist for SQL execution
+- Supabase project is in eu-west-1 region (discovered via pooler connection attempts)
+
+Stage Summary:
+- Root cause 1: `handle_new_user()` trigger uses `new.email` (can be NULL) + wrong column `full_name`
+- Root cause 2: SQL fix scripts ran SET NOT NULL before updating existing NULLs
+- Fix: Updated all 4 SQL scripts with COALESCE + EXCEPTION handler + UPDATE before SET NOT NULL
+- Fix: Updated all 3 ensureProfile() functions with proper null fallbacks
+- New: Created programmatic fix API endpoint (/api/setup/apply-fix)
+- New: Created minimal fix SQL script (scripts/fix-trigger-minimal.sql)
+- User action needed: Run the SQL fix script in Supabase SQL Editor to fix the trigger
+- Key files modified: scripts/fix-database.sql, AuthView.tsx, SetupView.tsx, fix-database/route.ts, apply-fix/route.ts, auth/callback/route.ts, auth/profile/route.ts, queries.ts

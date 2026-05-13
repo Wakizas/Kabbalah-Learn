@@ -6,14 +6,16 @@ import { useAppStore } from '@/lib/store'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Sparkles, Mail, Lock, User, ArrowRight, Loader2, Eye, Database, Copy, Check, ExternalLink, AlertTriangle } from 'lucide-react'
+import { Sparkles, Mail, Lock, User, ArrowRight, Loader2, Eye, Database, Copy, Check, ExternalLink, AlertTriangle, Key, Zap } from 'lucide-react'
 
 const SUPABASE_SQL_EDITOR_URL = 'https://supabase.com/dashboard/project/gskfpenlpnhowbxgbfuo/sql/new'
 
-const DATABASE_FIX_SQL = `-- Fix: "Database error saving new user"
+const DATABASE_FIX_SQL = `-- Fix: "Database error saving new user" / "column email contains null values"
 -- Run this in the Supabase SQL Editor
 
 -- 1. Create/replace the handle_new_user trigger function
+--    Key fix: use COALESCE(new.email, '') to handle NULL emails
+--    Key fix: add EXCEPTION handler to never block user creation
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -23,14 +25,17 @@ BEGIN
   INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, avatar_url, created_at)
   VALUES (
     new.id,
-    new.email,
-    COALESCE(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    COALESCE(new.email, ''),
+    COALESCE(new.raw_user_meta_data->>'name', split_part(COALESCE(new.email, ''), '@', 1), 'Utilisateur'),
     0,
     'Novice',
     false,
     new.raw_user_meta_data->>'avatar_url',
     now()
   );
+  RETURN new;
+EXCEPTION WHEN OTHERS THEN
+  -- Never block user creation even if profile insert fails
   RETURN new;
 END;
 $$;
@@ -61,6 +66,14 @@ ALTER TABLE public.profiles ALTER COLUMN level SET DEFAULT 'Novice';
 ALTER TABLE public.profiles ALTER COLUMN is_admin SET DEFAULT false;
 ALTER TABLE public.profiles ALTER COLUMN created_at SET DEFAULT now();
 
+-- 4b. Fix existing NULL values BEFORE adding NOT NULL constraints
+UPDATE public.profiles SET email = '' WHERE email IS NULL;
+UPDATE public.profiles SET name = 'Utilisateur' WHERE name IS NULL;
+UPDATE public.profiles SET total_points = 0 WHERE total_points IS NULL;
+UPDATE public.profiles SET level = 'Novice' WHERE level IS NULL;
+UPDATE public.profiles SET is_admin = false WHERE is_admin IS NULL;
+UPDATE public.profiles SET created_at = now() WHERE created_at IS NULL;
+
 -- 5. Drop old wrong columns
 ALTER TABLE public.profiles DROP COLUMN IF EXISTS full_name;
 ALTER TABLE public.profiles DROP COLUMN IF EXISTS first_name;
@@ -73,9 +86,13 @@ CREATE POLICY "Service role can do anything on profiles" ON public.profiles
 -- 7. Backfill existing users without profiles
 INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, created_at)
 SELECT
-  u.id, u.email,
-  COALESCE(u.raw_user_meta_data->>'name', split_part(u.email, '@', 1)),
-  0, 'Novice', false, now()
+  u.id,
+  COALESCE(u.email, ''),
+  COALESCE(u.raw_user_meta_data->>'name', split_part(COALESCE(u.email, ''), '@', 1), 'Utilisateur'),
+  0,
+  'Novice',
+  false,
+  now()
 FROM auth.users u
 WHERE NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = u.id)
 ON CONFLICT (id) DO NOTHING;`
@@ -91,6 +108,12 @@ export function AuthView() {
   const [isDbError, setIsDbError] = useState(false)
   const [sqlCopied, setSqlCopied] = useState(false)
 
+  // Auto-fix state
+  const [showAutoFix, setShowAutoFix] = useState(false)
+  const [dbPassword, setDbPassword] = useState('')
+  const [autoFixLoading, setAutoFixLoading] = useState(false)
+  const [autoFixResult, setAutoFixResult] = useState<{ success: boolean; message: string } | null>(null)
+
   const supabase = createClient()
   const setAuth = useAppStore((s) => s.setAuth)
 
@@ -102,8 +125,10 @@ export function AuthView() {
       lower.includes('error saving new user') ||
       lower.includes('new row violates') ||
       lower.includes('violates check constraint') ||
+      lower.includes('null value') && lower.includes('violates not-null') ||
+      lower.includes('column') && lower.includes('contains null') ||
       lower.includes('column') && lower.includes('does not exist') ||
-      lower.includes('null value in column') && lower.includes('violates not-null')
+      lower.includes('23502') // PostgreSQL not-null violation error code
     )
   }
 
@@ -113,6 +138,7 @@ export function AuthView() {
     setError(null)
     setSuccess(null)
     setIsDbError(false)
+    setAutoFixResult(null)
 
     try {
       if (isLogin) {
@@ -175,6 +201,37 @@ export function AuthView() {
     navigator.clipboard.writeText(DATABASE_FIX_SQL)
     setSqlCopied(true)
     setTimeout(() => setSqlCopied(false), 3000)
+  }
+
+  const handleAutoFix = async () => {
+    if (!dbPassword) return
+    setAutoFixLoading(true)
+    setAutoFixResult(null)
+
+    try {
+      const res = await fetch('/api/setup/apply-fix', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dbPassword }),
+      })
+      const data = await res.json()
+      setAutoFixResult({
+        success: data.success,
+        message: data.message || data.error || 'Résultat inconnu',
+      })
+      if (data.success) {
+        // Clear the DB error so user can try signing up again
+        setError(null)
+        setIsDbError(false)
+      }
+    } catch (err) {
+      setAutoFixResult({
+        success: false,
+        message: err instanceof Error ? err.message : 'Erreur de connexion',
+      })
+    } finally {
+      setAutoFixLoading(false)
+    }
   }
 
   return (
@@ -253,15 +310,70 @@ export function AuthView() {
                     <div>
                       <p className="font-medium">Erreur de base de données</p>
                       <p className="text-red-400 text-xs mt-1">
-                        La base de données Supabase doit être configurée. Le trigger de création de profil est probablement incorrect.
+                        Le trigger <code className="bg-red-500/10 px-1 rounded">handle_new_user</code> échoue car la colonne <code className="bg-red-500/10 px-1 rounded">email</code> reçoit une valeur NULL. Le trigger doit être corrigé.
                       </p>
-                      <p className="text-red-400 text-xs mt-1 font-mono">{error}</p>
+                      <p className="text-red-400 text-xs mt-1 font-mono break-all">{error}</p>
                     </div>
                   </div>
 
+                  {/* Auto-fix option */}
+                  <div className="bg-blue-500/10 border border-blue-500/30 rounded-md p-3 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Zap className="size-3.5 text-blue-500" />
+                      <p className="text-xs font-medium text-blue-600">
+                        Correction automatique
+                      </p>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Entrez le mot de passe de votre base de données Supabase (Dashboard → Settings → Database) pour corriger le trigger automatiquement.
+                    </p>
+
+                    {!showAutoFix ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 text-blue-600 border-blue-500/30 hover:bg-blue-500/10"
+                        onClick={() => setShowAutoFix(true)}
+                      >
+                        <Key className="size-3.5" />
+                        Correction automatique
+                      </Button>
+                    ) : (
+                      <div className="space-y-2">
+                        <div className="flex gap-2">
+                          <Input
+                            type="password"
+                            placeholder="Mot de passe DB"
+                            value={dbPassword}
+                            onChange={(e) => setDbPassword(e.target.value)}
+                            className="text-xs h-8"
+                          />
+                          <Button
+                            size="sm"
+                            className="bg-blue-600 hover:bg-blue-700 text-white h-8 shrink-0"
+                            onClick={handleAutoFix}
+                            disabled={autoFixLoading || !dbPassword}
+                          >
+                            {autoFixLoading ? (
+                              <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                              'Corriger'
+                            )}
+                          </Button>
+                        </div>
+                        {autoFixResult && (
+                          <div className={`text-xs px-2 py-1.5 rounded ${autoFixResult.success ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-500'}`}>
+                            {autoFixResult.message}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Manual fix option */}
                   <div className="bg-amber-500/10 border border-amber-500/30 rounded-md p-3 space-y-2">
                     <p className="text-xs font-medium text-amber-600">
-                      Pour corriger ce problème :
+                      Ou corriger manuellement :
                     </p>
                     <ol className="text-xs text-muted-foreground space-y-1.5 list-decimal list-inside">
                       <li>Ouvrez le SQL Editor de Supabase</li>
@@ -356,6 +468,8 @@ export function AuthView() {
                   setError(null)
                   setSuccess(null)
                   setIsDbError(false)
+                  setAutoFixResult(null)
+                  setShowAutoFix(false)
                 }}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"
               >

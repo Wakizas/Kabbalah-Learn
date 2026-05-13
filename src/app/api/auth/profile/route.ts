@@ -41,7 +41,7 @@ export async function POST() {
     const { error: insertError } = await adminClient.from('profiles').insert({
       id: user.id,
       email: user.email ?? '',
-      name: user.user_metadata?.name ?? user.email?.split('@')[0] ?? '',
+      name: user.user_metadata?.name ?? user.email?.split('@')[0] ?? 'Utilisateur',
       total_points: 0,
       level: 'Novice',
       is_admin: false,

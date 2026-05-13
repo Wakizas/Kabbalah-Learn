@@ -52,7 +52,16 @@ ALTER TABLE public.profiles ALTER COLUMN level SET DEFAULT 'Novice';
 ALTER TABLE public.profiles ALTER COLUMN is_admin SET DEFAULT false;
 ALTER TABLE public.profiles ALTER COLUMN created_at SET DEFAULT now();
 
--- Set NOT NULL constraints (safe: only if column is nullable and has a default)
+-- Fix existing NULL values BEFORE adding NOT NULL constraints
+-- This is critical: SET NOT NULL will fail if any existing rows have NULL values
+UPDATE public.profiles SET email = '' WHERE email IS NULL;
+UPDATE public.profiles SET name = 'Utilisateur' WHERE name IS NULL;
+UPDATE public.profiles SET total_points = 0 WHERE total_points IS NULL;
+UPDATE public.profiles SET level = 'Novice' WHERE level IS NULL;
+UPDATE public.profiles SET is_admin = false WHERE is_admin IS NULL;
+UPDATE public.profiles SET created_at = now() WHERE created_at IS NULL;
+
+-- Set NOT NULL constraints (now safe because we fixed existing NULLs)
 ALTER TABLE public.profiles ALTER COLUMN email SET NOT NULL;
 ALTER TABLE public.profiles ALTER COLUMN name SET NOT NULL;
 ALTER TABLE public.profiles ALTER COLUMN total_points SET NOT NULL;
@@ -108,14 +117,17 @@ BEGIN
   INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, avatar_url, created_at)
   VALUES (
     new.id,
-    new.email,
-    COALESCE(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    COALESCE(new.email, ''),
+    COALESCE(new.raw_user_meta_data->>'name', split_part(COALESCE(new.email, ''), '@', 1), 'Utilisateur'),
     0,
     'Novice',
     false,
     new.raw_user_meta_data->>'avatar_url',
     now()
   );
+  RETURN new;
+EXCEPTION WHEN OTHERS THEN
+  -- Never block user creation even if profile insert fails
   RETURN new;
 END;
 $$;
@@ -366,8 +378,8 @@ ALTER TABLE public.tree_interactions ENABLE ROW LEVEL SECURITY;
 INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, created_at)
 SELECT
   u.id,
-  u.email,
-  COALESCE(u.raw_user_meta_data->>'name', split_part(u.email, '@', 1)),
+  COALESCE(u.email, ''),
+  COALESCE(u.raw_user_meta_data->>'name', split_part(COALESCE(u.email, ''), '@', 1), 'Utilisateur'),
   0,
   'Novice',
   false,
