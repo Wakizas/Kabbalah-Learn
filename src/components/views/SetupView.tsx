@@ -421,10 +421,65 @@ export function SetupView() {
 // ─── SQL Fix Script ──────────────────────────────────────────────────────
 
 const RLS_FIX_SQL = `-- ═══════════════════════════════════════════════════════════════════════════
--- FIX: RLS Infinite Recursion on profiles table
+-- FIX: RLS Infinite Recursion + "Database error saving new user" on signup
 -- ═══════════════════════════════════════════════════════════════════════════
 
--- 1. Create SECURITY DEFINER function to check admin status (breaks recursion)
+-- 1. Ensure the profiles table has all required columns
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS id uuid;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS email text;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS name text;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS total_points integer;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS level text;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS is_admin boolean;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS avatar_url text;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS updated_at timestamptz;
+
+-- Set defaults
+ALTER TABLE public.profiles ALTER COLUMN email SET DEFAULT '';
+ALTER TABLE public.profiles ALTER COLUMN name SET DEFAULT '';
+ALTER TABLE public.profiles ALTER COLUMN total_points SET DEFAULT 0;
+ALTER TABLE public.profiles ALTER COLUMN level SET DEFAULT 'Novice';
+ALTER TABLE public.profiles ALTER COLUMN is_admin SET DEFAULT false;
+ALTER TABLE public.profiles ALTER COLUMN created_at SET DEFAULT now();
+
+-- Drop old/wrong columns that the trigger might incorrectly reference
+ALTER TABLE public.profiles DROP COLUMN IF EXISTS full_name;
+ALTER TABLE public.profiles DROP COLUMN IF EXISTS first_name;
+ALTER TABLE public.profiles DROP COLUMN IF EXISTS last_name;
+ALTER TABLE public.profiles DROP COLUMN IF EXISTS username;
+
+-- 2. Create/replace the handle_new_user() trigger function
+--    This fixes "Database error saving new user" by using correct column names
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, avatar_url, created_at)
+  VALUES (
+    new.id,
+    new.email,
+    COALESCE(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    0,
+    'Novice',
+    false,
+    new.raw_user_meta_data->>'avatar_url',
+    now()
+  );
+  RETURN new;
+END;
+$$;
+
+-- 3. Recreate the trigger on auth.users
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_new_user();
+
+-- 4. Create SECURITY DEFINER function to check admin status (breaks recursion)
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS BOOLEAN
 LANGUAGE sql SECURITY DEFINER STABLE
@@ -434,7 +489,7 @@ AS $$
   );
 $$;
 
--- 2. Drop ALL existing policies on profiles
+-- 5. Drop ALL existing policies on profiles
 DO $$
 DECLARE pol record;
 BEGIN
@@ -444,15 +499,17 @@ BEGIN
   END LOOP;
 END $$;
 
--- 3. Recreate clean, non-recursive policies on profiles
+-- 6. Recreate clean, non-recursive policies on profiles
 CREATE POLICY "Authenticated users can view profiles" ON public.profiles
   FOR SELECT USING (auth.role() = 'authenticated');
 CREATE POLICY "Users can update own profile" ON public.profiles
   FOR UPDATE USING (auth.uid() = id);
 CREATE POLICY "Users can insert own profile" ON public.profiles
   FOR INSERT WITH CHECK (auth.uid() = id);
+CREATE POLICY "Service role can do anything on profiles" ON public.profiles
+  FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
--- 4. Fix policies on chapters
+-- 7. Fix policies on chapters
 DO $$
 DECLARE pol record;
 BEGIN
@@ -465,8 +522,10 @@ CREATE POLICY "Authenticated users can view chapters" ON public.chapters
   FOR SELECT USING (auth.role() = 'authenticated');
 CREATE POLICY "Admins can manage chapters" ON public.chapters
   FOR ALL USING (is_admin()) WITH CHECK (is_admin());
+CREATE POLICY "Service role can manage chapters" ON public.chapters
+  FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
--- 5. Fix policies on quizzes
+-- 8. Fix policies on quizzes
 DO $$
 DECLARE pol record;
 BEGIN
@@ -479,8 +538,10 @@ CREATE POLICY "Authenticated users can view quizzes" ON public.quizzes
   FOR SELECT USING (auth.role() = 'authenticated');
 CREATE POLICY "Admins can manage quizzes" ON public.quizzes
   FOR ALL USING (is_admin()) WITH CHECK (is_admin());
+CREATE POLICY "Service role can manage quizzes" ON public.quizzes
+  FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
--- 6. Add policies for user-scoped tables (if missing)
+-- 9. Add policies for user-scoped tables (if missing)
 DO $$
 DECLARE
   pol_count int;
@@ -492,6 +553,10 @@ BEGIN
     CREATE POLICY "Users can insert own progress" ON public.user_progress FOR INSERT WITH CHECK (auth.uid() = user_id);
     CREATE POLICY "Users can update own progress" ON public.user_progress FOR UPDATE USING (auth.uid() = user_id);
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'user_progress' AND policyname LIKE '%service_role%') THEN
+    CREATE POLICY "Service role can manage user_progress" ON public.user_progress
+      FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+  END IF;
 
   -- user_flashcards
   SELECT count(*) INTO pol_count FROM pg_policies WHERE tablename = 'user_flashcards';
@@ -500,6 +565,10 @@ BEGIN
     CREATE POLICY "Users can insert own flashcards" ON public.user_flashcards FOR INSERT WITH CHECK (auth.uid() = user_id);
     CREATE POLICY "Users can update own flashcards" ON public.user_flashcards FOR UPDATE USING (auth.uid() = user_id);
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'user_flashcards' AND policyname LIKE '%service_role%') THEN
+    CREATE POLICY "Service role can manage user_flashcards" ON public.user_flashcards
+      FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+  END IF;
 
   -- user_badges
   SELECT count(*) INTO pol_count FROM pg_policies WHERE tablename = 'user_badges';
@@ -507,12 +576,20 @@ BEGIN
     CREATE POLICY "Users can view own badges" ON public.user_badges FOR SELECT USING (auth.uid() = user_id);
     CREATE POLICY "Users can insert own badges" ON public.user_badges FOR INSERT WITH CHECK (auth.uid() = user_id);
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'user_badges' AND policyname LIKE '%service_role%') THEN
+    CREATE POLICY "Service role can manage user_badges" ON public.user_badges
+      FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+  END IF;
 
   -- user_quiz_answers
   SELECT count(*) INTO pol_count FROM pg_policies WHERE tablename = 'user_quiz_answers';
   IF pol_count = 0 THEN
     CREATE POLICY "Users can view own answers" ON public.user_quiz_answers FOR SELECT USING (auth.uid() = user_id);
     CREATE POLICY "Users can insert own answers" ON public.user_quiz_answers FOR INSERT WITH CHECK (auth.uid() = user_id);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'user_quiz_answers' AND policyname LIKE '%service_role%') THEN
+    CREATE POLICY "Service role can manage user_quiz_answers" ON public.user_quiz_answers
+      FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
   END IF;
 
   -- user_challenges
@@ -522,12 +599,20 @@ BEGIN
     CREATE POLICY "Users can insert own challenges" ON public.user_challenges FOR INSERT WITH CHECK (auth.uid() = user_id);
     CREATE POLICY "Users can update own challenges" ON public.user_challenges FOR UPDATE USING (auth.uid() = user_id);
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'user_challenges' AND policyname LIKE '%service_role%') THEN
+    CREATE POLICY "Service role can manage user_challenges" ON public.user_challenges
+      FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+  END IF;
 
   -- points_history
   SELECT count(*) INTO pol_count FROM pg_policies WHERE tablename = 'points_history';
   IF pol_count = 0 THEN
     CREATE POLICY "Users can view own points" ON public.points_history FOR SELECT USING (auth.uid() = user_id);
     CREATE POLICY "Users can insert own points" ON public.points_history FOR INSERT WITH CHECK (auth.uid() = user_id);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'points_history' AND policyname LIKE '%service_role%') THEN
+    CREATE POLICY "Service role can manage points_history" ON public.points_history
+      FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
   END IF;
 
   -- tree_interactions
@@ -537,12 +622,20 @@ BEGIN
     CREATE POLICY "Users can insert own interactions" ON public.tree_interactions FOR INSERT WITH CHECK (auth.uid() = user_id);
     CREATE POLICY "Users can update own interactions" ON public.tree_interactions FOR UPDATE USING (auth.uid() = user_id);
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'tree_interactions' AND policyname LIKE '%service_role%') THEN
+    CREATE POLICY "Service role can manage tree_interactions" ON public.tree_interactions
+      FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+  END IF;
 
   -- flashcards
   SELECT count(*) INTO pol_count FROM pg_policies WHERE tablename = 'flashcards';
   IF pol_count = 0 THEN
     CREATE POLICY "Authenticated users can view flashcards" ON public.flashcards FOR SELECT USING (auth.role() = 'authenticated');
     CREATE POLICY "Admins can manage flashcards" ON public.flashcards FOR ALL USING (is_admin()) WITH CHECK (is_admin());
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'flashcards' AND policyname LIKE '%service_role%') THEN
+    CREATE POLICY "Service role can manage flashcards" ON public.flashcards
+      FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
   END IF;
 
   -- badges
@@ -551,6 +644,10 @@ BEGIN
     CREATE POLICY "Authenticated users can view badges" ON public.badges FOR SELECT USING (auth.role() = 'authenticated');
     CREATE POLICY "Admins can manage badges" ON public.badges FOR ALL USING (is_admin()) WITH CHECK (is_admin());
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'badges' AND policyname LIKE '%service_role%') THEN
+    CREATE POLICY "Service role can manage badges" ON public.badges
+      FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+  END IF;
 
   -- challenges
   SELECT count(*) INTO pol_count FROM pg_policies WHERE tablename = 'challenges';
@@ -558,9 +655,13 @@ BEGIN
     CREATE POLICY "Authenticated users can view challenges" ON public.challenges FOR SELECT USING (auth.role() = 'authenticated');
     CREATE POLICY "Admins can manage challenges" ON public.challenges FOR ALL USING (is_admin()) WITH CHECK (is_admin());
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'challenges' AND policyname LIKE '%service_role%') THEN
+    CREATE POLICY "Service role can manage challenges" ON public.challenges
+      FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+  END IF;
 END $$;
 
--- 7. Ensure RLS is enabled on all tables
+-- 10. Ensure RLS is enabled on all tables
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.chapters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.quizzes ENABLE ROW LEVEL SECURITY;
@@ -573,4 +674,20 @@ ALTER TABLE public.user_badges ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_quiz_answers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_challenges ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.points_history ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.tree_interactions ENABLE ROW LEVEL SECURITY;`
+ALTER TABLE public.tree_interactions ENABLE ROW LEVEL SECURITY;
+
+-- 11. Backfill profiles for existing auth.users who don't have one
+INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, created_at)
+SELECT
+  u.id,
+  u.email,
+  COALESCE(u.raw_user_meta_data->>'name', split_part(u.email, '@', 1)),
+  0,
+  'Novice',
+  false,
+  now()
+FROM auth.users u
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.profiles p WHERE p.id = u.id
+)
+ON CONFLICT (id) DO NOTHING;`

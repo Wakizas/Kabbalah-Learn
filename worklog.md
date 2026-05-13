@@ -179,3 +179,49 @@ Stage Summary:
 - Fixed server crash: Removed heavy `content` field from list endpoint (3.4KB vs hundreds of KB)
 - Improved error handling: retry logic (2 retries), cancellation, better error messages
 - Key files modified: src/app/api/learn/route.ts, src/components/views/LearnView.tsx
+
+---
+Task ID: 8
+Agent: Main Agent
+Task: Fix "Database error saving new user" when signing up via Supabase Auth
+
+Work Log:
+- Read key files: route.ts (setup API), AuthView.tsx, SetupView.tsx, server.ts, queries.ts
+- Understood root cause: Supabase auth trigger `handle_new_user()` fails because it references wrong columns (e.g., `full_name` instead of `name`, missing `total_points`, `level`, `is_admin`) and/or RLS blocks the trigger's INSERT
+- Created comprehensive SQL fix script at `/home/z/my-project/scripts/fix-database.sql` (7 steps):
+  1. Ensure profiles table has all required columns (ADD COLUMN IF NOT EXISTS)
+  2. Create/replace `handle_new_user()` trigger function with correct column mapping
+  3. Recreate trigger on `auth.users`
+  4. Fix RLS policies on profiles (non-recursive, service_role policy added)
+  5. Fix RLS on other tables (chapters, quizzes, user-scoped tables)
+  6. Enable RLS on all tables
+  7. Backfill profiles for existing auth.users without profiles
+- Updated `/home/z/my-project/src/app/api/setup/route.ts`:
+  - Added `fix-database` action that uses admin Supabase client to check profiles table schema, returns diagnostics about missing columns and issues
+  - Added `check-trigger` action that verifies if trigger is working by checking for profiles with null names, returns diagnostic info
+- Updated `/home/z/my-project/src/components/views/AuthView.tsx`:
+  - Added `isDatabaseError()` function that detects "Database error saving new user" and related errors
+  - When database error is detected, shows specific helpful error message with amber-colored instructions card
+  - Added "SQL Editor" link button (opens Supabase SQL Editor)
+  - Added "Copier le SQL" button that copies the fix script to clipboard
+  - Added `DATABASE_FIX_SQL` constant with essential fix script (trigger function, trigger creation, column additions, defaults, RLS service_role policy, backfill)
+- Updated `/home/z/my-project/src/components/views/SetupView.tsx`:
+  - Updated `RLS_FIX_SQL` constant to include trigger fix (`handle_new_user()` function and trigger)
+  - Added ALTER TABLE ADD COLUMN IF NOT EXISTS for all required profiles columns
+  - Added DROP COLUMN IF EXISTS for old/wrong columns (full_name, first_name, last_name, username)
+  - Added service_role policies on profiles, chapters, quizzes, and all user-scoped tables
+  - Added backfill step for existing users without profiles
+  - Renumbered steps (1-11 instead of 1-7)
+- Created `/home/z/my-project/src/app/api/setup/fix-database/route.ts`:
+  - GET endpoint: runs diagnostics on profiles table (column check, RLS check, null name check), returns issue list
+  - POST endpoint: returns the SQL fix script for programmatic access
+- Lint passes with 0 errors
+- Dev server runs without issues
+
+Stage Summary:
+- Root cause: Supabase auth trigger `handle_new_user()` uses wrong column names and RLS policies may block the trigger's INSERT
+- Fix: Complete SQL script that recreates the trigger function with correct column mapping, adds missing columns, fixes RLS policies, and backfills existing users
+- User-facing: AuthView now shows helpful error message with SQL Editor link and "Copy SQL" button when signup fails due to database error
+- Diagnostic: Two new API endpoints for checking database health and returning fix scripts
+- Key files created: scripts/fix-database.sql, src/app/api/setup/fix-database/route.ts
+- Key files modified: src/app/api/setup/route.ts, src/components/views/AuthView.tsx, src/components/views/SetupView.tsx

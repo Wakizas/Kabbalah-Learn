@@ -6,7 +6,79 @@ import { useAppStore } from '@/lib/store'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Sparkles, Mail, Lock, User, ArrowRight, Loader2, Eye } from 'lucide-react'
+import { Sparkles, Mail, Lock, User, ArrowRight, Loader2, Eye, Database, Copy, Check, ExternalLink, AlertTriangle } from 'lucide-react'
+
+const SUPABASE_SQL_EDITOR_URL = 'https://supabase.com/dashboard/project/gskfpenlpnhowbxgbfuo/sql/new'
+
+const DATABASE_FIX_SQL = `-- Fix: "Database error saving new user"
+-- Run this in the Supabase SQL Editor
+
+-- 1. Create/replace the handle_new_user trigger function
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, avatar_url, created_at)
+  VALUES (
+    new.id,
+    new.email,
+    COALESCE(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    0,
+    'Novice',
+    false,
+    new.raw_user_meta_data->>'avatar_url',
+    now()
+  );
+  RETURN new;
+END;
+$$;
+
+-- 2. Recreate the trigger on auth.users
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_new_user();
+
+-- 3. Add missing columns to profiles table
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS id uuid;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS email text;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS name text;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS total_points integer;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS level text;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS is_admin boolean;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS avatar_url text;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS updated_at timestamptz;
+
+-- 4. Set defaults
+ALTER TABLE public.profiles ALTER COLUMN email SET DEFAULT '';
+ALTER TABLE public.profiles ALTER COLUMN name SET DEFAULT '';
+ALTER TABLE public.profiles ALTER COLUMN total_points SET DEFAULT 0;
+ALTER TABLE public.profiles ALTER COLUMN level SET DEFAULT 'Novice';
+ALTER TABLE public.profiles ALTER COLUMN is_admin SET DEFAULT false;
+ALTER TABLE public.profiles ALTER COLUMN created_at SET DEFAULT now();
+
+-- 5. Drop old wrong columns
+ALTER TABLE public.profiles DROP COLUMN IF EXISTS full_name;
+ALTER TABLE public.profiles DROP COLUMN IF EXISTS first_name;
+ALTER TABLE public.profiles DROP COLUMN IF EXISTS last_name;
+
+-- 6. Fix RLS: Add service_role policy for admin access
+CREATE POLICY "Service role can do anything on profiles" ON public.profiles
+  FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- 7. Backfill existing users without profiles
+INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, created_at)
+SELECT
+  u.id, u.email,
+  COALESCE(u.raw_user_meta_data->>'name', split_part(u.email, '@', 1)),
+  0, 'Novice', false, now()
+FROM auth.users u
+WHERE NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = u.id)
+ON CONFLICT (id) DO NOTHING;`
 
 export function AuthView() {
   const [isLogin, setIsLogin] = useState(true)
@@ -16,15 +88,31 @@ export function AuthView() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [isDbError, setIsDbError] = useState(false)
+  const [sqlCopied, setSqlCopied] = useState(false)
 
   const supabase = createClient()
   const setAuth = useAppStore((s) => s.setAuth)
+
+  const isDatabaseError = (errMsg: string): boolean => {
+    const lower = errMsg.toLowerCase()
+    return (
+      lower.includes('database error') ||
+      lower.includes('saving new user') ||
+      lower.includes('error saving new user') ||
+      lower.includes('new row violates') ||
+      lower.includes('violates check constraint') ||
+      lower.includes('column') && lower.includes('does not exist') ||
+      lower.includes('null value in column') && lower.includes('violates not-null')
+    )
+  }
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
     setSuccess(null)
+    setIsDbError(false)
 
     try {
       if (isLogin) {
@@ -48,6 +136,7 @@ export function AuthView() {
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Une erreur est survenue'
       setError(message)
+      setIsDbError(isDatabaseError(message))
     } finally {
       setLoading(false)
     }
@@ -57,6 +146,7 @@ export function AuthView() {
     setLoading(true)
     setError(null)
     setSuccess(null)
+    setIsDbError(false)
 
     try {
       const { error: authError } = await supabase.auth.signInWithOtp({
@@ -67,6 +157,7 @@ export function AuthView() {
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Une erreur est survenue'
       setError(message)
+      setIsDbError(isDatabaseError(message))
     } finally {
       setLoading(false)
     }
@@ -78,6 +169,12 @@ export function AuthView() {
       email: null,
       name: 'Invité',
     })
+  }
+
+  const copySQLFix = () => {
+    navigator.clipboard.writeText(DATABASE_FIX_SQL)
+    setSqlCopied(true)
+    setTimeout(() => setSqlCopied(false), 3000)
   }
 
   return (
@@ -143,9 +240,60 @@ export function AuthView() {
                 />
               </div>
 
-              {error && (
+              {error && !isDbError && (
                 <div className="text-sm text-red-500 bg-red-500/10 rounded-md px-3 py-2">
                   {error}
+                </div>
+              )}
+
+              {error && isDbError && (
+                <div className="space-y-3">
+                  <div className="flex items-start gap-2 text-sm text-red-500 bg-red-500/10 rounded-md px-3 py-2">
+                    <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-medium">Erreur de base de données</p>
+                      <p className="text-red-400 text-xs mt-1">
+                        La base de données Supabase doit être configurée. Le trigger de création de profil est probablement incorrect.
+                      </p>
+                      <p className="text-red-400 text-xs mt-1 font-mono">{error}</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-md p-3 space-y-2">
+                    <p className="text-xs font-medium text-amber-600">
+                      Pour corriger ce problème :
+                    </p>
+                    <ol className="text-xs text-muted-foreground space-y-1.5 list-decimal list-inside">
+                      <li>Ouvrez le SQL Editor de Supabase</li>
+                      <li>Copiez le script SQL de correction</li>
+                      <li>Collez-le dans l&apos;éditeur et cliquez Run</li>
+                    </ol>
+
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <a
+                        href={SUPABASE_SQL_EDITOR_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Button variant="outline" size="sm" className="gap-1.5 text-amber-600 border-amber-500/30 hover:bg-amber-500/10">
+                          <Database className="size-3.5" />
+                          SQL Editor
+                          <ExternalLink className="size-3" />
+                        </Button>
+                      </a>
+                      <Button
+                        size="sm"
+                        className={sqlCopied ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-amber-600 hover:bg-amber-700 text-white'}
+                        onClick={copySQLFix}
+                      >
+                        {sqlCopied ? (
+                          <><Check className="size-3.5 mr-1.5" /> Copié !</>
+                        ) : (
+                          <><Copy className="size-3.5 mr-1.5" /> Copier le SQL</>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -207,6 +355,7 @@ export function AuthView() {
                   setIsLogin(!isLogin)
                   setError(null)
                   setSuccess(null)
+                  setIsDbError(false)
                 }}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
