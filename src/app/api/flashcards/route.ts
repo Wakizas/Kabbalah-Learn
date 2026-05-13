@@ -1,36 +1,17 @@
-import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
-import { getOrCreateDemoUser } from '@/lib/helpers'
+import { getFlashcards } from '@/lib/supabase/queries'
 
 export async function GET() {
   try {
-    const user = await getOrCreateDemoUser()
-
-    const flashcards = await db.flashcard.findMany({
-      orderBy: [{ category: 'asc' }, { id: 'asc' }],
-    })
-
-    const userFlashcards = await db.userFlashcard.findMany({
-      where: { userId: user.id },
-    })
-
-    const flashcardsWithStatus = flashcards.map((flashcard) => {
-      const userFlashcard = userFlashcards.find(
-        (uf) => uf.flashcardId === flashcard.id
-      )
-      return {
-        id: flashcard.id,
-        front: flashcard.front,
-        back: flashcard.back,
-        category: flashcard.category,
-        known: userFlashcard?.known ?? false,
-        lastReviewed: userFlashcard?.lastReviewed ?? null,
-      }
-    })
-
-    return NextResponse.json(flashcardsWithStatus)
+    const flashcards = await getFlashcards()
+    return NextResponse.json(flashcards)
   } catch (error) {
     console.error('Get flashcards error:', error)
+    
+    if (error instanceof Error && error.message === 'Non authentifié') {
+      return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+    }
+    
     return NextResponse.json(
       { error: 'Failed to get flashcards' },
       { status: 500 }

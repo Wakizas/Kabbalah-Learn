@@ -14,6 +14,8 @@ import {
   X,
   Star,
   Sparkles,
+  LogOut,
+  User,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -28,6 +30,7 @@ import {
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { useAppStore, type ViewType } from '@/lib/store'
 import { NAV_ITEMS, APP_NAME, getLevelForPoints } from '@/lib/constants'
+import { createClient } from '@/lib/supabase/client'
 
 const ICON_MAP: Record<string, React.ElementType> = {
   LayoutDashboard,
@@ -39,8 +42,14 @@ const ICON_MAP: Record<string, React.ElementType> = {
 }
 
 export function Navbar() {
-  const { activeView, setActiveView, isAdmin, userPoints, userLevel, setSidebarOpen } = useAppStore()
+  const { activeView, setActiveView, isAdmin, userPoints, userLevel, setSidebarOpen, userName, userEmail } = useAppStore()
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  const supabase = createClient()
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut()
+  }
 
   const level = getLevelForPoints(userPoints)
 
@@ -115,6 +124,23 @@ export function Navbar() {
             </Badge>
           </div>
 
+          {/* User info + Logout */}
+          <div className="hidden sm:flex items-center gap-2">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <User className="size-3.5" />
+              <span className="max-w-[100px] truncate">{userName || userEmail}</span>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 text-muted-foreground hover:text-foreground"
+              onClick={handleLogout}
+              title="Déconnexion"
+            >
+              <LogOut className="size-4" />
+            </Button>
+          </div>
+
           {/* Theme Toggle */}
           <ThemeToggle />
 
@@ -144,6 +170,23 @@ export function Navbar() {
                   >
                     {level.icon} {userLevel}
                   </Badge>
+                </div>
+
+                {/* User info in mobile */}
+                <div className="flex items-center justify-between px-3 py-2 mb-2 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-1.5">
+                    <User className="size-4" />
+                    <span className="truncate max-w-[140px]">{userName || userEmail}</span>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-muted-foreground hover:text-foreground h-7 px-2"
+                    onClick={handleLogout}
+                  >
+                    <LogOut className="size-3.5 mr-1" />
+                    Sortir
+                  </Button>
                 </div>
 
                 {visibleNavItems.map((item) => {

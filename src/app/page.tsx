@@ -7,12 +7,15 @@ import { Sidebar } from '@/components/Sidebar'
 import { useAppStore } from '@/lib/store'
 import { getLevelForPoints } from '@/lib/constants'
 import { Loader2, Sparkles } from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
 import Tree3DView from '@/components/views/Tree3DView'
 import LearnView from '@/components/views/LearnView'
 import { ReaderView } from '@/components/views/ReaderView'
 import DashboardView from '@/components/views/DashboardView'
 import FlashcardsView from '@/components/views/FlashcardsView'
 import AdminView from '@/components/views/AdminView'
+import { AuthView } from '@/components/views/AuthView'
+import type { User } from '@supabase/supabase-js'
 
 // ─── View mapping ────────────────────────────────────────────────────────────
 
@@ -28,35 +31,78 @@ const VIEW_MAP: Record<string, React.ComponentType> = {
 // ─── Main Page ───────────────────────────────────────────────────────────────
 
 export default function Home() {
-  const { activeView, sidebarOpen, setIsAdmin, setUserPoints, setUserLevel } = useAppStore()
+  const {
+    activeView, sidebarOpen,
+    setIsAdmin, setUserPoints, setUserLevel, setAuth,
+    isAuthenticated,
+  } = useAppStore()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  // ─── Supabase Auth State Listener ────────────────────────────────────────
   useEffect(() => {
-    async function initialize() {
+    const supabase = createClient()
+
+    // Get initial session
+    const initAuth = async () => {
       try {
-        // Seed the database
-        await fetch('/api/seed', { method: 'POST' })
+        const { data: { session } } = await supabase.auth.getSession()
 
-        // Get user data
-        const userRes = await fetch('/api/user')
-        if (!userRes.ok) throw new Error('Impossible de charger les données utilisateur')
-        const userData = await userRes.json()
-
-        // Update store with user data
-        setIsAdmin(userData.user.isAdmin)
-        setUserPoints(userData.user.totalPoints)
-        const level = getLevelForPoints(userData.user.totalPoints)
-        setUserLevel(level.name)
+        if (session?.user) {
+          await handleAuthenticatedUser(session.user)
+        } else {
+          setAuth({ isAuthenticated: false, email: null, name: null })
+        }
       } catch (err) {
-        console.error('Initialization error:', err)
-        setError('Erreur lors du chargement. Veuillez rafraîchir la page.')
+        console.error('Auth init error:', err)
+        setError("Erreur lors du chargement de l'authentification")
       } finally {
         setLoading(false)
       }
     }
-    initialize()
-  }, [setIsAdmin, setUserPoints, setUserLevel])
+
+    initAuth()
+
+    // Listen for auth state changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (_event, session) => {
+        if (session?.user) {
+          await handleAuthenticatedUser(session.user)
+        } else {
+          setAuth({ isAuthenticated: false, email: null, name: null })
+          setIsAdmin(false)
+          setUserPoints(0)
+          setUserLevel('Novice')
+        }
+      }
+    )
+
+    return () => {
+      subscription.unsubscribe()
+    }
+  }, [])
+
+  async function handleAuthenticatedUser(user: User) {
+    setAuth({
+      isAuthenticated: true,
+      email: user.email ?? null,
+      name: user.user_metadata?.name ?? user.email?.split('@')[0] ?? null,
+    })
+
+    // Fetch user profile data from Supabase
+    try {
+      const res = await fetch('/api/user')
+      if (res.ok) {
+        const data = await res.json()
+        setIsAdmin(data.user.isAdmin)
+        setUserPoints(data.user.totalPoints)
+        const level = getLevelForPoints(data.user.totalPoints)
+        setUserLevel(level.name)
+      }
+    } catch (err) {
+      console.error('Failed to fetch user data:', err)
+    }
+  }
 
   // Loading state
   if (loading) {
@@ -112,6 +158,16 @@ export default function Home() {
     )
   }
 
+  // ─── Not authenticated: show login ──────────────────────────────────────
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <AuthView />
+      </div>
+    )
+  }
+
+  // ─── Authenticated: show main app ───────────────────────────────────────
   const showSidebar = activeView === 'reader' && sidebarOpen
   const is3DView = activeView === 'tree3d'
 

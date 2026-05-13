@@ -1,26 +1,18 @@
-import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
+import { getChapters } from '@/lib/supabase/queries'
+import { mapChapters } from '@/lib/supabase/mappers'
 
 export async function GET() {
   try {
-    const chapters = await db.chapter.findMany({
-      orderBy: { order: 'asc' },
-      include: {
-        children: {
-          orderBy: { order: 'asc' },
-        },
-        _count: {
-          select: { quizzes: true },
-        },
-      },
-    })
-
-    // Only return top-level chapters with their children nested
-    const topLevelChapters = chapters.filter((c) => c.parentId === null)
-
-    return NextResponse.json(topLevelChapters)
+    const chapters = await getChapters()
+    return NextResponse.json(mapChapters(chapters))
   } catch (error) {
     console.error('Get chapters error:', error)
+    
+    if (error instanceof Error && error.message === 'Non authentifié') {
+      return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+    }
+    
     return NextResponse.json(
       { error: 'Failed to get chapters' },
       { status: 500 }
