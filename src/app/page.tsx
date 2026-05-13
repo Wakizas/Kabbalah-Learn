@@ -7,15 +7,40 @@ import { useAppStore } from '@/lib/store'
 import { getLevelForPoints } from '@/lib/constants'
 import { Loader2, Sparkles } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import Tree3DView from '@/components/views/Tree3DView'
-import LearnView from '@/components/views/LearnView'
-import { ReaderView } from '@/components/views/ReaderView'
-import DashboardView from '@/components/views/DashboardView'
-import FlashcardsView from '@/components/views/FlashcardsView'
-import AdminView from '@/components/views/AdminView'
+import dynamic from 'next/dynamic'
 import { AuthView } from '@/components/views/AuthView'
 import { SetupView } from '@/components/views/SetupView'
+
 import type { User } from '@supabase/supabase-js'
+
+// Lazy-load all views to reduce initial compilation memory & bundle size
+const DashboardView = dynamic(() => import('@/components/views/DashboardView'), {
+  loading: () => <ViewLoader />,
+})
+const LearnView = dynamic(() => import('@/components/views/LearnView'), {
+  loading: () => <ViewLoader />,
+})
+const ReaderView = dynamic(() => import('@/components/views/ReaderView').then(m => ({ default: m.ReaderView })), {
+  loading: () => <ViewLoader />,
+})
+const Tree3DView = dynamic(() => import('@/components/views/Tree3DView'), {
+  ssr: false,
+  loading: () => <ViewLoader />,
+})
+const FlashcardsView = dynamic(() => import('@/components/views/FlashcardsView'), {
+  loading: () => <ViewLoader />,
+})
+const AdminView = dynamic(() => import('@/components/views/AdminView'), {
+  loading: () => <ViewLoader />,
+})
+
+function ViewLoader() {
+  return (
+    <div className="flex items-center justify-center h-64">
+      <Loader2 className="size-8 text-gold animate-spin" />
+    </div>
+  )
+}
 
 // ─── View mapping ────────────────────────────────────────────────────────────
 
@@ -23,7 +48,7 @@ const VIEW_MAP: Record<string, React.ComponentType> = {
   dashboard: DashboardView,
   reader: ReaderView,
   learn: LearnView,
-  tree3d: Tree3DView,
+  tree3d: Tree3DView as React.ComponentType,
   flashcards: FlashcardsView,
   admin: AdminView,
 }
@@ -128,7 +153,7 @@ export default function Home() {
 
     // Fetch user profile data from Supabase
     try {
-      const res = await fetch('/api/user')
+      const res = await fetch('/api/dashboard')
       if (res.ok) {
         const data = await res.json()
         setIsAdmin(data.user?.isAdmin ?? false)

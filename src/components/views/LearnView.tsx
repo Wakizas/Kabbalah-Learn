@@ -326,28 +326,22 @@ export default function LearnView() {
   const [quizChapterTitle, setQuizChapterTitle] = useState('')
   const [quizQuestions, setQuizQuestions] = useState<ChapterQuiz[]>([])
 
-  // Fetch data
+  // Fetch data — combined endpoint to reduce server memory pressure
   useEffect(() => {
     async function fetchData() {
       try {
-        const [chaptersRes, progressRes, challengesRes] = await Promise.all([
-          fetch('/api/chapters'),
-          fetch('/api/progress'),
-          fetch('/api/challenges'),
-        ])
-
-        if (!chaptersRes.ok || !progressRes.ok || !challengesRes.ok) {
-          throw new Error('Erreur lors du chargement des données')
+        const res = await fetch('/api/learn')
+        if (!res.ok) {
+          setError('Impossible de charger les chapitres. Veuillez réessayer.')
+          setLoading(false)
+          return
         }
 
-        const chaptersData = await chaptersRes.json()
-        const progressDataRes = await progressRes.json()
-        const challengesData = await challengesRes.json()
-
-        setChapters(chaptersData)
-        setProgressData(progressDataRes)
-        setChallenges(challengesData.challenges || [])
-        setChallengeDate(challengesData.date || '')
+        const data = await res.json()
+        setChapters(data.chapters || [])
+        setProgressData(data.progress || [])
+        setChallenges(data.challenges?.challenges || [])
+        setChallengeDate(data.challenges?.date || '')
       } catch (err) {
         console.error('Fetch error:', err)
         setError('Impossible de charger les données d\'apprentissage.')

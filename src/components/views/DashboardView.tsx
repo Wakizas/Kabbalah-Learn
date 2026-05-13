@@ -175,38 +175,29 @@ export default function DashboardView() {
   const [error, setError] = useState<string | null>(null)
   const [selectedBadge, setSelectedBadge] = useState<BadgeData | null>(null)
 
-  // Fetch all dashboard data
+  // Fetch all dashboard data in a single combined API call
+  // to reduce server memory pressure from compiling multiple routes
   useEffect(() => {
     async function fetchData() {
       try {
-        const [userRes, badgesRes, challengesRes, levelRes] = await Promise.all([
-          fetch('/api/user'),
-          fetch('/api/badges'),
-          fetch('/api/challenges'),
-          fetch('/api/level'),
-        ])
-
-        if (!userRes.ok || !badgesRes.ok || !challengesRes.ok || !levelRes.ok) {
-          throw new Error('Erreur lors du chargement')
+        const res = await fetch('/api/dashboard')
+        if (!res.ok) {
+          setError('Impossible de charger les données utilisateur.')
+          setLoading(false)
+          return
         }
 
-        const [userDataRes, badgesDataRes, challengesDataRes, levelDataRes] = await Promise.all([
-          userRes.json(),
-          badgesRes.json(),
-          challengesRes.json(),
-          levelRes.json(),
-        ])
-
-        setUserData(userDataRes)
-        setAllBadges(badgesDataRes)
-        setChallenges(challengesDataRes.challenges || [])
-        setChallengeDate(challengesDataRes.date || '')
-        setLevelData(levelDataRes)
+        const data = await res.json()
+        setUserData(data)
+        setAllBadges(data.badges || [])
+        setChallenges(data.challenges?.challenges || [])
+        setChallengeDate(data.challenges?.date || '')
+        setLevelData(data.level || null)
 
         // Update store
-        if (userDataRes.user) {
-          setUserPoints(userDataRes.user.totalPoints)
-          setUserLevel(userDataRes.user.level)
+        if (data.user) {
+          setUserPoints(data.user.totalPoints)
+          setUserLevel(data.user.level)
         }
       } catch (err) {
         console.error('Fetch error:', err)

@@ -8,11 +8,12 @@ export async function GET() {
     return NextResponse.json(mapProgressList(progress))
   } catch (error) {
     console.error('Get progress error:', error)
-    
+
     if (error instanceof Error && error.message === 'Non authentifié') {
-      return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+      // Return empty progress for guest users instead of 401
+      return NextResponse.json([])
     }
-    
+
     return NextResponse.json(
       { error: 'Failed to get progress' },
       { status: 500 }
@@ -43,11 +44,11 @@ export async function POST(request: Request) {
     })
   } catch (error) {
     console.error('Update progress error:', error)
-    
+
     if (error instanceof Error && error.message === 'Non authentifié') {
       return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
     }
-    
+
     return NextResponse.json(
       { error: 'Failed to update progress' },
       { status: 500 }

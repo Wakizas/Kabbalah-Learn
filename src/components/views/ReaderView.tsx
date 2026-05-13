@@ -2,7 +2,48 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import DOMPurify from 'isomorphic-dompurify'
+// Client-side only DOMPurify — avoids jsdom SSR crash with Turbopack
+let DOMPurify: typeof import('dompurify')['default'] | null = null
+
+async function loadDOMPurify() {
+  if (DOMPurify) return DOMPurify
+  if (typeof window !== 'undefined') {
+    const mod = await import('dompurify')
+    DOMPurify = mod.default
+    return DOMPurify
+  }
+  return null
+}
+
+/**
+ * Simple HTML sanitizer for server-side fallback.
+ * Removes script tags and dangerous event handlers.
+ */
+function simpleSanitize(html: string): string {
+  return html
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/\s*on\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+}
+
+function sanitizeHtml(html: string): string {
+  if (DOMPurify) {
+    return DOMPurify.sanitize(html, {
+      ALLOWED_TAGS: [
+        'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        'p', 'br', 'hr',
+        'strong', 'em', 'b', 'i', 'u', 'small',
+        'ul', 'ol', 'li',
+        'blockquote', 'pre', 'code',
+        'a', 'img',
+        'table', 'thead', 'tbody', 'tr', 'th', 'td',
+        'div', 'span',
+        'sup', 'sub', 'abbr',
+      ],
+      ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class', 'id', 'target', 'rel'],
+    })
+  }
+  return simpleSanitize(html)
+}
 import { useAppStore } from '@/lib/store'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -482,22 +523,14 @@ export function ReaderView() {
     setSelectedChapterId(id)
   }
 
+  // Load DOMPurify on mount (client-side only)
+  useEffect(() => {
+    loadDOMPurify()
+  }, [])
+
   // ─── Sanitize HTML content ─────────────────────────────────────────────
   const sanitizedContent = currentChapter
-    ? DOMPurify.sanitize(currentChapter.content, {
-        ALLOWED_TAGS: [
-          'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-          'p', 'br', 'hr',
-          'strong', 'em', 'b', 'i', 'u', 'small',
-          'ul', 'ol', 'li',
-          'blockquote', 'pre', 'code',
-          'a', 'img',
-          'table', 'thead', 'tbody', 'tr', 'th', 'td',
-          'div', 'span',
-          'sup', 'sub', 'abbr',
-        ],
-        ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class', 'id', 'target', 'rel'],
-      })
+    ? sanitizeHtml(currentChapter.content)
     : ''
 
   // ─── Empty state ───────────────────────────────────────────────────────

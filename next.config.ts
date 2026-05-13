@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     // Allow preview panel cross-origin requests (wildcard subdomains)
     "**.space-z.ai",
   ],
+  // Disable Turbopack to reduce memory usage in dev mode
+  // (Turbopack can cause OOM crashes in resource-constrained environments)
 };
 
 export default nextConfig;

@@ -56,13 +56,8 @@ export async function getCurrentProfile() {
  * Uses the admin client to bypass RLS.
  */
 async function ensureProfile(userId: string, email?: string, name?: string) {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!supabaseUrl || !serviceRoleKey) return null
-
-  const adminClient = new (await import('@supabase/supabase-js')).createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  })
+  const adminClient = await getAdminSupabase()
+  if (!adminClient) return null
 
   const { data, error: insertError } = await adminClient
     .from('profiles')
@@ -93,14 +88,10 @@ async function ensureProfile(userId: string, email?: string, name?: string) {
 // ─── Admin client helper for public/guest access ──────────────────────────
 
 export async function getAdminSupabase() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!supabaseUrl || !serviceRoleKey) return null
-
-  const { createClient: createSupabaseClient } = await import('@supabase/supabase-js')
-  return createSupabaseClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  })
+  // Use the server-side admin client from the server module
+  // which uses @supabase/ssr (static import) instead of dynamic import
+  const { createAdminClient } = await import('@/lib/supabase/server')
+  return createAdminClient()
 }
 
 // ─── Chapters ──────────────────────────────────────────────────────────────
