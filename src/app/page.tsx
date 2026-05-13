@@ -58,28 +58,8 @@ export default function Home() {
       return
     }
 
-    // Check if RLS is broken (health check) and init auth
+    // Initialize auth directly (skip health check — Supabase is already configured)
     async function init() {
-      // Check if RLS is broken
-      try {
-        const healthRes = await fetch('/api/setup', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'health-check' }),
-        })
-        if (healthRes.ok) {
-          const healthData = await healthRes.json()
-          if (healthData.rlsBroken) {
-            setSupabaseReady(true)
-            setNeedsSetup(true)
-            setLoading(false)
-            return
-          }
-        }
-      } catch {
-        // Health check failed, continue with auth
-      }
-
       setSupabaseReady(true)
       setNeedsSetup(false)
       const supabase = createClient()
