@@ -1,0 +1,119 @@
+[
+  {
+    "id": "daily_1",
+    "type": "read_chapter",
+    "title": "Lecture du jour",
+    "description": "Lisez un chapitre du livre aujourd'hui",
+    "target": 1,
+    "points": 20,
+    "icon": "book-open"
+  },
+  {
+    "id": "daily_2",
+    "type": "quiz_pass",
+    "title": "Quiz quotidien",
+    "description": "Réussissez un quiz de chapitre",
+    "target": 1,
+    "points": 30,
+    "icon": "check-circle"
+  },
+  {
+    "id": "daily_3",
+    "type": "flashcard_review",
+    "title": "Révision des flashcards",
+    "description": "Révisez 10 flashcards aujourd'hui",
+    "target": 10,
+    "points": 15,
+    "icon": "layers"
+  },
+  {
+    "id": "daily_4",
+    "type": "explore_sephira",
+    "title": "Exploration séphirique",
+    "description": "Cliquez sur 3 séphiroth différentes dans l'Arbre 3D",
+    "target": 3,
+    "points": 10,
+    "icon": "sparkles"
+  },
+  {
+    "id": "daily_5",
+    "type": "meditation",
+    "title": "Méditation matinale",
+    "description": "Pensez aux hiérarchies angéliques en vous éveillant (marquez comme complété)",
+    "target": 1,
+    "points": 25,
+    "icon": "sun"
+  },
+  {
+    "id": "daily_6",
+    "type": "perfect_quiz",
+    "title": "Sans faute",
+    "description": "Obtenez un score parfait à un quiz",
+    "target": 1,
+    "points": 50,
+    "icon": "award"
+  },
+  {
+    "id": "daily_7",
+    "type": "flashcard_master",
+    "title": "Maître des flashcards",
+    "description": "Révisez 20 flashcards sans erreur",
+    "target": 20,
+    "points": 40,
+    "icon": "brain"
+  },
+  {
+    "id": "weekly_1",
+    "type": "read_multiple",
+    "title": "Lecteur de la semaine",
+    "description": "Lisez 3 chapitres cette semaine",
+    "target": 3,
+    "points": 60,
+    "icon": "book-open-check"
+  },
+  {
+    "id": "weekly_2",
+    "type": "quiz_streak",
+    "title": "Série de quizzes",
+    "description": "Réussissez 5 quizzes cette semaine",
+    "target": 5,
+    "points": 100,
+    "icon": "trophy"
+  },
+  {
+    "id": "weekly_3",
+    "type": "daily_streak",
+    "title": "Assiduité",
+    "description": "Connectez-vous 7 jours consécutifs",
+    "target": 7,
+    "points": 80,
+    "icon": "flame"
+  },
+  {
+    "id": "special_1",
+    "type": "all_sephiroth",
+    "title": "Les dix séphiroth",
+    "description": "Visitez toutes les 10 séphiroth dans l'Arbre 3D",
+    "target": 10,
+    "points": 150,
+    "icon": "tree-pine"
+  },
+  {
+    "id": "special_2",
+    "type": "solomon_prayer",
+    "title": "La Prière de Salomon",
+    "description": "Étudiez le chapitre XVIII et réussissez le quiz",
+    "target": 1,
+    "points": 75,
+    "icon": "scroll"
+  },
+  {
+    "id": "special_3",
+    "type": "three_pillars",
+    "title": "Les trois piliers",
+    "description": "Explorez les séphiroth des trois piliers (Yakîn, Boaz, central)",
+    "target": 3,
+    "points": 100,
+    "icon": "columns-3"
+  }
+]

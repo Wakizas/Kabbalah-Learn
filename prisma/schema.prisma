@@ -1,0 +1,179 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  name        String?
+  avatarUrl   String?
+  totalPoints Int      @default(0)
+  level       String   @default("Novice")
+  isAdmin     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  progress      UserProgress[]
+  badges        UserBadge[]
+  pointsHistory PointsHistory[]
+  challenges    UserChallenge[]
+  flashcards    UserFlashcard[]
+  quizAnswers     UserQuizAnswer[]
+  treeInteractions TreeInteraction[]
+}
+
+model Chapter {
+  id        Int      @id @default(autoincrement())
+  number    String
+  title     String
+  content   String
+  parentId  Int?
+  order     Int
+  createdAt DateTime @default(now())
+
+  parent    Chapter?  @relation("ChapterHierarchy", fields: [parentId], references: [id])
+  children  Chapter[] @relation("ChapterHierarchy")
+  quizzes   Quiz[]
+  progress  UserProgress[]
+}
+
+model Quiz {
+  id            Int    @id @default(autoincrement())
+  chapterId     Int
+  question      String
+  options       String
+  correctAnswer Int
+  explanation   String
+
+  chapter     Chapter          @relation(fields: [chapterId], references: [id])
+  userAnswers UserQuizAnswer[]
+}
+
+model UserProgress {
+  id         String    @id @default(cuid())
+  userId     String
+  chapterId  Int
+  isRead     Boolean   @default(false)
+  quizPassed Boolean   @default(false)
+  quizScore  Int?
+  notes      String?
+  lastReadAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id])
+  chapter Chapter @relation(fields: [chapterId], references: [id])
+
+  @@unique([userId, chapterId])
+}
+
+model Badge {
+  id          String   @id
+  name        String
+  description String
+  icon        String
+  createdAt   DateTime @default(now())
+
+  users UserBadge[]
+}
+
+model UserBadge {
+  id       String   @id @default(cuid())
+  userId   String
+  badgeId  String
+  earnedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id])
+  badge Badge @relation(fields: [badgeId], references: [id])
+
+  @@unique([userId, badgeId])
+}
+
+model PointsHistory {
+  id          String   @id @default(cuid())
+  userId      String
+  points      Int
+  reason      String
+  referenceId String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Challenge {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  type        String
+  targetValue Int      @default(1)
+  points      Int      @default(15)
+  createdAt   DateTime @default(now())
+
+  userChallenges UserChallenge[]
+}
+
+model UserChallenge {
+  id          String   @id @default(cuid())
+  userId      String
+  challengeId Int
+  progress    Int      @default(0)
+  completed   Boolean  @default(false)
+  claimed     Boolean  @default(false)
+  date        String
+  createdAt   DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id])
+  challenge Challenge @relation(fields: [challengeId], references: [id])
+
+  @@unique([userId, challengeId, date])
+}
+
+model Flashcard {
+  id       Int    @id @default(autoincrement())
+  front    String
+  back     String
+  category String
+
+  userFlashcards UserFlashcard[]
+}
+
+model UserFlashcard {
+  id           Int      @id @default(autoincrement())
+  userId       String
+  flashcardId  Int
+  known        Boolean  @default(false)
+  lastReviewed DateTime?
+
+  user      User      @relation(fields: [userId], references: [id])
+  flashcard Flashcard @relation(fields: [flashcardId], references: [id])
+
+  @@unique([userId, flashcardId])
+}
+
+model UserQuizAnswer {
+  id             Int      @id @default(autoincrement())
+  userId         String
+  quizId         Int
+  selectedAnswer Int
+  isCorrect      Boolean
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  quiz Quiz @relation(fields: [quizId], references: [id])
+}
+
+model TreeInteraction {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  sephirah  String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, sephirah])
+}

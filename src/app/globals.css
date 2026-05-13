@@ -1,0 +1,355 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-playfair);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-header: var(--header);
+  --color-header-foreground: var(--header-foreground);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.625rem;
+  /* Kabbalistic light theme: cream background, deep navy accents, warm gold primary */
+  --background: oklch(0.98 0.005 75);
+  --foreground: oklch(0.18 0.02 270);
+  --card: oklch(0.99 0.003 75);
+  --card-foreground: oklch(0.18 0.02 270);
+  --popover: oklch(0.99 0.003 75);
+  --popover-foreground: oklch(0.18 0.02 270);
+  --primary: oklch(0.65 0.12 75);
+  --primary-foreground: oklch(0.99 0.003 75);
+  --secondary: oklch(0.95 0.01 75);
+  --secondary-foreground: oklch(0.22 0.02 270);
+  --muted: oklch(0.94 0.008 75);
+  --muted-foreground: oklch(0.50 0.02 270);
+  --accent: oklch(0.92 0.015 270);
+  --accent-foreground: oklch(0.22 0.02 270);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.88 0.01 75);
+  --input: oklch(0.88 0.01 75);
+  --ring: oklch(0.65 0.12 75);
+  --chart-1: oklch(0.65 0.12 75);
+  --chart-2: oklch(0.55 0.15 270);
+  --chart-3: oklch(0.60 0.18 45);
+  --chart-4: oklch(0.55 0.10 150);
+  --chart-5: oklch(0.70 0.08 30);
+  --sidebar: oklch(0.96 0.008 75);
+  --sidebar-foreground: oklch(0.18 0.02 270);
+  --sidebar-primary: oklch(0.65 0.12 75);
+  --sidebar-primary-foreground: oklch(0.99 0.003 75);
+  --sidebar-accent: oklch(0.93 0.01 75);
+  --sidebar-accent-foreground: oklch(0.22 0.02 270);
+  --sidebar-border: oklch(0.88 0.01 75);
+  --sidebar-ring: oklch(0.65 0.12 75);
+  /* Custom Kabbalistic colors */
+  --gold: oklch(0.65 0.12 75);
+  --gold-foreground: oklch(0.22 0.03 270);
+  --header: oklch(0.18 0.04 270);
+  --header-foreground: oklch(0.95 0.005 75);
+}
+
+.dark {
+  /* Kabbalistic dark theme: deep dark background, gold accents, warm highlights */
+  --background: oklch(0.13 0.02 270);
+  --foreground: oklch(0.93 0.008 75);
+  --card: oklch(0.17 0.025 270);
+  --card-foreground: oklch(0.93 0.008 75);
+  --popover: oklch(0.17 0.025 270);
+  --popover-foreground: oklch(0.93 0.008 75);
+  --primary: oklch(0.72 0.12 75);
+  --primary-foreground: oklch(0.15 0.03 270);
+  --secondary: oklch(0.22 0.02 270);
+  --secondary-foreground: oklch(0.90 0.008 75);
+  --muted: oklch(0.22 0.02 270);
+  --muted-foreground: oklch(0.65 0.02 270);
+  --accent: oklch(0.22 0.03 270);
+  --accent-foreground: oklch(0.90 0.008 75);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(0.30 0.02 270);
+  --input: oklch(0.25 0.02 270);
+  --ring: oklch(0.72 0.12 75);
+  --chart-1: oklch(0.72 0.12 75);
+  --chart-2: oklch(0.60 0.15 270);
+  --chart-3: oklch(0.65 0.18 45);
+  --chart-4: oklch(0.55 0.12 150);
+  --chart-5: oklch(0.70 0.10 30);
+  --sidebar: oklch(0.15 0.025 270);
+  --sidebar-foreground: oklch(0.93 0.008 75);
+  --sidebar-primary: oklch(0.72 0.12 75);
+  --sidebar-primary-foreground: oklch(0.15 0.03 270);
+  --sidebar-accent: oklch(0.22 0.03 270);
+  --sidebar-accent-foreground: oklch(0.90 0.008 75);
+  --sidebar-border: oklch(0.30 0.02 270);
+  --sidebar-ring: oklch(0.72 0.12 75);
+  /* Custom Kabbalistic colors - dark mode */
+  --gold: oklch(0.72 0.12 75);
+  --gold-foreground: oklch(0.15 0.03 270);
+  --header: oklch(0.11 0.03 270);
+  --header-foreground: oklch(0.93 0.008 75);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Custom scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: oklch(0.7 0.02 270 / 30%);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.6 0.04 270 / 50%);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: oklch(0.4 0.02 75 / 30%);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.5 0.05 75 / 50%);
+}
+
+/* Serif font for headings */
+.font-serif {
+  font-family: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+/* Subtle gold border hover effect for cards */
+.kabbalah-card {
+  @apply transition-all duration-300;
+  border: 1px solid var(--border);
+}
+
+.kabbalah-card:hover {
+  border-color: oklch(0.72 0.12 75 / 40%);
+  box-shadow: 0 0 20px oklch(0.72 0.12 75 / 8%);
+}
+
+/* Mystical shimmer effect for the gold text */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.gold-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--gold) 0%,
+    oklch(0.82 0.12 75) 50%,
+    var(--gold) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 4s ease-in-out infinite;
+}
+
+.dark .gold-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--gold) 0%,
+    oklch(0.85 0.10 75) 50%,
+    var(--gold) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Book-like typography for chapter content */
+.prose-kabbalah {
+  font-family: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
+  line-height: 1.75;
+  color: var(--foreground);
+}
+
+.prose-kabbalah h1,
+.prose-kabbalah h2,
+.prose-kabbalah h3,
+.prose-kabbalah h4,
+.prose-kabbalah h5,
+.prose-kabbalah h6 {
+  font-family: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
+  color: var(--gold);
+  margin-top: 1.75em;
+  margin-bottom: 0.75em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.prose-kabbalah h1 { font-size: 1.75rem; }
+.prose-kabbalah h2 { font-size: 1.5rem; }
+.prose-kabbalah h3 { font-size: 1.25rem; }
+.prose-kabbalah h4 { font-size: 1.1rem; }
+
+.prose-kabbalah p {
+  margin-bottom: 1.25em;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.prose-kabbalah blockquote {
+  border-left: 3px solid var(--gold);
+  padding-left: 1.25em;
+  margin: 1.5em 0;
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+
+.prose-kabbalah ul,
+.prose-kabbalah ol {
+  margin: 1em 0;
+  padding-left: 1.5em;
+}
+
+.prose-kabbalah li {
+  margin-bottom: 0.5em;
+}
+
+.prose-kabbalah strong {
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.prose-kabbalah em {
+  font-style: italic;
+}
+
+.prose-kabbalah hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2em 0;
+}
+
+.prose-kabbalah a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.prose-kabbalah a:hover {
+  opacity: 0.8;
+}
+
+.prose-kabbalah table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5em 0;
+}
+
+.prose-kabbalah th,
+.prose-kabbalah td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+
+.prose-kabbalah th {
+  background: var(--muted);
+  font-weight: 600;
+  font-size: 0.875rem;
+  font-family: var(--font-sans);
+}
+
+.prose-kabbalah code {
+  font-family: var(--font-mono);
+  background: var(--muted);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  font-size: 0.875em;
+}
+
+.prose-kabbalah pre {
+  background: var(--muted);
+  padding: 1em;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 1.5em 0;
+}
+
+.prose-kabbalah pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+.prose-kabbalah img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 1.5em 0;
+}
+
+.prose-kabbalah sup {
+  font-size: 0.75em;
+  vertical-align: super;
+  color: var(--gold);
+}
+
+/* Page transition styles */
+.page-enter {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}

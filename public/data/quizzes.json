@@ -1,0 +1,498 @@
+[
+  {
+    "id": 1,
+    "chapterId": 1,
+    "question": "Quelle image l'auteur utilise-t-il pour décrire les humains qui manquent de direction spirituelle ?",
+    "options": ["Des étoiles perdues dans le ciel", "Des bateaux qui partent à la dérive", "Des oiseaux sans nid", "Des arbres sans racines"],
+    "correctAnswer": 1,
+    "explanation": "L'auteur compare les humains à des bateaux qui partent à la dérive, sans boussole ni carte de navigation."
+  },
+  {
+    "id": 2,
+    "chapterId": 1,
+    "question": "A quoi l'auteur compare-t-il Dieu pour expliquer la nécessité des intermédiaires ?",
+    "options": ["À un feu qui brûle", "À une électricité pure", "À un océan infini", "À une montagne inaccessible"],
+    "correctAnswer": 1,
+    "explanation": "Dieu est comparable à une électricité pure qui ne peut descendre jusqu'à nous qu'au travers de transformateurs: les hiérarchies angéliques."
+  },
+  {
+    "id": 3,
+    "chapterId": 1,
+    "question": "Quel symbole biblique représente la hiérarchie angélique entre l'homme et Dieu ?",
+    "options": ["L'arche de Noé", "L'échelle de Jacob", "La tour de Babel", "Le buisson ardent"],
+    "correctAnswer": 1,
+    "explanation": "L'échelle de Jacob, avec les anges qui montent et descendent, est un symbole de la hiérarchie angélique qui fait le lien entre l'homme et Dieu."
+  },
+  {
+    "id": 4,
+    "chapterId": 2,
+    "question": "Combien de séphiroth composent l'Arbre séphirotique ?",
+    "options": ["7", "9", "10", "12"],
+    "correctAnswer": 2,
+    "explanation": "Les kabbalistes divisent l'univers en dix régions ou séphiroth correspondant aux dix premiers nombres."
+  },
+  {
+    "id": 5,
+    "chapterId": 2,
+    "question": "Quel est le nom de la onzième séphira mentionnée rarement par les kabbalistes ?",
+    "options": ["Malkuth", "Daath", "Shékinah", "Aïn"],
+    "correctAnswer": 1,
+    "explanation": "Daath, dont le nom signifie « Savoir », est placée entre Kéther et Tiphéreth mais ne figure généralement pas sur les représentations de l'Arbre."
+  },
+  {
+    "id": 6,
+    "chapterId": 2,
+    "question": "Comment s'appelle le pilier de gauche de l'Arbre séphirotique ?",
+    "options": ["Yakîn", "Boaz", "Daath", "Kéther"],
+    "correctAnswer": 1,
+    "explanation": "Le pilier gauche est le pilier de la Rigueur, nommé Boaz, qui est une puissance féminine, passive."
+  },
+  {
+    "id": 7,
+    "chapterId": 2,
+    "question": "Combien de sentiers relient les séphiroth entre elles ?",
+    "options": ["10", "22", "32", "50"],
+    "correctAnswer": 1,
+    "explanation": "Les 22 sentiers, désignés par les 22 lettres de l'alphabet hébraïque, relient les 10 séphiroth."
+  },
+  {
+    "id": 8,
+    "chapterId": 3,
+    "question": "Quel est le nom hébreu des Séraphins ?",
+    "options": ["Ophanim", "Aralim", "Hayoth haKodesch", "Haschmalim"],
+    "correctAnswer": 2,
+    "explanation": "Les Séraphins sont appelés en hébreu Hayoth haKodesch, que l'on traduit par Animaux de sainteté."
+  },
+  {
+    "id": 9,
+    "chapterId": 3,
+    "question": "Qui est le chef de l'ordre angélique des Séraphins ?",
+    "options": ["Raziel", "Métatron", "Tsaphkiel", "Mikhaël"],
+    "correctAnswer": 1,
+    "explanation": "Métatron, le Prince de la Face, est le chef des Séraphins. Il est le seul à voir Dieu face à face."
+  },
+  {
+    "id": 10,
+    "chapterId": 3,
+    "question": "Quel ordre angélique est associé à la musique des sphères ?",
+    "options": ["Les Séraphins", "Les Chérubins (Ophanim)", "Les Trônes (Aralim)", "Les Dominations"],
+    "correctAnswer": 1,
+    "explanation": "Le monde des Ophanim (Chérubins) est celui de la musique des sphères, l'harmonie entre tous les éléments de l'univers."
+  },
+  {
+    "id": 11,
+    "chapterId": 3,
+    "question": "Quel archange donna à Adam le Sépher Iétsirah ?",
+    "options": ["Métatron", "Gabriel", "Raziel", "Raphaël"],
+    "correctAnswer": 2,
+    "explanation": "L'archange Raziel, chef des Ophanim, donna à Adam le livre du Sépher Iétsirah qui lui révélait les secrets de la création."
+  },
+  {
+    "id": 12,
+    "chapterId": 4,
+    "question": "Que signifie le nom de Dieu Ehiéh ?",
+    "options": ["Je suis", "Je serai", "L'Éternel", "Le Tout-Puissant"],
+    "correctAnswer": 1,
+    "explanation": "Ehiéh signifie « Je serai ». Dieu se nomme ainsi pour exprimer qu'il n'a pas achevé de se manifester."
+  },
+  {
+    "id": 13,
+    "chapterId": 4,
+    "question": "Quel est le nom de Dieu dans la séphira Malhouth ?",
+    "options": ["Ehiéh", "Chadaï El Haï", "Adonaï Méleh", "Elohim Gibor"],
+    "correctAnswer": 2,
+    "explanation": "Dans Malhouth, Dieu est nommé Adonaï Méleh. Adonaï signifie Seigneur, et Méleh signifie roi."
+  },
+  {
+    "id": 14,
+    "chapterId": 4,
+    "question": "Que signifie « Tsébaoth » dans les noms divins ?",
+    "options": ["Lumière", "Armées", "Montagnes", "Sagesse"],
+    "correctAnswer": 1,
+    "explanation": "Tsébaoth signifie armées. Jéhovah Tsébaoth signifie « Dieu des armées », ces armées étant les hiérarchies angéliques."
+  },
+  {
+    "id": 15,
+    "chapterId": 5,
+    "question": "Quel symbole est associé à la séphira Malhouth sur le pilier central ?",
+    "options": ["La baguette magique", "Le miroir magique", "La pierre philosophale", "L'élixir de la vie immortelle"],
+    "correctAnswer": 2,
+    "explanation": "La pierre philosophale est associée à Malhouth. Elle transmute les métaux vils en or, comme on transforme ses pensées ordinaires en pensées nobles."
+  },
+  {
+    "id": 16,
+    "chapterId": 5,
+    "question": "Quel symbole est associé à la séphira Gébourah ?",
+    "options": ["Une couronne", "Une épée", "Un livre", "Une rose"],
+    "correctAnswer": 1,
+    "explanation": "Pour Gébourah (Mars), le symbole est une épée, car pour se protéger des attaques du mal, il faut posséder une épée."
+  },
+  {
+    "id": 17,
+    "chapterId": 5,
+    "question": "Quelle séphira du pilier central correspond au miroir magique ?",
+    "options": ["Kéther", "Daath", "Tiphéreth", "Iésod"],
+    "correctAnswer": 1,
+    "explanation": "Le miroir magique correspond à Daath. Quand on se concentre sur des sujets élevés, on reçoit des messages comme dans un miroir."
+  },
+  {
+    "id": 18,
+    "chapterId": 6,
+    "question": "Que signifie l'expression « Aïn Soph Aur » ?",
+    "options": ["Lumière sans fin", "Sans fin", "Sans", "Ténèbres éternelles"],
+    "correctAnswer": 0,
+    "explanation": "Aïn Soph Aur signifie « lumière sans fin ». C'est l'espace au-delà de Kéther, l'Absolu, le Non-manifesté."
+  },
+  {
+    "id": 19,
+    "chapterId": 6,
+    "question": "Quel secret était murmuré à l'oreille du disciple lors du dernier degré de l'initiation égyptienne ?",
+    "options": ["« La lumière est la vérité »", "« Osiris est un dieu noir »", "« Tu es le temple de Dieu »", "« Le soleil est la source »"],
+    "correctAnswer": 1,
+    "explanation": "Le grand-prêtre chuchotait: « Osiris est un dieu noir… Osiris est ténèbres, trois fois ténèbres. » Osiris est tellement lumineux qu'il semble obscur."
+  },
+  {
+    "id": 20,
+    "chapterId": 6,
+    "question": "Que signifie « Aïn » dans la cosmologie kabbalistique ?",
+    "options": ["Lumière", "Sans", "Infini", "Éternité"],
+    "correctAnswer": 1,
+    "explanation": "Aïn signifie « sans ». Ce n'est pas le néant absolu, mais une vie au-delà de la création, tellement au-delà qu'elle semble être une non-existence."
+  },
+  {
+    "id": 21,
+    "chapterId": 7,
+    "question": "Selon la Kabbale, comment Dieu a-t-il créé le monde ?",
+    "options": ["Par un seul acte de volonté", "Par condensations successives", "Par la séparation du bien et du mal", "Par la destruction du chaos"],
+    "correctAnswer": 1,
+    "explanation": "La Kabbale enseigne que Dieu a créé le monde par condensations successives. L'émanation divine est devenue de plus en plus dense de Kéther à Malhouth."
+  },
+  {
+    "id": 22,
+    "chapterId": 7,
+    "question": "Que se passe-t-il lorsque l'émanation divine passe d'une séphira à l'autre ?",
+    "options": ["Elle s'affaiblit", "Elle change de polarité", "Elle reste identique", "Elle disparaît"],
+    "correctAnswer": 1,
+    "explanation": "En passant d'une séphira à l'autre, l'émanation divine change de polarité, ce qui explique que les séphiroth paraissent de nature opposée."
+  },
+  {
+    "id": 23,
+    "chapterId": 7,
+    "question": "Quelle est la matière de l'univers selon l'enseignement kabbalistique ?",
+    "options": ["L'eau", "La terre", "La lumière condensée", "Le feu"],
+    "correctAnswer": 2,
+    "explanation": "Ce que l'on appelle matière est en réalité de la lumière condensée. La Kabbale enseigne que Dieu a créé par condensations successives de la lumière."
+  },
+  {
+    "id": 24,
+    "chapterId": 8,
+    "question": "Quel cercle Dieu a-t-il tracé pour créer le monde ?",
+    "options": ["Le cercle du zodiaque", "Les frontières de Sa propre substance", "L'orbite des planètes", "Le cercle de la vie"],
+    "correctAnswer": 1,
+    "explanation": "Le cercle que Dieu a tracé représente les frontières qu'Il s'est imposées pour créer le monde, retenant Sa propre substance dans des limites."
+  },
+  {
+    "id": 25,
+    "chapterId": 8,
+    "question": "Avec quelle séphira l'espace est-il apparu ?",
+    "options": ["Kéther", "Hohmah", "Binah", "Hessed"],
+    "correctAnswer": 1,
+    "explanation": "L'espace est apparu avec Hohmah, représenté matériellement par Mazaloth, le zodiaque."
+  },
+  {
+    "id": 26,
+    "chapterId": 8,
+    "question": "Avec quelle séphira le temps est-il apparu ?",
+    "options": ["Kéther", "Hohmah", "Binah", "Tiphéreth"],
+    "correctAnswer": 2,
+    "explanation": "Le temps est apparu avec Binah, représentée par Chabtaï, Saturne."
+  },
+  {
+    "id": 27,
+    "chapterId": 9,
+    "question": "Dans la parabole du grain de sénevé, que représente Kéther ?",
+    "options": ["Le fruit", "Le tronc", "La graine semée en terre", "Les racines"],
+    "correctAnswer": 2,
+    "explanation": "Le semeur a mis la graine en terre: c'est la première séphira, Kéther. Tant que la graine n'est pas semée, le processus de la vie ne peut commencer."
+  },
+  {
+    "id": 28,
+    "chapterId": 9,
+    "question": "Que représentent les oiseaux du ciel dans la parabole du grain de sénevé ?",
+    "options": ["Les pensées", "Les anges", "Les planètes", "Les esprits de la nature"],
+    "correctAnswer": 1,
+    "explanation": "Les oiseaux du ciel, ce sont les anges: ils viennent visiter l'homme qui a embrassé la vie spirituelle et s'installent en lui."
+  },
+  {
+    "id": 29,
+    "chapterId": 9,
+    "question": "Quelle séphira correspond aux fleurs de l'arbre ?",
+    "options": ["Netsah", "Hod", "Iésod", "Tiphéreth"],
+    "correctAnswer": 1,
+    "explanation": "Hod (la Gloire) correspond aux fleurs. L'arbre se couvre de fleurs dont il offre les parfums pour célébrer la gloire de l'Éternel."
+  },
+  {
+    "id": 30,
+    "chapterId": 10,
+    "question": "Que représente la lettre « Hé » dans le Tétragramme Iod Hé Vav Hé ?",
+    "options": ["Le Père", "Le Fils", "Le principe féminin (la Mère/la Fille)", "L'esprit"],
+    "correctAnswer": 2,
+    "explanation": "Hé représente le principe féminin: le premier Hé est la Mère (l'âme), le deuxième Hé est la Fille (le cœur)."
+  },
+  {
+    "id": 31,
+    "chapterId": 10,
+    "question": "Quels sont les trois principes de la Sainte Trinité selon l'analogie solaire ?",
+    "options": ["Père, Fils, Saint-Esprit", "Vie, lumière, chaleur", "Sagesse, intelligence, couronne", "Création, formation, action"],
+    "correctAnswer": 1,
+    "explanation": "Le soleil se manifeste par la vie, la lumière et la chaleur, qui correspondent au Père, au Fils et au Saint-Esprit."
+  },
+  {
+    "id": 32,
+    "chapterId": 10,
+    "question": "Quel nom donne la Kabbale à la Mère Divine ?",
+    "options": ["Malhouth", "Shékinah", "Binah", "Aïn Soph"],
+    "correctAnswer": 1,
+    "explanation": "La Shékinah est l'épouse de Dieu, la Mère Divine que les kabbalistes associent à la séphira Daath."
+  },
+  {
+    "id": 33,
+    "chapterId": 11,
+    "question": "Quelle partie du corps d'Adam Kadmon correspond à la séphira Tiphéreth ?",
+    "options": ["La tête", "L'œil droit", "Le cœur et le plexus solaire", "Les pieds"],
+    "correctAnswer": 2,
+    "explanation": "Tiphéreth correspond au cœur et au plexus solaire d'Adam Kadmon."
+  },
+  {
+    "id": 34,
+    "chapterId": 11,
+    "question": "Qu'est-ce qu'Adam Kadmon ?",
+    "options": ["Le premier homme terrestre", "L'homme cosmique primordial", "Un archange", "Le Messie"],
+    "correctAnswer": 1,
+    "explanation": "Adam Kadmon est l'homme cosmique dont le corps est formé des constellations et des mondes. Il est l'archétype dont nous sommes une cellule."
+  },
+  {
+    "id": 35,
+    "chapterId": 11,
+    "question": "Quel symbole représente l'homme à la fois infiniment petit et immensément grand ?",
+    "options": ["L'étoile de David", "Le cercle avec un point au centre", "Le triangle", "La croix"],
+    "correctAnswer": 1,
+    "explanation": "Le cercle avec un point au centre, signe du soleil, symbolise le point infiniment petit et le cercle infiniment grand qui rassemble tout."
+  },
+  {
+    "id": 36,
+    "chapterId": 12,
+    "question": "Quel archange préside au printemps ?",
+    "options": ["Gabriel", "Mikhaël", "Raphaël", "Ouriel"],
+    "correctAnswer": 2,
+    "explanation": "Raphaël préside au printemps, saison du renouveau de la vie, ce qui correspond à la guérison et à la régénération."
+  },
+  {
+    "id": 37,
+    "chapterId": 12,
+    "question": "Quel archange est associé à l'hiver ?",
+    "options": ["Raphaël", "Ouriel", "Mikhaël", "Gabriel"],
+    "correctAnswer": 3,
+    "explanation": "Gabriel préside à l'hiver, période de gestation où la vie se prépare dans le silence et l'obscurité."
+  },
+  {
+    "id": 38,
+    "chapterId": 12,
+    "question": "Que signifie le nom de l'archange Mikhaël ?",
+    "options": ["Dieu guérisseur", "Dieu est ma force", "Qui est comme Dieu", "Grâce de Dieu"],
+    "correctAnswer": 2,
+    "explanation": "Mikhaël signifie « Qui est comme Dieu ». Il est le chef des Malahim (Vertus) et préside à l'automne."
+  },
+  {
+    "id": 39,
+    "chapterId": 13,
+    "question": "Dans la synarchie intérieure, que représentent les trois personnes de l'Autorité ?",
+    "options": ["Le corps, l'âme et l'esprit", "La sagesse dans l'intellect, l'amour dans le cœur, la force dans la volonté", "Les trois piliers de l'Arbre", "Kéther, Tiphéreth et Malhouth"],
+    "correctAnswer": 1,
+    "explanation": "Installer la sagesse dans l'intellect, l'amour dans le cœur et la force dans la volonté, c'est réaliser la trinité (Kéther, Hohmah, Binah) comme Autorité."
+  },
+  {
+    "id": 40,
+    "chapterId": 13,
+    "question": "Que représentent les douze signes du zodiaque dans la synarchie intérieure ?",
+    "options": ["Les douze vertus", "Les douze parties du corps physique chargées de l'Économie", "Les douze sentiers de la sagesse", "Les douze tribus d'Israël"],
+    "correctAnswer": 1,
+    "explanation": "Les douze signes du zodiaque correspondent aux douze parties du corps physique qui représentent l'Économie dans la synarchie intérieure."
+  },
+  {
+    "id": 41,
+    "chapterId": 13,
+    "question": "Combien de personnes représentent le Pouvoir dans la synarchie ?",
+    "options": ["3", "7", "10", "12"],
+    "correctAnswer": 1,
+    "explanation": "Sept personnes représentent le Pouvoir dans la synarchie, correspondant aux sept séphiroth de Hessed à Malhouth."
+  },
+  {
+    "id": 42,
+    "chapterId": 14,
+    "question": "Pourquoi la séphira Iésod représente-t-elle la base de la vie spirituelle ?",
+    "options": ["Parce qu'elle est la plus basse", "Parce qu'avec elle commence le monde psychique", "Parce qu'elle correspond au corps physique", "Parce qu'elle est la plus puissante"],
+    "correctAnswer": 1,
+    "explanation": "Iésod représente la base de la vie spirituelle parce qu'avec elle commence le monde psychique, dont il faut devenir maître."
+  },
+  {
+    "id": 43,
+    "chapterId": 14,
+    "question": "Quel phénomène se produit quand la lumière spirituelle traverse des couches impures ?",
+    "options": ["Elle est bloquée", "Elle accélère la putréfaction", "Elle se transforme en amour", "Elle disparaît"],
+    "correctAnswer": 1,
+    "explanation": "Quand les rayons du soleil (la lumière spirituelle) tombent sur un tas d'immondices (couches impures), ils accélèrent la putréfaction."
+  },
+  {
+    "id": 44,
+    "chapterId": 14,
+    "question": "Laquelle de ces affirmations est vraie selon l'enseignement d'Aïvanhov ?",
+    "options": ["La santé et le savoir sont indépendants de la pureté", "La santé, le savoir et le bonheur sont des aspects de la pureté", "La pureté est un obstacle au développement spirituel", "La pureté concerne uniquement le corps physique"],
+    "correctAnswer": 1,
+    "explanation": "La santé, la puissance, le savoir, le bonheur, l'immortalité ne sont rien d'autre que des aspects différents de la pureté."
+  },
+  {
+    "id": 45,
+    "chapterId": 16,
+    "question": "Selon le chapitre XV-A, qu'est-ce que le destin ?",
+    "options": ["Une punition divine", "Une forme archétype", "Le résultat du hasard", "Une illusion"],
+    "correctAnswer": 1,
+    "explanation": "Le destin est une forme archétype. Ce sont les Vingt-quatre Vieillards qui décident de ces formes selon les mérites de chaque être."
+  },
+  {
+    "id": 46,
+    "chapterId": 16,
+    "question": "Qui sont les Seigneurs des destinées dans la hiérarchie angélique ?",
+    "options": ["Les Séraphins", "Les Aralim (les Trônes / Vingt-quatre Vieillards)", "Les Malahim", "Les Elohim"],
+    "correctAnswer": 1,
+    "explanation": "Les Aralim, vus par saint Jean sous la forme de vingt-quatre Vieillards, sont les Seigneurs des destinées."
+  },
+  {
+    "id": 47,
+    "chapterId": 16,
+    "question": "Comment peut-on changer son destin selon la Kabbale ?",
+    "options": ["Par des rituels magiques", "En consultant les astrologues", "En atteignant les régions au-delà de Binah (Hohmah et Kéther)", "C'est impossible"],
+    "correctAnswer": 2,
+    "explanation": "Pour changer les décrets du destin, il faudrait pouvoir atteindre les régions au-delà de Binah: Hohmah et Kéther."
+  },
+  {
+    "id": 48,
+    "chapterId": 17,
+    "question": "Qu'est-ce que le territoire de la stabilité ?",
+    "options": ["Kéther", "Hohmah", "Binah", "Tiphéreth"],
+    "correctAnswer": 2,
+    "explanation": "Le territoire de la stabilité, c'est Binah, la région des Vingt-quatre Vieillards."
+  },
+  {
+    "id": 49,
+    "chapterId": 17,
+    "question": "Jusqu'où le serpent peut-il monter selon la Kabbale ?",
+    "options": ["Jusqu'à Tiphéreth", "Jusqu'à Binah, mais pas au-delà", "Jusqu'à Kéther", "Il ne peut atteindre aucune séphira"],
+    "correctAnswer": 1,
+    "explanation": "Le serpent peut monter jusqu'à certaines séphiroth mais ne peut jamais atteindre les trois séphiroth Kéther, Hohmah et Binah."
+  },
+  {
+    "id": 50,
+    "chapterId": 17,
+    "question": "La stabilité signifie-elle l'immobilité ?",
+    "options": ["Oui, absolument", "Non, on peut être actif extérieurement tout en restant stable intérieurement", "Seulement pour les Maîtres", "Ça dépend des circonstances"],
+    "correctAnswer": 1,
+    "explanation": "Stabilité ne signifie pas immobilité. On peut être pour la diversité extérieure, mais on doit maintenir l'unité intérieure dans ses convictions."
+  },
+  {
+    "id": 51,
+    "chapterId": 18,
+    "question": "Que signifie « Hohmah » ?",
+    "options": ["L'intelligence", "La Sagesse", "La Grâce", "La Victoire"],
+    "correctAnswer": 1,
+    "explanation": "Hohmah signifie la Sagesse. Elle est la deuxième séphira, le Verbe créateur."
+  },
+  {
+    "id": 52,
+    "chapterId": 18,
+    "question": "Comment appliquer « Au commencement était le Verbe » dans la vie quotidienne ?",
+    "options": ["En récitant des prières toutes faites", "En accompagnant tous nos actes d'une pensée consciente", "En méditant en silence", "En lisant les Écritures"],
+    "correctAnswer": 1,
+    "explanation": "Il faut accompagner tous vos actes avec le Verbe, en appliquant votre pensée à tout ce que vous faites afin de devenir créateur."
+  },
+  {
+    "id": 53,
+    "chapterId": 18,
+    "question": "Quel exemple l'auteur donne-t-il pour illustrer le pouvoir du Verbe au quotidien ?",
+    "options": ["Réciter le Notre Père", "Laver les vitres en disant « Que mon cœur devienne transparent »", "Méditer sur les séphiroth", "Jeûner et prier"],
+    "correctAnswer": 1,
+    "explanation": "Quand vous lavez des vitres, dites: « Comme je lave cette vitre, que mon cœur soit lavé et devienne transparent. »"
+  },
+  {
+    "id": 54,
+    "chapterId": 19,
+    "question": "Quel est le chemin de la sublimation de la force sexuelle ?",
+    "options": ["De Malhouth à Kéther directement", "De Iésod à Kéther en passant par Tiphéreth", "De Gébourah à Hessed", "De Hod à Netsah"],
+    "correctAnswer": 1,
+    "explanation": "De Iésod à Kéther, en passant par Tiphéreth, tel est le chemin de la sublimation de la force sexuelle."
+  },
+  {
+    "id": 55,
+    "chapterId": 19,
+    "question": "Quels anges possèdent le secret de la sublimation de la force sexuelle ?",
+    "options": ["Les Séraphins", "Les Kéroubim", "Les Malahim (anges de Tiphéreth)", "Les Ischim"],
+    "correctAnswer": 2,
+    "explanation": "Les Malahim, les anges de Tiphéreth (le Soleil), possèdent le secret de la sublimation de la force sexuelle."
+  },
+  {
+    "id": 56,
+    "chapterId": 19,
+    "question": "Que se passe-t-il quand des personnes pratiquent l'acte sexuel pour le seul plaisir ?",
+    "options": ["Rien de spécial", "Elles alimentent les entités du plan astral inférieur", "Elles progressent spirituellement", "Elles purifient leur énergie"],
+    "correctAnswer": 1,
+    "explanation": "Ceux qui pratiquent l'acte sexuel pour le seul plaisir gaspillent leurs énergies et alimentent les entités du plan astral inférieur."
+  },
+  {
+    "id": 57,
+    "chapterId": 20,
+    "question": "Que faut-il pour que les entités invoquées dans la Prière de Salomon répondent ?",
+    "options": ["Prononcer les noms à haute voix", "La paix et la pureté en soi-même", "Réciter la prière à minuit", "Allumer des bougies"],
+    "correctAnswer": 1,
+    "explanation": "Pour que ces entités répondent, il faut leur préparer en soi-même des conditions favorables: la paix, la pureté, et se consacrer à la Divinité."
+  },
+  {
+    "id": 58,
+    "chapterId": 20,
+    "question": "Dans la Prière de Salomon, que demande-t-on aux Anges de Netsah et de Hod ?",
+    "options": ["De donner la Couronne", "D'affermir sur la pierre cubique de Iésod", "De combattre pour nous", "D'éclairer par la splendeur"],
+    "correctAnswer": 1,
+    "explanation": "« Anges de Netsah et de Hod, affermissez-moi sur la pierre cubique de Iésod. »"
+  },
+  {
+    "id": 59,
+    "chapterId": 20,
+    "question": "Quel ordre angélique est invoqué en dernier dans la Prière de Salomon ?",
+    "options": ["Les Séraphins", "Les Ischim", "Les Hayot-haKodesch", "Les Ophanim"],
+    "correctAnswer": 2,
+    "explanation": "La prière s'achève par: « Hayot-haKodesch, criez, parlez, rugissez, mugissez. » Puis: « Kadosch, Kadosch, Kadosch… »"
+  },
+  {
+    "id": 60,
+    "chapterId": 15,
+    "question": "Sur quel pilier de l'Arbre séphirotique Binah se trouve-t-elle ?",
+    "options": ["Le pilier central", "Le pilier de la Clémence (Yakîn)", "Le pilier de la Rigueur (Boaz)", "Elle n'appartient à aucun pilier"],
+    "correctAnswer": 2,
+    "explanation": "Binah est la première séphira sur le pilier gauche, le Pilier de la Rigueur (Boaz), qui représente le principe féminin."
+  },
+  {
+    "id": 61,
+    "chapterId": 15,
+    "question": "Quel nom divin correspond à la séphira Binah ?",
+    "options": ["Ehiéh", "Jéhovah", "Elohim Gibor", "Chadaï El Haï"],
+    "correctAnswer": 1,
+    "explanation": "Dans Binah, Dieu se manifeste sous le nom de Jéhovah. C'est Lui le Dieu terrible qui s'est révélé à Moïse."
+  },
+  {
+    "id": 62,
+    "chapterId": 15,
+    "question": "Quel principe la séphira Binah représente-t-elle dans la création ?",
+    "options": ["Le principe masculin créateur", "Le principe féminin", "Le principe d'équilibre", "Le principe de manifestation"],
+    "correctAnswer": 1,
+    "explanation": "Binah représente le principe féminin dans la création. Cette puissance féminine, c'est la nature, une mère implacable."
+  }
+]

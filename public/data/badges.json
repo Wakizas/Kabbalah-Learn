@@ -1,0 +1,86 @@
+[
+  {
+    "id": "first_login",
+    "name": "Premier pas",
+    "description": "Première connexion à la plateforme",
+    "icon": "footprints",
+    "threshold": null
+  },
+  {
+    "id": "avid_reader",
+    "name": "Lecteur assidu",
+    "description": "A lu 5 chapitres du livre",
+    "icon": "book-open",
+    "threshold": 5
+  },
+  {
+    "id": "kabbalist_apprentice",
+    "name": "Kabbaliste en herbe",
+    "description": "A réussi son premier quiz",
+    "icon": "sparkles",
+    "threshold": 1
+  },
+  {
+    "id": "sephiroth_master",
+    "name": "Maître des séphiroth",
+    "description": "A réussi tous les quizzes de chapitres",
+    "icon": "crown",
+    "threshold": null
+  },
+  {
+    "id": "tree_artist",
+    "name": "Artiste de l'Arbre",
+    "description": "A cliqué sur les 10 séphiroth dans la visualisation 3D",
+    "icon": "tree-pine",
+    "threshold": 10
+  },
+  {
+    "id": "sage",
+    "name": "Sage",
+    "description": "A atteint 1000 points",
+    "icon": "scroll",
+    "threshold": 1000
+  },
+  {
+    "id": "bookworm",
+    "name": "Dévoreur de livres",
+    "description": "A lu tous les chapitres du livre",
+    "icon": "library",
+    "threshold": null
+  },
+  {
+    "id": "flashcard_adept",
+    "name": "Mémoire d'éléphant",
+    "description": "A révisé 50 flashcards",
+    "icon": "brain",
+    "threshold": 50
+  },
+  {
+    "id": "daily_streak_7",
+    "name": "Semaine consacrée",
+    "description": "7 jours consécutifs d'activité",
+    "icon": "flame",
+    "threshold": 7
+  },
+  {
+    "id": "daily_streak_30",
+    "name": "Mois de dévotion",
+    "description": "30 jours consécutifs d'activité",
+    "icon": "sun",
+    "threshold": 30
+  },
+  {
+    "id": "prayer_master",
+    "name": "Orant fervent",
+    "description": "A étudié la Prière de Salomon",
+    "icon": "hand-heart",
+    "threshold": null
+  },
+  {
+    "id": "tree_explorer",
+    "name": "Explorateur de l'Arbre",
+    "description": "A visité chaque pilier de l'Arbre séphirotique",
+    "icon": "compass",
+    "threshold": null
+  }
+]
