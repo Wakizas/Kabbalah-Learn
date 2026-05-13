@@ -3,16 +3,16 @@ import { NextResponse } from 'next/server'
 import { getOrCreateDemoUser } from '@/lib/helpers'
 
 const SEPHIROTH = [
-  'Kéther',
-  'Hohmah',
-  'Binah',
-  'Hessed',
-  'Gébourah',
-  'Tiphéreth',
-  'Netsah',
-  'Hod',
-  'Iésod',
-  'Malhouth',
+  'kether',
+  'hohmah',
+  'binah',
+  'hessed',
+  'gebourah',
+  'tiphreth',
+  'netsah',
+  'hod',
+  'iesod',
+  'malhouth',
 ]
 
 export async function POST(request: Request) {
