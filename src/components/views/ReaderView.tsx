@@ -362,35 +362,6 @@ export function ReaderView() {
     notesLoadedRef.current = true
   }, [selectedChapterId, progressMap])
 
-  // ─── Auto-read timer (5 seconds) ──────────────────────────────────────
-  useEffect(() => {
-    // Clear any existing timer
-    if (readTimerRef.current) {
-      clearTimeout(readTimerRef.current)
-      readTimerRef.current = null
-    }
-
-    if (!selectedChapterId || hasMarkedReadRef.current || isRead) return
-
-    readTimerRef.current = setTimeout(() => {
-      markAsRead(selectedChapterId)
-    }, 5000)
-
-    return () => {
-      if (readTimerRef.current) {
-        clearTimeout(readTimerRef.current)
-        readTimerRef.current = null
-      }
-    }
-  }, [selectedChapterId, isRead, markAsRead])
-
-  // ─── Scroll to top when chapter changes ────────────────────────────────
-  useEffect(() => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-  }, [selectedChapterId])
-
   // ─── Mark as read function ─────────────────────────────────────────────
   const markAsRead = useCallback(async (chapterId: number) => {
     if (hasMarkedReadRef.current) return
@@ -430,6 +401,35 @@ export function ReaderView() {
       // silently fail
     }
   }, [addReadChapterId, setUserPoints, setUserLevel])
+
+  // ─── Auto-read timer (5 seconds) ──────────────────────────────────────
+  useEffect(() => {
+    // Clear any existing timer
+    if (readTimerRef.current) {
+      clearTimeout(readTimerRef.current)
+      readTimerRef.current = null
+    }
+
+    if (!selectedChapterId || hasMarkedReadRef.current || isRead) return
+
+    readTimerRef.current = setTimeout(() => {
+      markAsRead(selectedChapterId)
+    }, 5000)
+
+    return () => {
+      if (readTimerRef.current) {
+        clearTimeout(readTimerRef.current)
+        readTimerRef.current = null
+      }
+    }
+  }, [selectedChapterId, isRead, markAsRead])
+
+  // ─── Scroll to top when chapter changes ────────────────────────────────
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }, [selectedChapterId])
 
   // ─── Scroll-to-bottom detection ────────────────────────────────────────
   const handleScroll = useCallback(() => {
