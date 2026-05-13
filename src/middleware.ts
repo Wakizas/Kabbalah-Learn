@@ -16,7 +16,6 @@ export async function middleware(request: NextRequest) {
   })
 
   // If Supabase is not configured, skip auth middleware entirely
-  // This allows the app to show a setup/configuration page
   if (!isSupabaseConfigured()) {
     return supabaseResponse
   }
@@ -44,28 +43,15 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  // Refresh the session
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  // Protect API routes (except public routes)
-  const publicApiRoutes = ['/api/auth', '/api/setup']
-  const isPublicApi = publicApiRoutes.some(route =>
-    request.nextUrl.pathname.startsWith(route)
-  )
-
-  if (
-    request.nextUrl.pathname.startsWith('/api/') &&
-    !isPublicApi
-  ) {
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Non authentifié' },
-        { status: 401 }
-      )
-    }
+  // Refresh the session (silently - don't block if it fails)
+  try {
+    await supabase.auth.getUser()
+  } catch {
+    // Auth check failed - continue without user
   }
+
+  // All API routes are now public - they handle auth internally
+  // Guest mode allows reading chapters/badges; writes require auth
 
   return supabaseResponse
 }

@@ -7,11 +7,15 @@ export async function GET() {
     return NextResponse.json(data)
   } catch (error) {
     console.error('Get challenges error:', error)
-    
+
     if (error instanceof Error && error.message === 'Non authentifié') {
-      return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+      // Return empty challenges for guest users
+      return NextResponse.json({
+        date: new Date().toISOString().split('T')[0],
+        challenges: [],
+      })
     }
-    
+
     return NextResponse.json(
       { error: 'Failed to get challenges' },
       { status: 500 }

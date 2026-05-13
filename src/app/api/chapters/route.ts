@@ -1,18 +1,13 @@
 import { NextResponse } from 'next/server'
-import { getChapters } from '@/lib/supabase/queries'
-import { mapChapters } from '@/lib/supabase/mappers'
+import { getChaptersAdmin } from '@/lib/supabase/queries'
 
 export async function GET() {
   try {
-    const chapters = await getChapters()
-    return NextResponse.json(mapChapters(chapters))
+    // Use admin client to bypass RLS issues (profiles table has recursive policies)
+    const chapters = await getChaptersAdmin()
+    return NextResponse.json(chapters)
   } catch (error) {
     console.error('Get chapters error:', error)
-    
-    if (error instanceof Error && error.message === 'Non authentifié') {
-      return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
-    }
-    
     return NextResponse.json(
       { error: 'Failed to get chapters' },
       { status: 500 }

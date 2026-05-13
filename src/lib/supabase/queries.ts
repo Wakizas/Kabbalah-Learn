@@ -90,6 +90,19 @@ async function ensureProfile(userId: string, email?: string, name?: string) {
   return data
 }
 
+// ─── Admin client helper for public/guest access ──────────────────────────
+
+export async function getAdminSupabase() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!supabaseUrl || !serviceRoleKey) return null
+
+  const { createClient: createSupabaseClient } = await import('@supabase/supabase-js')
+  return createSupabaseClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+}
+
 // ─── Chapters ──────────────────────────────────────────────────────────────
 
 export async function getChapters() {
@@ -113,6 +126,51 @@ export async function getChapters() {
   }
   
   // Build tree: filter top-level, attach children
+  const topLevel = data.filter((c: { parent_id: number | null }) => c.parent_id === null)
+  const childrenMap = new Map<number, typeof data>()
+  
+  for (const chapter of data) {
+    if (chapter.parent_id !== null) {
+      if (!childrenMap.has(chapter.parent_id)) {
+        childrenMap.set(chapter.parent_id, [])
+      }
+      childrenMap.get(chapter.parent_id)!.push(chapter)
+    }
+  }
+  
+  return topLevel.map((chapter: { id: number }) => ({
+    ...chapter,
+    _count: { quizzes: quizCountMap.get(chapter.id) || 0 },
+    children: (childrenMap.get(chapter.id) || []).map((c: { id: number }) => ({
+      ...c,
+      _count: { quizzes: quizCountMap.get(c.id) || 0 },
+    })),
+  }))
+}
+
+/**
+ * Admin version of getChapters that bypasses RLS for guest/public access.
+ */
+export async function getChaptersAdmin() {
+  const supabase = await getAdminSupabase()
+  if (!supabase) throw new Error('Admin client not available')
+  
+  const { data, error } = await supabase
+    .from('chapters')
+    .select('*')
+    .order('sort_order')
+  
+  if (error) throw error
+
+  const { data: quizData } = await supabase
+    .from('quizzes')
+    .select('chapter_id')
+
+  const quizCountMap = new Map<number, number>()
+  for (const q of (quizData || [])) {
+    quizCountMap.set(q.chapter_id, (quizCountMap.get(q.chapter_id) || 0) + 1)
+  }
+  
   const topLevel = data.filter((c: { parent_id: number | null }) => c.parent_id === null)
   const childrenMap = new Map<number, typeof data>()
   

@@ -1,7 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useState, useRef } from 'react'
 import { Navbar } from '@/components/Navbar'
 import { Sidebar } from '@/components/Sidebar'
 import { useAppStore } from '@/lib/store'
@@ -48,6 +47,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
   const [supabaseReady, setSupabaseReady] = useState(false)
   const [needsSetup, setNeedsSetup] = useState(false)
+  const subscriptionRef = useRef<{ unsubscribe: () => void } | null>(null)
 
   // ─── Supabase Auth State Listener ────────────────────────────────────────
   useEffect(() => {
@@ -58,15 +58,18 @@ export default function Home() {
       return
     }
 
-    // Initialize auth directly (skip health check — Supabase is already configured)
-    async function init() {
-      setSupabaseReady(true)
-      setNeedsSetup(false)
-      const supabase = createClient()
+    setSupabaseReady(true)
+    setNeedsSetup(false)
+    const supabase = createClient()
 
+    let cancelled = false
+
+    async function init() {
       // Get initial session
       try {
         const { data: { session } } = await supabase.auth.getSession()
+
+        if (cancelled) return
 
         if (session?.user) {
           await handleAuthenticatedUser(session.user)
@@ -74,15 +77,18 @@ export default function Home() {
           setAuth({ isAuthenticated: false, email: null, name: null })
         }
       } catch (err) {
+        if (cancelled) return
         console.error('Auth init error:', err)
-        setError("Erreur lors du chargement de l'authentification")
+        // Don't set error - allow guest mode
+        setAuth({ isAuthenticated: false, email: null, name: null })
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
 
       // Listen for auth state changes
       const { data: { subscription } } = supabase.auth.onAuthStateChange(
         async (_event, session) => {
+          if (cancelled) return
           if (session?.user) {
             await handleAuthenticatedUser(session.user)
           } else {
@@ -94,12 +100,16 @@ export default function Home() {
         }
       )
 
-      return () => {
-        subscription.unsubscribe()
-      }
+      subscriptionRef.current = subscription
     }
 
-    return init() as unknown as undefined
+    init()
+
+    // Cleanup function
+    return () => {
+      cancelled = true
+      subscriptionRef.current?.unsubscribe()
+    }
   }, [])
 
   async function handleAuthenticatedUser(user: User) {
@@ -131,24 +141,16 @@ export default function Home() {
     }
   }
 
-  // Loading state
+  // Loading state - always visible, no opacity animation on SSR
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="flex flex-col items-center gap-4"
-        >
+        <div className="flex flex-col items-center gap-4">
           <div className="relative">
             <Sparkles className="size-12 text-gold" />
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-0"
-            >
+            <div className="absolute inset-0 animate-spin">
               <div className="size-12 rounded-full border-2 border-transparent border-t-gold/50" />
-            </motion.div>
+            </div>
           </div>
           <div className="text-center">
             <h2 className="font-serif text-xl font-semibold text-foreground mb-1">
@@ -159,7 +161,7 @@ export default function Home() {
               <span>Chargement de la plateforme...</span>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     )
   }
@@ -190,13 +192,9 @@ export default function Home() {
     )
   }
 
-  // ─── Not authenticated: show login ──────────────────────────────────────
+  // ─── Not authenticated: show login with guest option ──────────────────────
   if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <AuthView />
-      </div>
-    )
+    return <AuthView />
   }
 
   // ─── Authenticated: show main app ───────────────────────────────────────
@@ -231,18 +229,7 @@ export default function Home() {
 
         {/* View content */}
         <main className="flex-1 overflow-y-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeView}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="min-h-[calc(100vh-3.5rem)]"
-            >
-              <ActiveView />
-            </motion.div>
-          </AnimatePresence>
+          <ActiveView />
         </main>
       </div>
 

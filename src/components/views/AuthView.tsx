@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useAppStore } from '@/lib/store'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Sparkles, Mail, Lock, User, ArrowRight, Loader2 } from 'lucide-react'
+import { Sparkles, Mail, Lock, User, ArrowRight, Loader2, Eye } from 'lucide-react'
 
 export function AuthView() {
   const [isLogin, setIsLogin] = useState(true)
@@ -17,6 +18,7 @@ export function AuthView() {
   const [success, setSuccess] = useState<string | null>(null)
 
   const supabase = createClient()
+  const setAuth = useAppStore((s) => s.setAuth)
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -68,6 +70,14 @@ export function AuthView() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleGuestMode = () => {
+    setAuth({
+      isAuthenticated: true,
+      email: null,
+      name: 'Invité',
+    })
   }
 
   return (
@@ -171,12 +181,22 @@ export function AuthView() {
             {/* Magic link */}
             <Button
               variant="outline"
-              className="w-full"
+              className="w-full mb-3"
               onClick={handleMagicLink}
               disabled={loading || !email}
             >
               <Mail className="size-4 mr-2" />
               Recevoir un lien magique
+            </Button>
+
+            {/* Guest mode */}
+            <Button
+              variant="outline"
+              className="w-full border-amber-500/30 text-amber-600 hover:bg-amber-500/10 hover:text-amber-600"
+              onClick={handleGuestMode}
+            >
+              <Eye className="size-4 mr-2" />
+              Explorer en tant qu&apos;invité
             </Button>
 
             {/* Toggle login/signup */}
