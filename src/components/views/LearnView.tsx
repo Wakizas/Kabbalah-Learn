@@ -41,7 +41,6 @@ interface Chapter {
   id: number
   number: string
   title: string
-  content: string
   parentId: number | null
   order: number
   children?: Chapter[]
@@ -144,15 +143,6 @@ function LessonCard({
   const hasQuizzes = quizCount > 0
   const objective = getObjective(chapter.title)
 
-  // Strip HTML tags for summary
-  const plainContent = chapter.content
-    .replace(/<[^>]*>/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-  const summary = plainContent.length > 200
-    ? plainContent.substring(0, 200) + '...'
-    : plainContent
-
   const accentClass = quizPassed
     ? 'border-l-emerald-500'
     : isRead
@@ -190,11 +180,6 @@ function LessonCard({
               <Target className="size-4 text-gold/70 mt-0.5 shrink-0" />
               <span>{objective}</span>
             </div>
-
-            {/* Summary */}
-            <p className="text-sm text-muted-foreground/80 leading-relaxed line-clamp-3">
-              {summary}
-            </p>
 
             {/* Actions */}
             <div className="flex items-center gap-2 pt-1">
@@ -328,28 +313,46 @@ export default function LearnView() {
 
   // Fetch data — combined endpoint to reduce server memory pressure
   useEffect(() => {
-    async function fetchData() {
+    let cancelled = false
+
+    async function fetchData(retries = 2) {
       try {
         const res = await fetch('/api/learn')
+        if (cancelled) return
+
         if (!res.ok) {
+          // Retry on server errors (5xx) if retries remain
+          if (res.status >= 500 && retries > 0) {
+            await new Promise((r) => setTimeout(r, 1000))
+            return fetchData(retries - 1)
+          }
           setError('Impossible de charger les chapitres. Veuillez réessayer.')
-          setLoading(false)
           return
         }
 
         const data = await res.json()
+        if (cancelled) return
+
         setChapters(data.chapters || [])
         setProgressData(data.progress || [])
         setChallenges(data.challenges?.challenges || [])
         setChallengeDate(data.challenges?.date || '')
       } catch (err) {
+        if (cancelled) return
         console.error('Fetch error:', err)
-        setError('Impossible de charger les données d\'apprentissage.')
+        // Retry on network errors if retries remain
+        if (retries > 0) {
+          await new Promise((r) => setTimeout(r, 1000))
+          return fetchData(retries - 1)
+        }
+        setError('Impossible de charger les données d\'apprentissage. Vérifiez votre connexion.')
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     }
     fetchData()
+
+    return () => { cancelled = true }
   }, [])
 
   // Flatten chapters: include top-level + children

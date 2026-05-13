@@ -152,3 +152,30 @@ Stage Summary:
 - All API endpoints return data correctly for both authenticated and guest users
 - Page renders with visible loading state (no opacity:0 SSR issue)
 - App should now be functional in the preview panel
+
+---
+Task ID: 7
+Agent: Main Agent
+Task: Fix "Erreur lors du chargement des données" console error in LearnView
+
+Work Log:
+- Analyzed the error: "Erreur lors du chargement des données" at LearnView.tsx:340
+- Discovered the error was from an OLD version of LearnView that made 3 separate API calls (chapters, progress, challenges) and threw when any returned non-200
+- The current code already uses a combined `/api/learn` endpoint, but had two remaining issues:
+  1. Field name mismatch: API returned `parent_id`/`sort_order` (snake_case) but frontend expected `parentId`/`order` (camelCase)
+  2. The `/api/learn` endpoint included full chapter `content` (heavy HTML), causing the response payload to be massive (~hundreds of KB), which led to server crashes (OOM) and intermittent 500 errors
+- Fixed `/api/learn` route to properly map snake_case → camelCase fields
+- Removed `content` field from `/api/learn` response (content is only needed in chapter detail view via `/api/chapters/[id]`)
+- This reduced response size from hundreds of KB to ~3.4KB
+- Removed content-based summary in LearnView (was stripping HTML tags client-side for a 200-char summary)
+- Added retry logic with cancellation support in LearnView useEffect
+- Added better error messages (connection vs server error)
+- Lint passes with 0 errors
+- API tested: returns 200 with correct field names (parentId, order)
+
+Stage Summary:
+- Root cause: Old three-fetch pattern replaced with combined endpoint (already done), plus field name mismatch and massive response payload
+- Fixed field mapping: parent_id → parentId, sort_order → order in API response
+- Fixed server crash: Removed heavy `content` field from list endpoint (3.4KB vs hundreds of KB)
+- Improved error handling: retry logic (2 retries), cancellation, better error messages
+- Key files modified: src/app/api/learn/route.ts, src/components/views/LearnView.tsx

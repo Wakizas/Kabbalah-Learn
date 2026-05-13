@@ -9,10 +9,10 @@ export async function GET() {
   try {
     const admin = await createAdminClient()
 
-    // Fetch chapters
+    // Fetch chapters (exclude heavy content field — use /api/chapters/[id] for full content)
     const { data: chaptersData, error: chaptersError } = await admin
       .from('chapters')
-      .select('id, number, title, content, parent_id, sort_order, created_at')
+      .select('id, number, title, parent_id, sort_order, created_at')
       .order('sort_order')
 
     if (chaptersError) {
@@ -43,11 +43,19 @@ export async function GET() {
       }
     }
 
-    const chapters = topLevel.map((chapter: { id: number }) => ({
-      ...chapter,
+    const chapters = topLevel.map((chapter: { id: number; parent_id: number | null; sort_order: number; [key: string]: unknown }) => ({
+      id: chapter.id,
+      number: chapter.number,
+      title: chapter.title,
+      parentId: chapter.parent_id,
+      order: chapter.sort_order,
       _count: { quizzes: quizCountMap.get(chapter.id) || 0 },
-      children: (childrenMap.get(chapter.id) || []).map((c: { id: number }) => ({
-        ...c,
+      children: (childrenMap.get(chapter.id) || []).map((c: { id: number; parent_id: number | null; sort_order: number; [key: string]: unknown }) => ({
+        id: c.id,
+        number: c.number,
+        title: c.title,
+        parentId: c.parent_id,
+        order: c.sort_order,
         _count: { quizzes: quizCountMap.get(c.id) || 0 },
       })),
     }))
