@@ -47,6 +47,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [supabaseReady, setSupabaseReady] = useState(false)
+  const [needsSetup, setNeedsSetup] = useState(false)
 
   // ─── Supabase Auth State Listener ────────────────────────────────────────
   useEffect(() => {
@@ -57,11 +58,33 @@ export default function Home() {
       return
     }
 
-    setSupabaseReady(true)
-    const supabase = createClient()
+    // Check if RLS is broken (health check) and init auth
+    async function init() {
+      // Check if RLS is broken
+      try {
+        const healthRes = await fetch('/api/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'health-check' }),
+        })
+        if (healthRes.ok) {
+          const healthData = await healthRes.json()
+          if (healthData.rlsBroken) {
+            setSupabaseReady(true)
+            setNeedsSetup(true)
+            setLoading(false)
+            return
+          }
+        }
+      } catch {
+        // Health check failed, continue with auth
+      }
 
-    // Get initial session
-    const initAuth = async () => {
+      setSupabaseReady(true)
+      setNeedsSetup(false)
+      const supabase = createClient()
+
+      // Get initial session
       try {
         const { data: { session } } = await supabase.auth.getSession()
 
@@ -76,27 +99,27 @@ export default function Home() {
       } finally {
         setLoading(false)
       }
-    }
 
-    initAuth()
-
-    // Listen for auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        if (session?.user) {
-          await handleAuthenticatedUser(session.user)
-        } else {
-          setAuth({ isAuthenticated: false, email: null, name: null })
-          setIsAdmin(false)
-          setUserPoints(0)
-          setUserLevel('Novice')
+      // Listen for auth state changes
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(
+        async (_event, session) => {
+          if (session?.user) {
+            await handleAuthenticatedUser(session.user)
+          } else {
+            setAuth({ isAuthenticated: false, email: null, name: null })
+            setIsAdmin(false)
+            setUserPoints(0)
+            setUserLevel('Novice')
+          }
         }
-      }
-    )
+      )
 
-    return () => {
-      subscription.unsubscribe()
+      return () => {
+        subscription.unsubscribe()
+      }
     }
+
+    return init() as unknown as undefined
   }, [])
 
   async function handleAuthenticatedUser(user: User) {
@@ -154,8 +177,8 @@ export default function Home() {
     )
   }
 
-  // ─── Supabase not configured: show setup page ──────────────────────────────
-  if (!supabaseReady) {
+  // ─── Supabase not configured or needs setup: show setup page ────────────
+  if (!supabaseReady || needsSetup) {
     return <SetupView />
   }
 
