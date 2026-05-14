@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
   LayoutDashboard,
@@ -11,7 +10,6 @@ import {
   Layers,
   Settings,
   Menu,
-  X,
   Star,
   Sparkles,
   LogOut,
@@ -65,22 +63,20 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-header/95 backdrop-blur supports-[backdrop-filter]:bg-header/80">
-      <div className="flex h-14 items-center px-4 md:px-6">
+    <header className="sticky top-0 z-50 w-full border-b border-border/30 bg-gradient-to-r from-header via-header to-header/95 backdrop-blur-lg supports-[backdrop-filter]:bg-header/90">
+      <div className="flex h-13 items-center px-3 md:px-6">
         {/* Logo */}
-        <div className="flex items-center gap-2 mr-4 md:mr-6">
-          <div className="flex items-center justify-center size-8 rounded-lg bg-gold/10 border border-gold/20">
+        <div className="flex items-center gap-2 mr-3 md:mr-6">
+          <div className="flex items-center justify-center size-8 rounded-lg bg-gold/10 border border-gold/20 shadow-sm shadow-gold/5">
             <Sparkles className="size-4 text-gold" />
           </div>
-          <div className="flex flex-col">
-            <span className="font-serif text-lg font-bold leading-tight text-gold tracking-wide">
-              {APP_NAME}
-            </span>
-          </div>
+          <span className="font-serif text-base md:text-lg font-bold leading-tight text-gold tracking-wide">
+            {APP_NAME}
+          </span>
         </div>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1 flex-1">
+        <nav className="hidden md:flex items-center gap-0.5 flex-1">
           {visibleNavItems.map((item) => {
             const Icon = ICON_MAP[item.icon] || LayoutDashboard
             const isActive = activeView === item.id
@@ -90,10 +86,10 @@ export function Navbar() {
                 variant="ghost"
                 size="sm"
                 onClick={() => handleNavClick(item.id)}
-                className={`relative h-8 px-3 text-sm font-medium transition-all duration-200
+                className={`relative h-8 px-3 text-sm font-medium transition-all duration-200 rounded-lg
                   ${isActive
                     ? 'text-gold bg-gold/10 hover:bg-gold/15 hover:text-gold'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                    : 'text-header-foreground/60 hover:text-header-foreground hover:bg-header-foreground/5'
                   }`}
               >
                 <Icon className="size-4 mr-1.5" />
@@ -101,7 +97,7 @@ export function Navbar() {
                 {isActive && (
                   <motion.div
                     layoutId="navbar-indicator"
-                    className="absolute bottom-0 left-2 right-2 h-0.5 bg-gold rounded-full"
+                    className="absolute bottom-0 left-3 right-3 h-0.5 bg-gold rounded-full"
                     transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                   />
                 )}
@@ -111,11 +107,17 @@ export function Navbar() {
         </nav>
 
         {/* Right side: Points + Theme + Mobile Menu */}
-        <div className="flex items-center gap-2 ml-auto">
-          {/* User Points Display */}
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gold/5 border border-gold/15">
+        <div className="flex items-center gap-1.5 md:gap-2 ml-auto">
+          {/* Mobile: compact points badge */}
+          <div className="flex sm:hidden items-center gap-1 px-2 py-1 rounded-md bg-gold/10 border border-gold/20">
+            <Star className="size-3 text-gold fill-gold/30" />
+            <span className="text-xs font-semibold text-header-foreground">{userPoints}</span>
+          </div>
+
+          {/* Desktop: full points display */}
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gold/8 border border-gold/15">
             <Star className="size-4 text-gold fill-gold/30" />
-            <span className="text-sm font-semibold text-foreground">{userPoints}</span>
+            <span className="text-sm font-semibold text-header-foreground">{userPoints}</span>
             <Badge
               variant="secondary"
               className="text-[10px] px-1.5 py-0 h-5 bg-gold/15 text-gold border-gold/25 font-medium"
@@ -124,16 +126,16 @@ export function Navbar() {
             </Badge>
           </div>
 
-          {/* User info + Logout */}
+          {/* User info + Logout (desktop) */}
           <div className="hidden sm:flex items-center gap-2">
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-xs text-header-foreground/50">
               <User className="size-3.5" />
               <span className="max-w-[100px] truncate">{userName || userEmail}</span>
             </div>
             <Button
               variant="ghost"
               size="icon"
-              className="size-8 text-muted-foreground hover:text-foreground"
+              className="size-8 text-header-foreground/50 hover:text-header-foreground hover:bg-header-foreground/5"
               onClick={handleLogout}
               title="Déconnexion"
             >
@@ -147,33 +149,32 @@ export function Navbar() {
           {/* Mobile Menu */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden size-9">
+              <Button variant="ghost" size="icon" className="md:hidden size-9 text-header-foreground/70 hover:text-header-foreground hover:bg-header-foreground/5">
                 <Menu className="size-5" />
                 <span className="sr-only">Menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[280px] bg-header border-border/40">
-              <SheetHeader>
+            <SheetContent side="right" className="w-[280px] bg-header border-border/30 p-0">
+              <SheetHeader className="px-5 pt-5 pb-3 border-b border-header-foreground/10">
                 <SheetTitle className="font-serif text-gold flex items-center gap-2">
                   <Sparkles className="size-4" />
                   {APP_NAME}
                 </SheetTitle>
               </SheetHeader>
-              <div className="flex flex-col gap-1 mt-6">
+              <div className="flex flex-col gap-1 px-3 py-4">
                 {/* Points in mobile */}
-                <div className="flex items-center gap-2 px-3 py-2 mb-3 rounded-lg bg-gold/5 border border-gold/15">
-                  <Star className="size-4 text-gold fill-gold/30" />
-                  <span className="text-sm font-semibold text-foreground">{userPoints} points</span>
-                  <Badge
-                    variant="secondary"
-                    className="text-[10px] px-1.5 py-0 h-5 bg-gold/15 text-gold border-gold/25 ml-auto"
-                  >
-                    {level.icon} {userLevel}
-                  </Badge>
+                <div className="flex items-center gap-2 px-3 py-2.5 mb-2 rounded-xl bg-gold/8 border border-gold/15">
+                  <div className="flex items-center justify-center size-8 rounded-lg bg-gold/10">
+                    <Star className="size-4 text-gold fill-gold/30" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-sm font-bold text-header-foreground">{userPoints} points</div>
+                    <div className="text-[10px] text-header-foreground/50">{level.icon} {userLevel}</div>
+                  </div>
                 </div>
 
                 {/* User info in mobile */}
-                <div className="flex items-center justify-between px-3 py-2 mb-2 text-sm text-muted-foreground">
+                <div className="flex items-center justify-between px-3 py-2 mb-2 text-sm text-header-foreground/50">
                   <div className="flex items-center gap-1.5">
                     <User className="size-4" />
                     <span className="truncate max-w-[140px]">{userName || userEmail}</span>
@@ -181,13 +182,15 @@ export function Navbar() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-muted-foreground hover:text-foreground h-7 px-2"
+                    className="text-header-foreground/40 hover:text-header-foreground h-7 px-2"
                     onClick={handleLogout}
                   >
                     <LogOut className="size-3.5 mr-1" />
                     Sortir
                   </Button>
                 </div>
+
+                <div className="h-px bg-header-foreground/8 mb-2" />
 
                 {visibleNavItems.map((item) => {
                   const Icon = ICON_MAP[item.icon] || LayoutDashboard
@@ -196,16 +199,16 @@ export function Navbar() {
                     <SheetClose asChild key={item.id}>
                       <button
                         onClick={() => handleNavClick(item.id)}
-                        className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200
+                        className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200
                           ${isActive
-                            ? 'text-gold bg-gold/10'
-                            : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                            ? 'text-gold bg-gold/10 shadow-sm shadow-gold/5'
+                            : 'text-header-foreground/60 hover:text-header-foreground hover:bg-header-foreground/5'
                           }`}
                       >
                         <Icon className="size-5" />
                         {item.label}
                         {isActive && (
-                          <div className="ml-auto h-1.5 w-1.5 rounded-full bg-gold" />
+                          <div className="ml-auto h-1.5 w-1.5 rounded-full bg-gold shadow-sm shadow-gold/30" />
                         )}
                       </button>
                     </SheetClose>

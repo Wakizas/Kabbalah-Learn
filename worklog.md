@@ -323,3 +323,28 @@ Stage Summary:
 - Guest mode works perfectly: all data loads (chapters, badges, challenges, stats)
 - The app now handles the broken trigger gracefully - users can explore in guest mode
 - To fully fix signup, user needs to provide SUPABASE_DB_PASSWORD or run SQL manually
+
+---
+Task ID: 2
+Agent: Main Agent
+Task: Complete app overhaul - fix flashcards, auth errors, UI/UX redesign, learn section redesign
+
+Work Log:
+- Fixed `/api/flashcards` to be guest-friendly (was throwing "Non authentifié" for unauthenticated users)
+- Rewrote `/api/flashcards/route.ts` to use admin client for fetching flashcards, only requiring auth for user-specific data (known/unknown status)
+- Added retry logic to FlashcardsView (2 retries, 1s delay, cancellation support)
+- Completely rewrote AuthView with: French error message translation, field-level validation, toast notifications, show/hide password toggle, cleaner design
+- Delegated complete UX/UI redesign to full-stack-developer agent: CSS theme overhaul (better readability, warm parchment/mystical tones), glass-card effects, gradient text, reading width, drop caps, ornamental dividers
+- Redesigned LearnView to show chapter syntheses with key points instead of full chapter content
+- Each lesson card now shows: essence summary, key points to remember, CTA to "Lire le chapitre complet" in reader mode
+- Added info banner explaining that learn mode shows syntheses, with link to reader mode
+- Fixed Sidebar to fetch chapters from `/api/chapters` instead of non-existent `/data/chapters.json`
+- Fixed Sidebar snake_case to camelCase field mapping for API response
+
+Stage Summary:
+- Flashcards API now works for both authenticated and guest users
+- Auth flow has proper French error messages and toast notifications
+- Learn section shows syntheses/summaries with links to reader mode for deep reading
+- Complete UI/UX redesign with improved readability (especially dark mode), warm colors, glass-card effects
+- Reader view has scroll progress bar, ornamental dividers, reading width constraint
+- All code passes ESLint, dev server runs clean

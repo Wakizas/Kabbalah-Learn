@@ -1,11 +1,12 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
+import { motion } from 'framer-motion'
 import { Navbar } from '@/components/Navbar'
 import { Sidebar } from '@/components/Sidebar'
 import { useAppStore } from '@/lib/store'
 import { getLevelForPoints } from '@/lib/constants'
-import { Loader2, Sparkles } from 'lucide-react'
+import { Loader2, Sparkles, BookOpen } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import dynamic from 'next/dynamic'
 import { AuthView } from '@/components/views/AuthView'
@@ -37,7 +38,10 @@ const AdminView = dynamic(() => import('@/components/views/AdminView'), {
 function ViewLoader() {
   return (
     <div className="flex items-center justify-center h-64">
-      <Loader2 className="size-8 text-gold animate-spin" />
+      <div className="flex flex-col items-center gap-3">
+        <Loader2 className="size-8 text-gold animate-spin" />
+        <p className="text-xs text-muted-foreground">Chargement…</p>
+      </div>
     </div>
   )
 }
@@ -176,16 +180,22 @@ export default function Home() {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-col items-center gap-6">
           <div className="relative">
-            <Sparkles className="size-12 text-gold" />
-            <div className="absolute inset-0 animate-spin">
-              <div className="size-12 rounded-full border-2 border-transparent border-t-gold/50" />
+            <div className="size-20 rounded-2xl bg-gradient-to-br from-gold/15 to-gold/5 border border-gold/15 flex items-center justify-center">
+              <BookOpen className="size-9 text-gold/70" />
             </div>
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+              className="absolute inset-0"
+            >
+              <div className="size-20 rounded-2xl border-2 border-transparent border-t-gold/30" />
+            </motion.div>
           </div>
           <div className="text-center">
-            <h2 className="font-serif text-xl font-semibold text-foreground mb-1">
-              De l&apos;Homme à Dieu
+            <h2 className="font-serif text-xl md:text-2xl font-bold text-foreground mb-2">
+              <span className="gradient-text">De l&apos;Homme à Dieu</span>
             </h2>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-3.5 animate-spin" />
@@ -207,14 +217,16 @@ export default function Home() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
         <div className="text-center max-w-md">
-          <Sparkles className="size-12 text-gold mx-auto mb-4" />
+          <div className="size-16 rounded-2xl bg-gold/10 flex items-center justify-center mx-auto mb-4">
+            <Sparkles className="size-8 text-gold" />
+          </div>
           <h2 className="font-serif text-xl font-semibold text-foreground mb-2">
             Erreur de chargement
           </h2>
           <p className="text-muted-foreground text-sm mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 rounded-lg bg-gold/10 text-gold border border-gold/20 hover:bg-gold/20 transition-colors text-sm font-medium"
+            className="px-5 py-2.5 rounded-xl bg-gold/10 text-gold border border-gold/20 hover:bg-gold/20 transition-colors text-sm font-medium"
           >
             Réessayer
           </button>
@@ -264,16 +276,16 @@ export default function Home() {
         </main>
       </div>
 
-      {/* Footer */}
-      <footer className="mt-auto border-t border-border/30 bg-card/30">
-        <div className="px-4 md:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      {/* Footer — sticky at bottom */}
+      <footer className="mt-auto border-t border-border/20 bg-card/20 backdrop-blur-sm">
+        <div className="px-4 md:px-6 py-3 md:py-4 flex flex-col sm:flex-row items-center justify-between gap-1.5">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Sparkles className="size-3 text-gold" />
-            <span className="font-serif">De l&apos;Homme à Dieu</span>
-            <span>·</span>
+            <Sparkles className="size-3 text-gold/60" />
+            <span className="font-serif font-medium">De l&apos;Homme à Dieu</span>
+            <span className="text-border/50">·</span>
             <span>Plateforme d&apos;Apprentissage de la Kabbale</span>
           </div>
-          <div className="text-[10px] text-muted-foreground/60">
+          <div className="text-[10px] text-muted-foreground/50 italic">
             La connaissance est un voyage, non une destination
           </div>
         </div>

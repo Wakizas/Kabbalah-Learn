@@ -50,83 +50,83 @@
 
 :root {
   --radius: 0.625rem;
-  /* Kabbalistic light theme: cream background, deep navy accents, warm gold primary */
-  --background: oklch(0.98 0.005 75);
-  --foreground: oklch(0.18 0.02 270);
-  --card: oklch(0.99 0.003 75);
-  --card-foreground: oklch(0.18 0.02 270);
-  --popover: oklch(0.99 0.003 75);
-  --popover-foreground: oklch(0.18 0.02 270);
-  --primary: oklch(0.65 0.12 75);
-  --primary-foreground: oklch(0.99 0.003 75);
-  --secondary: oklch(0.95 0.01 75);
-  --secondary-foreground: oklch(0.22 0.02 270);
-  --muted: oklch(0.94 0.008 75);
-  --muted-foreground: oklch(0.50 0.02 270);
-  --accent: oklch(0.92 0.015 270);
-  --accent-foreground: oklch(0.22 0.02 270);
+  /* Warm parchment light theme: cream background, warm gold accents, deep warm tones */
+  --background: oklch(0.97 0.008 80);
+  --foreground: oklch(0.15 0.02 60);
+  --card: oklch(0.985 0.005 80);
+  --card-foreground: oklch(0.15 0.02 60);
+  --popover: oklch(0.985 0.005 80);
+  --popover-foreground: oklch(0.15 0.02 60);
+  --primary: oklch(0.70 0.15 75);
+  --primary-foreground: oklch(0.99 0.003 80);
+  --secondary: oklch(0.94 0.012 75);
+  --secondary-foreground: oklch(0.20 0.02 60);
+  --muted: oklch(0.93 0.01 75);
+  --muted-foreground: oklch(0.45 0.02 60);
+  --accent: oklch(0.91 0.015 75);
+  --accent-foreground: oklch(0.20 0.02 60);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.88 0.01 75);
-  --input: oklch(0.88 0.01 75);
-  --ring: oklch(0.65 0.12 75);
-  --chart-1: oklch(0.65 0.12 75);
-  --chart-2: oklch(0.55 0.15 270);
+  --border: oklch(0.87 0.012 75);
+  --input: oklch(0.87 0.012 75);
+  --ring: oklch(0.70 0.15 75);
+  --chart-1: oklch(0.70 0.15 75);
+  --chart-2: oklch(0.55 0.12 280);
   --chart-3: oklch(0.60 0.18 45);
   --chart-4: oklch(0.55 0.10 150);
   --chart-5: oklch(0.70 0.08 30);
-  --sidebar: oklch(0.96 0.008 75);
-  --sidebar-foreground: oklch(0.18 0.02 270);
-  --sidebar-primary: oklch(0.65 0.12 75);
-  --sidebar-primary-foreground: oklch(0.99 0.003 75);
-  --sidebar-accent: oklch(0.93 0.01 75);
-  --sidebar-accent-foreground: oklch(0.22 0.02 270);
-  --sidebar-border: oklch(0.88 0.01 75);
-  --sidebar-ring: oklch(0.65 0.12 75);
+  --sidebar: oklch(0.96 0.01 80);
+  --sidebar-foreground: oklch(0.15 0.02 60);
+  --sidebar-primary: oklch(0.70 0.15 75);
+  --sidebar-primary-foreground: oklch(0.99 0.003 80);
+  --sidebar-accent: oklch(0.93 0.012 80);
+  --sidebar-accent-foreground: oklch(0.20 0.02 60);
+  --sidebar-border: oklch(0.87 0.012 80);
+  --sidebar-ring: oklch(0.70 0.15 75);
   /* Custom Kabbalistic colors */
-  --gold: oklch(0.65 0.12 75);
-  --gold-foreground: oklch(0.22 0.03 270);
-  --header: oklch(0.18 0.04 270);
-  --header-foreground: oklch(0.95 0.005 75);
+  --gold: oklch(0.70 0.15 75);
+  --gold-foreground: oklch(0.20 0.03 60);
+  --header: oklch(0.18 0.04 280);
+  --header-foreground: oklch(0.95 0.008 80);
 }
 
 .dark {
-  /* Kabbalistic dark theme: deep dark background, gold accents, warm highlights */
-  --background: oklch(0.13 0.02 270);
-  --foreground: oklch(0.93 0.008 75);
-  --card: oklch(0.17 0.025 270);
-  --card-foreground: oklch(0.93 0.008 75);
-  --popover: oklch(0.17 0.025 270);
-  --popover-foreground: oklch(0.93 0.008 75);
-  --primary: oklch(0.72 0.12 75);
+  /* Deep mystical dark theme: rich navy, bright gold, warm cream text */
+  --background: oklch(0.12 0.02 270);
+  --foreground: oklch(0.92 0.008 80);
+  --card: oklch(0.16 0.025 270);
+  --card-foreground: oklch(0.92 0.008 80);
+  --popover: oklch(0.16 0.025 270);
+  --popover-foreground: oklch(0.92 0.008 80);
+  --primary: oklch(0.75 0.15 75);
   --primary-foreground: oklch(0.15 0.03 270);
-  --secondary: oklch(0.22 0.02 270);
-  --secondary-foreground: oklch(0.90 0.008 75);
-  --muted: oklch(0.22 0.02 270);
-  --muted-foreground: oklch(0.65 0.02 270);
-  --accent: oklch(0.22 0.03 270);
-  --accent-foreground: oklch(0.90 0.008 75);
+  --secondary: oklch(0.22 0.025 270);
+  --secondary-foreground: oklch(0.90 0.008 80);
+  --muted: oklch(0.22 0.025 270);
+  --muted-foreground: oklch(0.65 0.015 80);
+  --accent: oklch(0.24 0.03 270);
+  --accent-foreground: oklch(0.90 0.008 80);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.30 0.02 270);
-  --input: oklch(0.25 0.02 270);
-  --ring: oklch(0.72 0.12 75);
-  --chart-1: oklch(0.72 0.12 75);
+  --border: oklch(0.28 0.02 270);
+  --input: oklch(0.25 0.025 270);
+  --ring: oklch(0.75 0.15 75);
+  --chart-1: oklch(0.75 0.15 75);
   --chart-2: oklch(0.60 0.15 270);
   --chart-3: oklch(0.65 0.18 45);
   --chart-4: oklch(0.55 0.12 150);
   --chart-5: oklch(0.70 0.10 30);
-  --sidebar: oklch(0.15 0.025 270);
-  --sidebar-foreground: oklch(0.93 0.008 75);
-  --sidebar-primary: oklch(0.72 0.12 75);
+  --sidebar: oklch(0.14 0.025 270);
+  --sidebar-foreground: oklch(0.92 0.008 80);
+  --sidebar-primary: oklch(0.75 0.15 75);
   --sidebar-primary-foreground: oklch(0.15 0.03 270);
-  --sidebar-accent: oklch(0.22 0.03 270);
-  --sidebar-accent-foreground: oklch(0.90 0.008 75);
-  --sidebar-border: oklch(0.30 0.02 270);
-  --sidebar-ring: oklch(0.72 0.12 75);
+  --sidebar-accent: oklch(0.24 0.03 270);
+  --sidebar-accent-foreground: oklch(0.90 0.008 80);
+  --sidebar-border: oklch(0.28 0.02 270);
+  --sidebar-ring: oklch(0.75 0.15 75);
   /* Custom Kabbalistic colors - dark mode */
-  --gold: oklch(0.72 0.12 75);
+  --gold: oklch(0.75 0.15 75);
   --gold-foreground: oklch(0.15 0.03 270);
-  --header: oklch(0.11 0.03 270);
-  --header-foreground: oklch(0.93 0.008 75);
+  --header: oklch(0.10 0.03 270);
+  --header-foreground: oklch(0.92 0.008 80);
 }
 
 @layer base {
@@ -149,12 +149,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: oklch(0.7 0.02 270 / 30%);
+  background: oklch(0.7 0.02 80 / 30%);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.6 0.04 270 / 50%);
+  background: oklch(0.6 0.04 80 / 50%);
 }
 
 .dark ::-webkit-scrollbar-thumb {
@@ -179,6 +179,60 @@
 .kabbalah-card:hover {
   border-color: oklch(0.72 0.12 75 / 40%);
   box-shadow: 0 0 20px oklch(0.72 0.12 75 / 8%);
+}
+
+/* Glass card effect — frosted glass for cards */
+.glass-card {
+  background: oklch(0.98 0.005 80 / 70%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid oklch(0.90 0.01 80 / 50%);
+  box-shadow: 0 4px 24px oklch(0.15 0.02 60 / 6%);
+}
+
+.dark .glass-card {
+  background: oklch(0.18 0.025 270 / 60%);
+  border: 1px solid oklch(0.30 0.02 270 / 40%);
+  box-shadow: 0 4px 24px oklch(0.05 0.02 270 / 20%);
+}
+
+/* Animated gradient text */
+.gradient-text {
+  background: linear-gradient(
+    135deg,
+    oklch(0.70 0.15 75) 0%,
+    oklch(0.78 0.12 60) 50%,
+    oklch(0.70 0.15 75) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-shift 4s ease-in-out infinite;
+}
+
+.dark .gradient-text {
+  background: linear-gradient(
+    135deg,
+    oklch(0.75 0.15 75) 0%,
+    oklch(0.82 0.12 60) 50%,
+    oklch(0.75 0.15 75) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+  100% { background-position: 0% center; }
+}
+
+/* Optimal reading width */
+.reading-width {
+  max-width: 65ch;
 }
 
 /* Mystical shimmer effect for the gold text */
@@ -215,7 +269,8 @@
 /* Book-like typography for chapter content */
 .prose-kabbalah {
   font-family: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
-  line-height: 1.75;
+  font-size: 16px;
+  line-height: 1.8;
   color: var(--foreground);
 }
 
@@ -227,34 +282,68 @@
 .prose-kabbalah h6 {
   font-family: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
   color: var(--gold);
-  margin-top: 1.75em;
+  margin-top: 2em;
   margin-bottom: 0.75em;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
-.prose-kabbalah h1 { font-size: 1.75rem; }
-.prose-kabbalah h2 { font-size: 1.5rem; }
-.prose-kabbalah h3 { font-size: 1.25rem; }
+.prose-kabbalah h1 { font-size: clamp(1.5rem, 4vw, 2rem); }
+.prose-kabbalah h2 { font-size: clamp(1.25rem, 3.5vw, 1.75rem); }
+.prose-kabbalah h3 { font-size: clamp(1.1rem, 3vw, 1.375rem); }
 .prose-kabbalah h4 { font-size: 1.1rem; }
 
+/* Drop cap for first paragraph after headings */
+.prose-kabbalah h2 + p::first-letter,
+.prose-kabbalah h1 + p::first-letter {
+  float: left;
+  font-size: 3.5em;
+  line-height: 0.8;
+  padding-right: 0.1em;
+  padding-top: 0.05em;
+  color: var(--gold);
+  font-weight: 700;
+  font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
+}
+
 .prose-kabbalah p {
-  margin-bottom: 1.25em;
+  margin-bottom: 1.5em;
   text-align: justify;
   hyphens: auto;
+  hanging-punctuation: first;
 }
 
 .prose-kabbalah blockquote {
   border-left: 3px solid var(--gold);
-  padding-left: 1.25em;
-  margin: 1.5em 0;
+  padding: 1em 0 1em 1.5em;
+  margin: 2em 0;
   font-style: italic;
   color: var(--muted-foreground);
+  position: relative;
+  background: oklch(0.70 0.15 75 / 3%);
+  border-radius: 0 8px 8px 0;
+}
+
+.dark .prose-kabbalah blockquote {
+  background: oklch(0.75 0.15 75 / 5%);
+}
+
+.prose-kabbalah blockquote::before {
+  content: '\201C';
+  position: absolute;
+  top: -0.1em;
+  left: 0.3em;
+  font-size: 2.5em;
+  color: var(--gold);
+  opacity: 0.3;
+  font-family: var(--font-playfair), Georgia, serif;
+  line-height: 1;
 }
 
 .prose-kabbalah ul,
 .prose-kabbalah ol {
-  margin: 1em 0;
+  margin: 1.25em 0;
   padding-left: 1.5em;
 }
 
@@ -273,18 +362,30 @@
 
 .prose-kabbalah hr {
   border: none;
-  border-top: 1px solid var(--border);
-  margin: 2em 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(0.70 0.15 75 / 30%),
+    oklch(0.70 0.15 75 / 50%),
+    oklch(0.70 0.15 75 / 30%),
+    transparent
+  );
+  margin: 2.5em 0;
 }
 
 .prose-kabbalah a {
   color: var(--gold);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: oklch(0.70 0.15 75 / 40%);
+  transition: all 0.2s ease;
 }
 
 .prose-kabbalah a:hover {
-  opacity: 0.8;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
 }
 
 .prose-kabbalah table {

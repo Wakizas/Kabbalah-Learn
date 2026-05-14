@@ -38,13 +38,24 @@ export function Sidebar({ chapters: propChapters, readChapterIds: propReadChapte
 
   useEffect(() => {
     if (propChapters) return // Skip fetch if chapters provided via props
-    // Fetch chapters
-    fetch('/data/chapters.json')
-      .then((res) => res.json())
-      .then((data: ChapterItem[]) => {
-        setFetchedChapters(data)
+    // Fetch chapters from API
+    fetch('/api/chapters')
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to fetch')
+        return res.json()
+      })
+      .then((data: Array<Record<string, unknown>>) => {
+        // Map snake_case API response to camelCase
+        const mapped: ChapterItem[] = data.map((c) => ({
+          id: c.id as number,
+          number: c.number as string,
+          title: c.title as string,
+          parentId: (c.parent_id ?? c.parentId) as number | null,
+          order: (c.sort_order ?? c.order) as number,
+        }))
+        setFetchedChapters(mapped)
         // Auto-open parent groups
-        const parentIds = new Set(data.filter(c => c.parentId !== null).map(c => c.parentId!))
+        const parentIds = new Set(mapped.filter(c => c.parentId !== null).map(c => c.parentId!))
         setOpenGroups(parentIds)
       })
       .catch(() => {})
@@ -89,17 +100,19 @@ export function Sidebar({ chapters: propChapters, readChapterIds: propReadChapte
   }
 
   return (
-    <aside className="w-64 border-r border-border/40 bg-card/50 flex-shrink-0 hidden md:flex flex-col">
+    <aside className="w-64 border-r border-border/20 bg-card/30 backdrop-blur-sm flex-shrink-0 hidden md:flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border/30">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border/20">
         <div className="flex items-center gap-2">
-          <BookOpen className="size-4 text-gold" />
+          <div className="size-7 rounded-lg bg-gold/10 flex items-center justify-center">
+            <BookOpen className="size-3.5 text-gold" />
+          </div>
           <h2 className="text-sm font-semibold font-serif text-foreground">Sommaire</h2>
         </div>
         <Button
           variant="ghost"
           size="icon"
-          className="size-7 text-muted-foreground hover:text-foreground"
+          className="size-7 text-muted-foreground/60 hover:text-foreground hover:bg-muted/50"
           onClick={() => setSidebarOpen(false)}
           aria-label="Fermer le sommaire"
         >
@@ -113,7 +126,7 @@ export function Sidebar({ chapters: propChapters, readChapterIds: propReadChapte
           {loading ? (
             <div className="space-y-2 p-2">
               {[...Array(8)].map((_, i) => (
-                <div key={i} className="h-6 bg-muted/50 rounded animate-pulse" />
+                <div key={i} className="h-6 bg-muted/30 rounded-lg animate-pulse" />
               ))}
             </div>
           ) : (
@@ -134,29 +147,34 @@ export function Sidebar({ chapters: propChapters, readChapterIds: propReadChapte
                     >
                       <CollapsibleTrigger asChild>
                         <button
-                          className={`flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm transition-all duration-150 group
+                          className={`flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm transition-all duration-150 group relative
                             ${isSelected
-                              ? 'bg-gold/10 text-gold font-medium'
-                              : 'text-foreground/80 hover:bg-accent hover:text-foreground'
+                              ? 'bg-gold/8 text-gold font-medium'
+                              : 'text-foreground/75 hover:bg-accent/60 hover:text-foreground'
                             }`}
                         >
+                          {isSelected && (
+                            <div className="absolute left-0 top-1 bottom-1 w-0.5 rounded-full bg-gold" />
+                          )}
                           <ChevronRight
-                            className={`size-3.5 shrink-0 transition-transform duration-200 text-muted-foreground
+                            className={`size-3.5 shrink-0 transition-transform duration-200 text-muted-foreground/60
                               ${isOpen ? 'rotate-90' : ''}`}
                           />
                           <span className="flex-1 text-left truncate">
-                            <span className="text-muted-foreground mr-1.5 font-mono text-xs">
+                            <span className="text-gold/50 mr-1.5 font-mono text-xs">
                               {chapter.number}
                             </span>
                             {chapter.title}
                           </span>
                           {isRead && (
-                            <Check className="size-3.5 text-emerald-500 shrink-0" />
+                            <div className="size-4 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0">
+                              <Check className="size-2.5 text-emerald-500" />
+                            </div>
                           )}
                         </button>
                       </CollapsibleTrigger>
                       <CollapsibleContent>
-                        <div className="ml-4 pl-2 border-l border-border/30 space-y-0.5 mt-0.5">
+                        <div className="ml-4 pl-3 border-l-2 border-gold/10 space-y-0.5 mt-0.5 mb-1">
                           {children.map((child) => {
                             const childIsRead = readChapterIds.includes(child.id)
                             const childIsSelected = selectedChapterId === child.id
@@ -164,20 +182,25 @@ export function Sidebar({ chapters: propChapters, readChapterIds: propReadChapte
                               <button
                                 key={child.id}
                                 onClick={() => handleChapterClick(child.id)}
-                                className={`flex items-center gap-2 w-full px-3 py-1.5 rounded-lg text-xs transition-all duration-150
+                                className={`flex items-center gap-2 w-full px-3 py-1.5 rounded-lg text-xs transition-all duration-150 relative
                                   ${childIsSelected
-                                    ? 'bg-gold/10 text-gold font-medium'
-                                    : 'text-foreground/70 hover:bg-accent hover:text-foreground'
+                                    ? 'bg-gold/8 text-gold font-medium'
+                                    : 'text-foreground/60 hover:bg-accent/60 hover:text-foreground'
                                   }`}
                               >
+                                {childIsSelected && (
+                                  <div className="absolute left-0 top-1 bottom-1 w-0.5 rounded-full bg-gold" />
+                                )}
                                 <span className="flex-1 text-left truncate">
-                                  <span className="text-muted-foreground mr-1 font-mono">
+                                  <span className="text-gold/40 mr-1 font-mono">
                                     {child.number}
                                   </span>
                                   {child.title}
                                 </span>
                                 {childIsRead && (
-                                  <Check className="size-3 text-emerald-500 shrink-0" />
+                                  <div className="size-3.5 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0">
+                                    <Check className="size-2 text-emerald-500" />
+                                  </div>
                                 )}
                               </button>
                             )
@@ -192,20 +215,25 @@ export function Sidebar({ chapters: propChapters, readChapterIds: propReadChapte
                   <button
                     key={chapter.id}
                     onClick={() => handleChapterClick(chapter.id)}
-                    className={`flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm transition-all duration-150
+                    className={`flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm transition-all duration-150 relative
                       ${isSelected
-                        ? 'bg-gold/10 text-gold font-medium'
-                        : 'text-foreground/80 hover:bg-accent hover:text-foreground'
+                        ? 'bg-gold/8 text-gold font-medium'
+                        : 'text-foreground/75 hover:bg-accent/60 hover:text-foreground'
                       }`}
                   >
+                    {isSelected && (
+                      <div className="absolute left-0 top-1 bottom-1 w-0.5 rounded-full bg-gold" />
+                    )}
                     <span className="flex-1 text-left truncate">
-                      <span className="text-muted-foreground mr-1.5 font-mono text-xs">
+                      <span className="text-gold/50 mr-1.5 font-mono text-xs">
                         {chapter.number}
                       </span>
                       {chapter.title}
                     </span>
                     {isRead && (
-                      <Check className="size-3.5 text-emerald-500 shrink-0" />
+                      <div className="size-4 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0">
+                        <Check className="size-2.5 text-emerald-500" />
+                      </div>
                     )}
                   </button>
                 )
@@ -216,8 +244,17 @@ export function Sidebar({ chapters: propChapters, readChapterIds: propReadChapte
       </ScrollArea>
 
       {/* Footer */}
-      <div className="px-4 py-2 border-t border-border/30 text-[10px] text-muted-foreground">
-        {chapters.length} chapitres · {readChapterIds.length} lus
+      <div className="px-4 py-2.5 border-t border-border/20 flex items-center gap-2 text-[10px] text-muted-foreground">
+        <BookOpen className="size-3 text-gold/40" />
+        <span>{chapters.length} chapitres</span>
+        <span className="text-border/50">·</span>
+        <span>{readChapterIds.length} lus</span>
+        {chapters.length > 0 && (
+          <>
+            <span className="text-border/50">·</span>
+            <span className="text-gold/50">{Math.round((readChapterIds.length / chapters.length) * 100)}%</span>
+          </>
+        )}
       </div>
     </aside>
   )

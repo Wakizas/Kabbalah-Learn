@@ -8,7 +8,6 @@ import { Progress } from '@/components/ui/progress'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
 import {
   LayoutDashboard,
   Star,
@@ -161,6 +160,21 @@ function getLevelIcon(levelName: string) {
   return level.icon
 }
 
+// ─── Animation variants ──────────────────────────────────────────────────────
+
+const stagger = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.06 },
+  },
+}
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35 } },
+}
+
 // ─── DashboardView Component ──────────────────────────────────────────────────
 
 export default function DashboardView() {
@@ -256,10 +270,15 @@ export default function DashboardView() {
 
   if (loading) {
     return (
-      <div className="p-6 md:p-8 max-w-5xl mx-auto">
-        <div className="flex items-center justify-center py-20">
-          <div className="flex flex-col items-center gap-3">
-            <Loader2 className="size-8 text-gold animate-spin" />
+      <div className="p-4 md:p-6 lg:p-8 max-w-5xl mx-auto">
+        <div className="flex items-center justify-center py-24">
+          <div className="flex flex-col items-center gap-4">
+            <div className="relative">
+              <Loader2 className="size-10 text-gold animate-spin" />
+              <div className="absolute inset-0 animate-ping">
+                <Sparkles className="size-10 text-gold/20" />
+              </div>
+            </div>
             <p className="text-sm text-muted-foreground">Chargement du tableau de bord...</p>
           </div>
         </div>
@@ -271,14 +290,17 @@ export default function DashboardView() {
 
   if (error || !userData) {
     return (
-      <div className="p-6 md:p-8 max-w-5xl mx-auto">
-        <div className="flex flex-col items-center justify-center py-20 gap-3">
-          <AlertCircle className="size-10 text-destructive" />
+      <div className="p-4 md:p-6 lg:p-8 max-w-5xl mx-auto">
+        <div className="flex flex-col items-center justify-center py-24 gap-4">
+          <div className="size-16 rounded-2xl bg-destructive/10 flex items-center justify-center">
+            <AlertCircle className="size-8 text-destructive" />
+          </div>
           <p className="text-muted-foreground text-sm">{error ?? 'Données indisponibles.'}</p>
           <Button
             variant="outline"
             size="sm"
             onClick={() => window.location.reload()}
+            className="gap-2"
           >
             Réessayer
           </Button>
@@ -304,20 +326,20 @@ export default function DashboardView() {
     <div className="p-4 md:p-6 lg:p-8 max-w-5xl mx-auto">
       {/* Welcome Header */}
       <motion.div
-        initial={{ opacity: 0, y: -8 }}
+        initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="mb-6"
+        transition={{ duration: 0.5 }}
+        className="mb-8"
       >
-        <div className="flex items-center gap-3 mb-1">
-          <div className="flex items-center justify-center size-10 rounded-xl bg-gold/10 border border-gold/20">
-            <LayoutDashboard className="size-5 text-gold" />
+        <div className="flex items-center gap-4">
+          <div className="flex items-center justify-center size-12 md:size-14 rounded-2xl bg-gradient-to-br from-gold/15 to-gold/5 border border-gold/20 shadow-sm shadow-gold/5">
+            <Sparkles className="size-6 md:size-7 text-gold" />
           </div>
           <div>
-            <h1 className="text-2xl font-serif font-bold text-foreground">
-              Bienvenue, {userData.user.name}
+            <h1 className="text-xl md:text-2xl font-serif font-bold text-foreground">
+              Bienvenue, <span className="gradient-text">{userData.user.name}</span>
             </h1>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-0.5">
               <span className="text-lg">{getLevelIcon(userData.user.level)}</span>
               <span>{userData.user.level}</span>
             </div>
@@ -327,86 +349,119 @@ export default function DashboardView() {
 
       {/* Stats Grid */}
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.1 }}
-        className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6"
+        variants={stagger}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6"
       >
-        <Card className="kabbalah-card bg-gradient-to-br from-gold/5 to-transparent">
-          <CardContent className="p-4 flex flex-col items-center text-center">
-            <Star className="size-6 text-gold mb-2" />
-            <div className="text-2xl font-bold tabular-nums text-foreground">
-              {userData.user.totalPoints}
-            </div>
-            <div className="text-xs text-muted-foreground">Points totaux</div>
-          </CardContent>
-        </Card>
+        <motion.div variants={fadeUp}>
+          <Card className="glass-card overflow-hidden border-0">
+            <CardContent className="p-4 md:p-5 flex flex-col items-center text-center relative">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold/60 via-amber-400/60 to-gold/60" />
+              <div className="size-10 rounded-xl bg-gold/10 flex items-center justify-center mb-2">
+                <Star className="size-5 text-gold" />
+              </div>
+              <div className="text-2xl md:text-3xl font-bold tabular-nums text-foreground">
+                {userData.user.totalPoints}
+              </div>
+              <div className="text-xs text-muted-foreground mt-0.5">Points totaux</div>
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card className="kabbalah-card bg-gradient-to-br from-gold/5 to-transparent">
-          <CardContent className="p-4 flex flex-col items-center text-center">
-            <span className="text-2xl mb-1">{getLevelIcon(userData.user.level)}</span>
-            <div className="text-sm font-bold text-foreground">{userData.user.level}</div>
-            <div className="text-xs text-muted-foreground">Niveau actuel</div>
-          </CardContent>
-        </Card>
+        <motion.div variants={fadeUp}>
+          <Card className="glass-card overflow-hidden border-0">
+            <CardContent className="p-4 md:p-5 flex flex-col items-center text-center relative">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold/60 via-amber-400/60 to-gold/60" />
+              <span className="text-2xl mb-1">{getLevelIcon(userData.user.level)}</span>
+              <div className="text-sm font-bold text-foreground">{userData.user.level}</div>
+              <div className="text-xs text-muted-foreground mt-0.5">Niveau actuel</div>
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card className="kabbalah-card bg-gradient-to-br from-emerald-500/5 to-transparent">
-          <CardContent className="p-4 flex flex-col items-center text-center">
-            <BookOpen className="size-6 text-emerald-500 mb-2" />
-            <div className="text-2xl font-bold tabular-nums text-foreground">
-              {userData.stats.chaptersRead}/{userData.stats.totalChapters}
-            </div>
-            <div className="text-xs text-muted-foreground">Chapitres lus</div>
-          </CardContent>
-        </Card>
+        <motion.div variants={fadeUp}>
+          <Card className="glass-card overflow-hidden border-0">
+            <CardContent className="p-4 md:p-5 flex flex-col items-center text-center relative">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500/50 to-emerald-400/50" />
+              <div className="size-10 rounded-xl bg-emerald-500/10 flex items-center justify-center mb-2">
+                <BookOpen className="size-5 text-emerald-500" />
+              </div>
+              <div className="text-2xl md:text-3xl font-bold tabular-nums text-foreground">
+                {userData.stats.chaptersRead}/{userData.stats.totalChapters}
+              </div>
+              <div className="text-xs text-muted-foreground mt-0.5">Chapitres lus</div>
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card className="kabbalah-card bg-gradient-to-br from-amber-500/5 to-transparent">
-          <CardContent className="p-4 flex flex-col items-center text-center">
-            <GraduationCap className="size-6 text-amber-500 mb-2" />
-            <div className="text-2xl font-bold tabular-nums text-foreground">
-              {userData.stats.quizzesPassed}/{userData.stats.totalQuizzes}
-            </div>
-            <div className="text-xs text-muted-foreground">Quiz réussis</div>
-          </CardContent>
-        </Card>
+        <motion.div variants={fadeUp}>
+          <Card className="glass-card overflow-hidden border-0">
+            <CardContent className="p-4 md:p-5 flex flex-col items-center text-center relative">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500/50 to-amber-400/50" />
+              <div className="size-10 rounded-xl bg-amber-500/10 flex items-center justify-center mb-2">
+                <GraduationCap className="size-5 text-amber-500" />
+              </div>
+              <div className="text-2xl md:text-3xl font-bold tabular-nums text-foreground">
+                {userData.stats.quizzesPassed}/{userData.stats.totalQuizzes}
+              </div>
+              <div className="text-xs text-muted-foreground mt-0.5">Quiz réussis</div>
+            </CardContent>
+          </Card>
+        </motion.div>
       </motion.div>
 
       {/* Level Progress */}
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.15 }}
         className="mb-6"
       >
-        <Card className="kabbalah-card bg-card">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">{getLevelIcon(currentLevel.name)}</span>
-                <span className="text-sm font-medium">{currentLevel.name}</span>
+        <Card className="glass-card border-0 overflow-hidden">
+          <CardContent className="p-4 md:p-5">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-xl bg-gold/10 flex items-center justify-center">
+                  <span className="text-base">{getLevelIcon(currentLevel.name)}</span>
+                </div>
+                <div>
+                  <span className="text-sm font-semibold text-foreground">{currentLevel.name}</span>
+                  <div className="text-[10px] text-muted-foreground">{currentLevel.minPoints} pts</div>
+                </div>
               </div>
               {nextLevel ? (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span className="text-lg">{getLevelIcon(nextLevel.name)}</span>
-                  <span>{nextLevel.name}</span>
-                  <span className="text-gold font-medium tabular-nums">
-                    ({pointsToNext} pts restants)
-                  </span>
+                <div className="flex items-center gap-2.5">
+                  <div className="text-right">
+                    <span className="text-sm font-semibold text-foreground">{nextLevel.name}</span>
+                    <div className="text-[10px] text-gold tabular-nums">
+                      {pointsToNext} pts restants
+                    </div>
+                  </div>
+                  <div className="size-9 rounded-xl bg-gold/10 flex items-center justify-center">
+                    <span className="text-base">{getLevelIcon(nextLevel.name)}</span>
+                  </div>
                 </div>
               ) : (
-                <Badge className="bg-gold/15 text-gold border-gold/25 text-xs">
+                <Badge className="bg-gold/15 text-gold border-gold/25 text-xs gap-1">
+                  <Crown className="size-3" />
                   Niveau maximum !
                 </Badge>
               )}
             </div>
-            <Progress
-              value={Math.min(levelProgress, 100)}
-              className="h-3 [&>div]:bg-gradient-to-r [&>div]:from-amber-500 [&>div]:via-yellow-400 [&>div]:to-gold"
-            />
-            <div className="flex items-center justify-between mt-1.5 text-xs text-muted-foreground">
-              <span>{currentLevel.minPoints} pts</span>
-              {nextLevel && <span>{nextLevel.minPoints} pts</span>}
+            <div className="relative">
+              <Progress
+                value={Math.min(levelProgress, 100)}
+                className="h-3 rounded-full [&>div]:bg-gradient-to-r [&>div]:from-amber-600 [&>div]:via-amber-500 [&>div]:to-gold [&>div]:rounded-full"
+              />
+              <div className="absolute inset-0 h-3 rounded-full bg-gradient-to-r from-gold/0 via-gold/10 to-gold/0 pointer-events-none" />
             </div>
+            {nextLevel && (
+              <div className="flex items-center justify-between mt-1.5 text-[10px] text-muted-foreground">
+                <span>{currentLevel.minPoints} pts</span>
+                <span>{nextLevel.minPoints} pts</span>
+              </div>
+            )}
           </CardContent>
         </Card>
       </motion.div>
@@ -415,21 +470,23 @@ export default function DashboardView() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {/* Badges Section */}
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.2 }}
         >
-          <div className="flex items-center gap-2 mb-3">
-            <Trophy className="size-5 text-gold" />
-            <h2 className="text-lg font-serif font-semibold">Badges</h2>
-            <Badge variant="outline" className="text-[10px] px-1.5 ml-auto">
+          <div className="flex items-center gap-2.5 mb-3">
+            <div className="size-8 rounded-lg bg-gold/10 flex items-center justify-center">
+              <Trophy className="size-4 text-gold" />
+            </div>
+            <h2 className="text-base font-serif font-semibold">Badges</h2>
+            <Badge variant="outline" className="text-[10px] px-1.5 ml-auto border-gold/20 text-gold">
               {earnedBadgeCount}/{allBadges.length}
             </Badge>
           </div>
 
-          <Card className="kabbalah-card bg-card">
+          <Card className="glass-card border-0">
             <CardContent className="p-4">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                 {allBadges.map((badge, idx) => (
                   <motion.button
                     key={badge.id}
@@ -437,10 +494,10 @@ export default function DashboardView() {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.2, delay: idx * 0.03 }}
                     onClick={() => badge.earned && setSelectedBadge(badge)}
-                    className={`flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all ${
+                    className={`flex flex-col items-center gap-1.5 p-2.5 rounded-xl transition-all duration-200 ${
                       badge.earned
-                        ? 'bg-gold/5 border border-gold/20 hover:bg-gold/10 hover:shadow-md cursor-pointer'
-                        : 'bg-muted/30 border border-border/50 opacity-50 cursor-default'
+                        ? 'bg-gold/5 border border-gold/15 hover:bg-gold/10 hover:shadow-md hover:shadow-gold/5 cursor-pointer hover:scale-105'
+                        : 'bg-muted/20 border border-border/30 opacity-40 cursor-default'
                     }`}
                     disabled={!badge.earned}
                   >
@@ -449,11 +506,11 @@ export default function DashboardView() {
                     ) : (
                       <div className="relative">
                         {getBadgeIcon(badge.icon, false)}
-                        <Lock className="size-3 absolute -top-1 -right-1 text-muted-foreground/40" />
+                        <Lock className="size-2.5 absolute -top-0.5 -right-0.5 text-muted-foreground/40" />
                       </div>
                     )}
-                    <span className={`text-[10px] font-medium text-center leading-tight ${
-                      badge.earned ? 'text-foreground' : 'text-muted-foreground/60'
+                    <span className={`text-[9px] sm:text-[10px] font-medium text-center leading-tight ${
+                      badge.earned ? 'text-foreground' : 'text-muted-foreground/50'
                     }`}>
                       {badge.name}
                     </span>
@@ -466,17 +523,18 @@ export default function DashboardView() {
                 <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
-                  className="mt-3 pt-3 border-t border-border/50"
+                  className="mt-3 pt-3 border-t border-border/30"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex items-center justify-center size-10 rounded-lg bg-gold/10 border border-gold/20 shrink-0">
+                    <div className="flex items-center justify-center size-11 rounded-xl bg-gold/10 border border-gold/15 shrink-0">
                       {getBadgeIcon(selectedBadge.icon, true)}
                     </div>
-                    <div>
+                    <div className="flex-1 min-w-0">
                       <h4 className="text-sm font-semibold">{selectedBadge.name}</h4>
-                      <p className="text-xs text-muted-foreground">{selectedBadge.description}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{selectedBadge.description}</p>
                       {selectedBadge.earnedAt && (
-                        <p className="text-[10px] text-gold mt-1">
+                        <p className="text-[10px] text-gold mt-1 flex items-center gap-1">
+                          <Sparkles className="size-2.5" />
                           Obtenu le {new Date(selectedBadge.earnedAt).toLocaleDateString('fr-FR', {
                             day: 'numeric',
                             month: 'long',
@@ -502,19 +560,21 @@ export default function DashboardView() {
 
         {/* Recent Activity */}
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.25 }}
         >
-          <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="size-5 text-gold" />
-            <h2 className="text-lg font-serif font-semibold">Activité récente</h2>
+          <div className="flex items-center gap-2.5 mb-3">
+            <div className="size-8 rounded-lg bg-gold/10 flex items-center justify-center">
+              <Sparkles className="size-4 text-gold" />
+            </div>
+            <h2 className="text-base font-serif font-semibold">Activité récente</h2>
           </div>
 
-          <Card className="kabbalah-card bg-card">
+          <Card className="glass-card border-0">
             <CardContent className="p-4">
               {userData.recentPoints.length > 0 ? (
-                <div className="space-y-1 max-h-72 overflow-y-auto custom-scrollbar">
+                <div className="space-y-0.5 max-h-72 overflow-y-auto custom-scrollbar">
                   {userData.recentPoints.slice(0, 10).map((entry, idx) => (
                     <motion.div
                       key={entry.id}
@@ -525,11 +585,11 @@ export default function DashboardView() {
                     >
                       {/* Timeline dot */}
                       <div className="relative flex flex-col items-center shrink-0">
-                        <div className={`size-2.5 rounded-full ${
-                          entry.points > 0 ? 'bg-emerald-500' : 'bg-red-400'
+                        <div className={`size-2.5 rounded-full ring-2 ring-background ${
+                          entry.points > 0 ? 'bg-emerald-500 ring-emerald-500/20' : 'bg-red-400 ring-red-400/20'
                         }`} />
                         {idx < Math.min(userData.recentPoints.length, 10) - 1 && (
-                          <div className="w-px h-4 bg-border/50 mt-1" />
+                          <div className="w-px h-4 bg-border/40 mt-1" />
                         )}
                       </div>
 
@@ -550,11 +610,11 @@ export default function DashboardView() {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <Sparkles className="size-8 text-muted-foreground/30 mx-auto mb-2" />
+                  <Sparkles className="size-8 text-muted-foreground/20 mx-auto mb-3" />
                   <p className="text-sm text-muted-foreground">
                     Aucune activité pour le moment.
                   </p>
-                  <p className="text-xs text-muted-foreground/70 mt-1">
+                  <p className="text-xs text-muted-foreground/60 mt-1">
                     Commencez par lire un chapitre !
                   </p>
                 </div>
@@ -566,17 +626,19 @@ export default function DashboardView() {
 
       {/* Daily Challenges */}
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.3 }}
         className="mb-6"
       >
-        <div className="flex items-center gap-2 mb-3">
-          <Target className="size-5 text-gold" />
-          <h2 className="text-lg font-serif font-semibold">Défis du jour</h2>
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="size-8 rounded-lg bg-gold/10 flex items-center justify-center">
+            <Target className="size-4 text-gold" />
+          </div>
+          <h2 className="text-base font-serif font-semibold">Défis du jour</h2>
         </div>
 
-        <Card className="kabbalah-card bg-card">
+        <Card className="glass-card border-0">
           <CardContent className="p-4">
             {challenges.length > 0 ? (
               <div className="space-y-3">
@@ -591,13 +653,13 @@ export default function DashboardView() {
                       initial={{ opacity: 0, x: -8 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.2, delay: idx * 0.06 }}
-                      className="flex items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/40"
+                      className="flex items-center gap-3 p-3 rounded-xl bg-muted/15 border border-border/25"
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
                           <h4 className="text-sm font-medium truncate">{challenge.title}</h4>
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 shrink-0">
-                            <Star className="size-2.5 text-gold mr-0.5" />
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 shrink-0 border-gold/20 text-gold">
+                            <Star className="size-2.5 mr-0.5" />
                             {challenge.points} pts
                           </Badge>
                         </div>
@@ -620,7 +682,7 @@ export default function DashboardView() {
                         className={
                           challenge.claimed
                             ? 'text-emerald-500 shrink-0'
-                            : 'bg-gold text-gold-foreground hover:bg-gold/90 shrink-0'
+                            : 'bg-gold text-gold-foreground hover:bg-gold/90 shrink-0 shadow-sm shadow-gold/20'
                         }
                       >
                         {challenge.claimed ? (
@@ -648,60 +710,37 @@ export default function DashboardView() {
 
       {/* Quick Actions */}
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.35 }}
         className="mb-4"
       >
-        <div className="flex items-center gap-2 mb-3">
-          <Sparkles className="size-5 text-gold" />
-          <h2 className="text-lg font-serif font-semibold">Actions rapides</h2>
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="size-8 rounded-lg bg-gold/10 flex items-center justify-center">
+            <Sparkles className="size-4 text-gold" />
+          </div>
+          <h2 className="text-base font-serif font-semibold">Actions rapides</h2>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => handleQuickAction('reader')}
-            className="flex flex-col items-center gap-2 p-4 rounded-xl bg-card border border-border/50 hover:border-gold/30 hover:shadow-md transition-all text-center"
-          >
-            <BookOpen className="size-6 text-gold" />
-            <span className="text-xs font-medium">Continuer la lecture</span>
-            <ChevronRight className="size-3 text-muted-foreground" />
-          </motion.button>
-
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => handleQuickAction('learn')}
-            className="flex flex-col items-center gap-2 p-4 rounded-xl bg-card border border-border/50 hover:border-gold/30 hover:shadow-md transition-all text-center"
-          >
-            <GraduationCap className="size-6 text-gold" />
-            <span className="text-xs font-medium">Passer un quiz</span>
-            <ChevronRight className="size-3 text-muted-foreground" />
-          </motion.button>
-
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => handleQuickAction('tree3d')}
-            className="flex flex-col items-center gap-2 p-4 rounded-xl bg-card border border-border/50 hover:border-gold/30 hover:shadow-md transition-all text-center"
-          >
-            <TreePine className="size-6 text-gold" />
-            <span className="text-xs font-medium">Explorer l&apos;Arbre</span>
-            <ChevronRight className="size-3 text-muted-foreground" />
-          </motion.button>
-
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => handleQuickAction('flashcards')}
-            className="flex flex-col items-center gap-2 p-4 rounded-xl bg-card border border-border/50 hover:border-gold/30 hover:shadow-md transition-all text-center"
-          >
-            <Layers className="size-6 text-gold" />
-            <span className="text-xs font-medium">Réviser les flashcards</span>
-            <ChevronRight className="size-3 text-muted-foreground" />
-          </motion.button>
+          {[
+            { view: 'reader' as const, icon: BookOpen, label: 'Continuer la lecture', gradient: 'from-amber-500/10 to-gold/5' },
+            { view: 'learn' as const, icon: GraduationCap, label: 'Passer un quiz', gradient: 'from-emerald-500/10 to-emerald-600/5' },
+            { view: 'tree3d' as const, icon: TreePine, label: "Explorer l'Arbre", gradient: 'from-purple-500/10 to-purple-600/5' },
+            { view: 'flashcards' as const, icon: Layers, label: 'Réviser les flashcards', gradient: 'from-rose-500/10 to-rose-600/5' },
+          ].map((action) => (
+            <motion.button
+              key={action.view}
+              whileHover={{ scale: 1.02, y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => handleQuickAction(action.view)}
+              className={`flex flex-col items-center gap-2 p-4 md:p-5 rounded-xl bg-gradient-to-br ${action.gradient} border border-border/30 hover:border-gold/25 hover:shadow-lg hover:shadow-gold/5 transition-all duration-300 text-center group`}
+            >
+              <action.icon className="size-6 text-gold group-hover:scale-110 transition-transform" />
+              <span className="text-xs font-medium text-foreground">{action.label}</span>
+              <ChevronRight className="size-3 text-muted-foreground/50 group-hover:text-gold transition-colors" />
+            </motion.button>
+          ))}
         </div>
       </motion.div>
     </div>

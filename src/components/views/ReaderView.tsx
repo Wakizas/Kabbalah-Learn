@@ -49,7 +49,6 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Separator } from '@/components/ui/separator'
 import {
   Sheet,
   SheetContent,
@@ -143,7 +142,6 @@ function MobileTOC({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  // Track collapsed groups (all groups are open by default)
   const [collapsedGroups, setCollapsedGroups] = useState<Set<number>>(new Set())
 
   const isGroupOpen = (id: number) => !collapsedGroups.has(id)
@@ -184,7 +182,7 @@ function MobileTOC({
                   <div key={chapter.id}>
                     <button
                       onClick={() => toggleGroup(chapter.id)}
-                      className={`flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm transition-all
+                      className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm transition-all
                         ${isSelected
                           ? 'bg-gold/10 text-gold font-medium'
                           : 'text-foreground/80 hover:bg-accent'
@@ -195,7 +193,7 @@ function MobileTOC({
                           ${isOpen ? 'rotate-0' : '-rotate-90'}`}
                       />
                       <span className="flex-1 text-left truncate">
-                        <span className="text-muted-foreground mr-1.5 font-mono text-xs">
+                        <span className="text-gold/60 mr-1.5 font-mono text-xs">
                           {chapter.number}
                         </span>
                         {chapter.title}
@@ -211,7 +209,7 @@ function MobileTOC({
                           transition={{ duration: 0.2 }}
                           className="overflow-hidden"
                         >
-                          <div className="ml-4 pl-2 border-l border-border/30 space-y-0.5 mt-0.5">
+                          <div className="ml-4 pl-3 border-l-2 border-gold/15 space-y-0.5 mt-0.5 mb-1">
                             {chapter.children.map((child) => {
                               const childIsRead = readChapterIds.includes(child.id)
                               const childIsSelected = selectedChapterId === child.id
@@ -219,14 +217,14 @@ function MobileTOC({
                                 <button
                                   key={child.id}
                                   onClick={() => handleSelect(child.id)}
-                                  className={`flex items-center gap-2 w-full px-3 py-1.5 rounded-lg text-xs transition-all
+                                  className={`flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs transition-all
                                     ${childIsSelected
                                       ? 'bg-gold/10 text-gold font-medium'
                                       : 'text-foreground/70 hover:bg-accent'
                                     }`}
                                 >
                                   <span className="flex-1 text-left truncate">
-                                    <span className="text-muted-foreground mr-1 font-mono">
+                                    <span className="text-gold/50 mr-1 font-mono">
                                       {child.number}
                                     </span>
                                     {child.title}
@@ -249,14 +247,14 @@ function MobileTOC({
                 <button
                   key={chapter.id}
                   onClick={() => handleSelect(chapter.id)}
-                  className={`flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm transition-all
+                  className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm transition-all
                     ${isSelected
                       ? 'bg-gold/10 text-gold font-medium'
                       : 'text-foreground/80 hover:bg-accent'
                     }`}
                 >
                   <span className="flex-1 text-left truncate">
-                    <span className="text-muted-foreground mr-1.5 font-mono text-xs">
+                    <span className="text-gold/60 mr-1.5 font-mono text-xs">
                       {chapter.number}
                     </span>
                     {chapter.title}
@@ -272,6 +270,18 @@ function MobileTOC({
         </div>
       </SheetContent>
     </Sheet>
+  )
+}
+
+// ─── Ornamental Divider ──────────────────────────────────────────────────────
+
+function OrnamentalDivider() {
+  return (
+    <div className="flex items-center justify-center gap-3 my-6 text-gold/30">
+      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gold/20 to-gold/40" />
+      <span className="text-lg">✦</span>
+      <div className="h-px flex-1 bg-gradient-to-l from-transparent via-gold/20 to-gold/40" />
+    </div>
   )
 }
 
@@ -301,6 +311,7 @@ export function ReaderView() {
   const [isRead, setIsRead] = useState(false)
   const [mobileTocOpen, setMobileTocOpen] = useState(false)
   const [progressMap, setProgressMap] = useState<Map<number, ProgressItem>>(new Map())
+  const [scrollProgress, setScrollProgress] = useState(0)
 
   // Refs
   const readTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -319,6 +330,11 @@ export function ReaderView() {
 
   const prevChapter = currentIndex > 0 ? flatChapters[currentIndex - 1] : null
   const nextChapter = currentIndex >= 0 && currentIndex < flatChapters.length - 1 ? flatChapters[currentIndex + 1] : null
+
+  // Reading progress
+  const readingProgressPercent = flatChapters.length > 0
+    ? Math.round((readChapterIds.length / flatChapters.length) * 100)
+    : 0
 
   // ─── Fetch all chapters on mount ───────────────────────────────────────
   useEffect(() => {
@@ -373,6 +389,7 @@ export function ReaderView() {
       setChapterLoading(true)
       hasMarkedReadRef.current = false
       notesLoadedRef.current = false
+      setScrollProgress(0)
       try {
         const res = await fetch(`/api/chapters/${selectedChapterId}`)
         if (res.ok && !cancelled) {
@@ -472,11 +489,20 @@ export function ReaderView() {
     }
   }, [selectedChapterId])
 
-  // ─── Scroll-to-bottom detection ────────────────────────────────────────
+  // ─── Scroll handler with progress tracking ─────────────────────────────
   const handleScroll = useCallback(() => {
-    if (!scrollContainerRef.current || !selectedChapterId || hasMarkedReadRef.current || isRead) return
+    if (!scrollContainerRef.current) return
 
     const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current
+
+    // Update scroll progress for reading bar
+    if (scrollHeight > clientHeight) {
+      setScrollProgress(Math.min((scrollTop / (scrollHeight - clientHeight)) * 100, 100))
+    }
+
+    // Auto-mark as read at bottom
+    if (!selectedChapterId || hasMarkedReadRef.current || isRead) return
+
     if (scrollTop + clientHeight >= scrollHeight - 100) {
       markAsRead(selectedChapterId)
     }
@@ -564,20 +590,22 @@ export function ReaderView() {
             transition={{ duration: 0.5 }}
             className="text-center max-w-md"
           >
-            <div className="relative inline-block mb-6">
-              <BookOpen className="size-16 text-gold/40" />
+            <div className="relative inline-block mb-8">
+              <div className="size-20 rounded-2xl bg-gold/10 flex items-center justify-center border border-gold/15">
+                <BookOpen className="size-10 text-gold/60" />
+              </div>
               <motion.div
-                animate={{ scale: [1, 1.15, 1], opacity: [0.5, 1, 0.5] }}
-                transition={{ duration: 2.5, repeat: Infinity }}
-                className="absolute -top-1 -right-1"
+                animate={{ scale: [1, 1.2, 1], opacity: [0.4, 0.8, 0.4] }}
+                transition={{ duration: 3, repeat: Infinity }}
+                className="absolute -top-2 -right-2"
               >
                 <Sparkles className="size-5 text-gold" />
               </motion.div>
             </div>
-            <h2 className="font-serif text-2xl font-bold text-foreground mb-3">
+            <h2 className="font-serif text-2xl md:text-3xl font-bold text-foreground mb-3">
               Bienvenue dans le lecteur
             </h2>
-            <p className="text-muted-foreground mb-6 leading-relaxed">
+            <p className="text-muted-foreground mb-8 leading-relaxed text-sm md:text-base">
               Sélectionnez un chapitre dans le sommaire pour commencer votre
               lecture et explorer la sagesse kabbalistique.
             </p>
@@ -585,13 +613,12 @@ export function ReaderView() {
               <Button
                 onClick={() => {
                   if (chapters.length > 0) {
-                    // Find first root chapter
                     const first = chapters[0]
                     navigateToChapter(first.id)
                     if (!sidebarOpen) setSidebarOpen(true)
                   }
                 }}
-                className="gap-2 bg-gold/90 hover:bg-gold text-gold-foreground"
+                className="gap-2 bg-gold/90 hover:bg-gold text-gold-foreground shadow-sm shadow-gold/20"
                 disabled={initialLoading || chapters.length === 0}
               >
                 <BookOpen className="size-4" />
@@ -607,7 +634,7 @@ export function ReaderView() {
               </Button>
             </div>
             {chapters.length > 0 && (
-              <p className="text-xs text-muted-foreground/60 mt-4">
+              <p className="text-xs text-muted-foreground/50 mt-6">
                 {flatChapters.length} chapitres disponibles · {readChapterIds.length} déjà lus
               </p>
             )}
@@ -638,7 +665,7 @@ export function ReaderView() {
     return (
       <div className="flex-1 flex items-center justify-center p-6">
         <div className="text-center">
-          <BookOpen className="size-12 text-muted-foreground/40 mx-auto mb-4" />
+          <BookOpen className="size-12 text-muted-foreground/30 mx-auto mb-4" />
           <h2 className="font-serif text-xl font-semibold mb-2">Chapitre introuvable</h2>
           <p className="text-muted-foreground text-sm mb-4">
             Ce chapitre n&apos;a pas été trouvé.
@@ -658,13 +685,23 @@ export function ReaderView() {
 
   // ─── Main reading view ─────────────────────────────────────────────────
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col relative">
+      {/* Reading progress bar at top */}
+      <div className="absolute top-0 left-0 right-0 z-10 h-1 bg-border/20">
+        <motion.div
+          className="h-full bg-gradient-to-r from-amber-600 via-gold to-amber-500"
+          initial={{ width: 0 }}
+          animate={{ width: `${scrollProgress}%` }}
+          transition={{ duration: 0.15, ease: 'easeOut' }}
+        />
+      </div>
+
       {/* Mobile toolbar */}
-      <div className="md:hidden flex items-center gap-2 p-3 border-b border-border/30 bg-card/50">
+      <div className="md:hidden flex items-center gap-2 p-3 border-b border-border/30 bg-card/80 backdrop-blur-sm">
         <Sheet open={mobileTocOpen} onOpenChange={setMobileTocOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-2">
-              <Menu className="size-4" />
+            <Button variant="outline" size="sm" className="gap-2 h-8 text-xs">
+              <Menu className="size-3.5" />
               Sommaire
             </Button>
           </SheetTrigger>
@@ -733,12 +770,12 @@ export function ReaderView() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
-            className="max-w-[800px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10"
+            className="max-w-[65ch] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12"
           >
-            {/* Chapter header */}
-            <header className="mb-8">
+            {/* Decorative chapter header */}
+            <header className="mb-10 text-center">
               {/* Read status */}
-              <div className="flex items-center gap-2 mb-4">
+              <div className="flex items-center justify-center gap-2 mb-6">
                 <Badge
                   variant="secondary"
                   className={`text-xs gap-1.5 ${
@@ -761,42 +798,62 @@ export function ReaderView() {
                 </Badge>
               </div>
 
+              {/* Ornamental top */}
+              <div className="flex items-center justify-center gap-2 mb-4 text-gold/30">
+                <div className="h-px w-12 bg-gradient-to-r from-transparent to-gold/30" />
+                <span className="text-xs">✦</span>
+                <div className="h-px w-12 bg-gradient-to-l from-transparent to-gold/30" />
+              </div>
+
               {/* Chapter number */}
-              <div className="text-gold font-serif text-sm tracking-widest uppercase mb-2">
+              <div className="text-gold font-serif text-sm tracking-[0.25em] uppercase mb-3">
                 Chapitre {currentChapter?.number}
               </div>
 
               {/* Chapter title */}
-              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground leading-tight mb-4">
+              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-foreground leading-tight mb-6">
                 {currentChapter?.title}
               </h1>
 
-              <Separator className="bg-gold/20" />
+              {/* Ornamental divider */}
+              <OrnamentalDivider />
             </header>
 
-            {/* Chapter content */}
-            <article
-              className="prose-kabbalah"
-              dangerouslySetInnerHTML={{ __html: sanitizedContent }}
-            />
+            {/* Chapter content with subtle background */}
+            <div className="relative">
+              {/* Subtle background texture */}
+              <div className="absolute -inset-4 rounded-2xl bg-gradient-to-b from-card/50 via-transparent to-card/30 pointer-events-none" />
+
+              <article
+                className="prose-kabbalah relative"
+                dangerouslySetInnerHTML={{ __html: sanitizedContent }}
+              />
+            </div>
+
+            {/* Ornamental end divider */}
+            <OrnamentalDivider />
 
             {/* Notes section */}
-            <section className="mt-12 pt-8 border-t border-border/30">
-              <div className="kabbalah-card rounded-xl bg-card p-4 sm:p-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <StickyNote className="size-5 text-gold" />
-                  <h3 className="font-serif text-lg font-semibold text-foreground">
-                    Notes personnelles
-                  </h3>
+            <section className="mt-8">
+              <div className="glass-card rounded-2xl p-4 sm:p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="size-9 rounded-xl bg-gold/10 flex items-center justify-center">
+                    <StickyNote className="size-4 text-gold" />
+                  </div>
+                  <div>
+                    <h3 className="font-serif text-base font-semibold text-foreground">
+                      Notes personnelles
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      Notez vos réflexions, questions ou insights sur ce chapitre.
+                    </p>
+                  </div>
                 </div>
-                <p className="text-sm text-muted-foreground mb-3">
-                  Notez vos réflexions, questions ou insights sur ce chapitre.
-                </p>
                 <Textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Écrivez vos notes ici…"
-                  className="min-h-[120px] resize-y text-sm leading-relaxed bg-background/50"
+                  className="min-h-[120px] resize-y text-sm leading-relaxed bg-background/50 border-border/30 focus:border-gold/30"
                 />
                 <div className="flex items-center justify-between mt-3">
                   <span className="text-[10px] text-muted-foreground">
@@ -806,7 +863,7 @@ export function ReaderView() {
                     onClick={handleSaveNotes}
                     disabled={notesSaving}
                     size="sm"
-                    className="gap-2 bg-gold/90 hover:bg-gold text-gold-foreground"
+                    className="gap-2 bg-gold/90 hover:bg-gold text-gold-foreground shadow-sm shadow-gold/20"
                   >
                     {notesSaving ? (
                       <Loader2 className="size-3.5 animate-spin" />
@@ -820,17 +877,17 @@ export function ReaderView() {
             </section>
 
             {/* Chapter navigation */}
-            <nav className="mt-8 pb-8">
+            <nav className="mt-10 pb-10">
               <div className="flex items-center justify-between gap-4">
                 {prevChapter ? (
                   <Button
                     variant="outline"
                     onClick={() => navigateToChapter(prevChapter.id)}
-                    className="flex-1 max-w-[45%] h-auto py-3 px-4 flex items-center gap-2 border-border/40 hover:border-gold/30 hover:bg-gold/5 transition-all"
+                    className="flex-1 max-w-[45%] h-auto py-3 px-4 flex items-center gap-2 border-border/30 hover:border-gold/30 hover:bg-gold/5 transition-all group"
                   >
-                    <ChevronLeft className="size-4 shrink-0" />
+                    <ChevronLeft className="size-4 shrink-0 text-muted-foreground group-hover:text-gold transition-colors" />
                     <div className="text-left min-w-0">
-                      <div className="text-[10px] text-muted-foreground font-mono">
+                      <div className="text-[10px] text-muted-foreground font-mono group-hover:text-gold/60 transition-colors">
                         Chap. {prevChapter.number}
                       </div>
                       <div className="text-sm truncate">{prevChapter.title}</div>
@@ -840,19 +897,32 @@ export function ReaderView() {
                   <div className="flex-1 max-w-[45%]" />
                 )}
 
+                {/* Center: reading progress indicator */}
+                <div className="hidden sm:flex flex-col items-center gap-1 shrink-0">
+                  <div className="text-[10px] text-muted-foreground tabular-nums">
+                    {currentIndex + 1} / {flatChapters.length}
+                  </div>
+                  <div className="w-16 h-1 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full bg-gold/50 rounded-full transition-all"
+                      style={{ width: `${readingProgressPercent}%` }}
+                    />
+                  </div>
+                </div>
+
                 {nextChapter ? (
                   <Button
                     variant="outline"
                     onClick={() => navigateToChapter(nextChapter.id)}
-                    className="flex-1 max-w-[45%] h-auto py-3 px-4 flex items-center justify-end gap-2 border-border/40 hover:border-gold/30 hover:bg-gold/5 transition-all"
+                    className="flex-1 max-w-[45%] h-auto py-3 px-4 flex items-center justify-end gap-2 border-border/30 hover:border-gold/30 hover:bg-gold/5 transition-all group"
                   >
                     <div className="text-right min-w-0">
-                      <div className="text-[10px] text-muted-foreground font-mono">
+                      <div className="text-[10px] text-muted-foreground font-mono group-hover:text-gold/60 transition-colors">
                         Chap. {nextChapter.number}
                       </div>
                       <div className="text-sm truncate">{nextChapter.title}</div>
                     </div>
-                    <ChevronRight className="size-4 shrink-0" />
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-gold transition-colors" />
                   </Button>
                 ) : (
                   <div className="flex-1 max-w-[45%]" />
