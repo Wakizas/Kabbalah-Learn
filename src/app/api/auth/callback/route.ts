@@ -61,13 +61,14 @@ async function ensureProfile(userId: string, email: string | undefined, name: st
   if (!existing) {
     const safeEmail = email ?? ''
     const safeName = name ?? email?.split('@')[0] ?? 'Utilisateur'
-    await adminClient.from('profiles').insert({
+    // Use upsert to handle race conditions (trigger may create profile between check and insert)
+    await adminClient.from('profiles').upsert({
       id: userId,
       email: safeEmail,
       name: safeName,
       total_points: 0,
       level: 'Novice',
       is_admin: false,
-    })
+    }, { onConflict: 'id', ignoreDuplicates: true })
   }
 }

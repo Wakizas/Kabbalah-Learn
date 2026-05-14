@@ -295,3 +295,31 @@ Stage Summary:
 - Pre-warmed all routes to populate .next cache
 - App should now load without ChunkLoadError as long as the dev server stays alive
 - Key files modified: package.json (removed pg), src/app/api/setup/apply-fix/route.ts
+
+---
+Task ID: 1
+Agent: Main Agent
+Task: Fix the Kabbalah app preview panel issues - database trigger error and app resilience
+
+Work Log:
+- Analyzed the full codebase: AuthView, page.tsx, API routes, queries.ts, middleware
+- Identified root cause: `handle_new_user` trigger on Supabase DB doesn't use COALESCE for email, causing NOT NULL violation during signup
+- Installed `postgres` npm package for direct database connection
+- Created `/api/setup/fix-trigger` endpoint that connects directly to Supabase PostgreSQL and runs the fix SQL
+- Created `/api/auth/signup` server-side endpoint that handles trigger errors gracefully (checks if user was created despite error, creates profile manually)
+- Updated AuthView: uses server-side signup, improved auto-fix flow with DB password, prominent guest mode button
+- Updated `/api/auth/profile` route: uses upsert instead of insert, handles race conditions with trigger
+- Updated `/api/auth/callback` route: uses upsert for profile creation
+- Updated `queries.ts` ensureProfile: uses upsert instead of insert
+- Updated `page.tsx`: better error handling in handleAuthenticatedUser, doesn't block app on profile creation failure
+- All API routes tested and working: /api/learn (200), /api/dashboard (200), /api/setup/fix-trigger (200)
+- Learn API returns 18 chapters, 3 challenges; Dashboard returns 12 badges, 20 total chapters for guest mode
+- Lint passes with no errors
+
+Stage Summary:
+- Created programmatic database trigger fix endpoint using `postgres` package
+- Created resilient server-side signup with trigger error recovery
+- Made all profile creation paths use upsert to handle race conditions
+- Guest mode works perfectly: all data loads (chapters, badges, challenges, stats)
+- The app now handles the broken trigger gracefully - users can explore in guest mode
+- To fully fix signup, user needs to provide SUPABASE_DB_PASSWORD or run SQL manually

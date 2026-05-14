@@ -6,96 +6,9 @@ import { useAppStore } from '@/lib/store'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Sparkles, Mail, Lock, User, ArrowRight, Loader2, Eye, Database, Copy, Check, ExternalLink, AlertTriangle, Key, Zap } from 'lucide-react'
+import { Sparkles, Mail, Lock, User, ArrowRight, Loader2, Eye, Database, Copy, Check, ExternalLink, AlertTriangle, Key, Zap, Wrench } from 'lucide-react'
 
 const SUPABASE_SQL_EDITOR_URL = 'https://supabase.com/dashboard/project/gskfpenlpnhowbxgbfuo/sql/new'
-
-const DATABASE_FIX_SQL = `-- Fix: "Database error saving new user" / "column email contains null values"
--- Run this in the Supabase SQL Editor
-
--- 1. Create/replace the handle_new_user trigger function
---    Key fix: use COALESCE(new.email, '') to handle NULL emails
---    Key fix: add EXCEPTION handler to never block user creation
-CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER SET search_path = public
-AS $$
-BEGIN
-  INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, avatar_url, created_at)
-  VALUES (
-    new.id,
-    COALESCE(new.email, ''),
-    COALESCE(new.raw_user_meta_data->>'name', split_part(COALESCE(new.email, ''), '@', 1), 'Utilisateur'),
-    0,
-    'Novice',
-    false,
-    new.raw_user_meta_data->>'avatar_url',
-    now()
-  );
-  RETURN new;
-EXCEPTION WHEN OTHERS THEN
-  -- Never block user creation even if profile insert fails
-  RETURN new;
-END;
-$$;
-
--- 2. Recreate the trigger on auth.users
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW
-  EXECUTE FUNCTION public.handle_new_user();
-
--- 3. Add missing columns to profiles table
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS id uuid;
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS email text;
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS name text;
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS total_points integer;
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS level text;
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS is_admin boolean;
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS avatar_url text;
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS created_at timestamptz;
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS updated_at timestamptz;
-
--- 4. Set defaults
-ALTER TABLE public.profiles ALTER COLUMN email SET DEFAULT '';
-ALTER TABLE public.profiles ALTER COLUMN name SET DEFAULT '';
-ALTER TABLE public.profiles ALTER COLUMN total_points SET DEFAULT 0;
-ALTER TABLE public.profiles ALTER COLUMN level SET DEFAULT 'Novice';
-ALTER TABLE public.profiles ALTER COLUMN is_admin SET DEFAULT false;
-ALTER TABLE public.profiles ALTER COLUMN created_at SET DEFAULT now();
-
--- 4b. Fix existing NULL values BEFORE adding NOT NULL constraints
-UPDATE public.profiles SET email = '' WHERE email IS NULL;
-UPDATE public.profiles SET name = 'Utilisateur' WHERE name IS NULL;
-UPDATE public.profiles SET total_points = 0 WHERE total_points IS NULL;
-UPDATE public.profiles SET level = 'Novice' WHERE level IS NULL;
-UPDATE public.profiles SET is_admin = false WHERE is_admin IS NULL;
-UPDATE public.profiles SET created_at = now() WHERE created_at IS NULL;
-
--- 5. Drop old wrong columns
-ALTER TABLE public.profiles DROP COLUMN IF EXISTS full_name;
-ALTER TABLE public.profiles DROP COLUMN IF EXISTS first_name;
-ALTER TABLE public.profiles DROP COLUMN IF EXISTS last_name;
-
--- 6. Fix RLS: Add service_role policy for admin access
-CREATE POLICY "Service role can do anything on profiles" ON public.profiles
-  FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
-
--- 7. Backfill existing users without profiles
-INSERT INTO public.profiles (id, email, name, total_points, level, is_admin, created_at)
-SELECT
-  u.id,
-  COALESCE(u.email, ''),
-  COALESCE(u.raw_user_meta_data->>'name', split_part(COALESCE(u.email, ''), '@', 1), 'Utilisateur'),
-  0,
-  'Novice',
-  false,
-  now()
-FROM auth.users u
-WHERE NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = u.id)
-ON CONFLICT (id) DO NOTHING;`
 
 export function AuthView() {
   const [isLogin, setIsLogin] = useState(true)
@@ -125,10 +38,11 @@ export function AuthView() {
       lower.includes('error saving new user') ||
       lower.includes('new row violates') ||
       lower.includes('violates check constraint') ||
-      lower.includes('null value') && lower.includes('violates not-null') ||
-      lower.includes('column') && lower.includes('contains null') ||
-      lower.includes('column') && lower.includes('does not exist') ||
-      lower.includes('23502') // PostgreSQL not-null violation error code
+      (lower.includes('null value') && lower.includes('violates not-null')) ||
+      (lower.includes('column') && lower.includes('contains null')) ||
+      (lower.includes('column') && lower.includes('does not exist')) ||
+      lower.includes('23502') ||
+      lower.includes('trigger')
     )
   }
 
@@ -142,22 +56,42 @@ export function AuthView() {
 
     try {
       if (isLogin) {
+        // Login — use client-side supabase directly
         const { error: authError } = await supabase.auth.signInWithPassword({
           email,
           password,
         })
         if (authError) throw authError
-        // Auth state change will be handled by the listener in page.tsx
       } else {
-        const { error: authError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { name },
-          },
+        // Signup — use server-side endpoint for better error handling
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, name: name || undefined }),
         })
-        if (authError) throw authError
-        setSuccess('Vérifiez votre email pour confirmer votre inscription !')
+        const data = await res.json()
+
+        if (!res.ok) {
+          if (data.isTriggerError) {
+            setError(data.error || data.originalError || 'Erreur de trigger')
+            setIsDbError(true)
+            return
+          }
+          throw new Error(data.error || 'Erreur lors de l\'inscription')
+        }
+
+        if (data.success) {
+          if (data.needsConfirmation) {
+            setSuccess('Vérifiez votre email pour confirmer votre inscription !')
+          } else {
+            setSuccess('Compte créé avec succès ! Connexion en cours...')
+            // Auto-login after signup
+            const { error: loginError } = await supabase.auth.signInWithPassword({ email, password })
+            if (loginError) {
+              setSuccess('Compte créé ! Veuillez vous connecter avec vos identifiants.')
+            }
+          }
+        }
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Une erreur est survenue'
@@ -175,15 +109,20 @@ export function AuthView() {
     setIsDbError(false)
 
     try {
-      const { error: authError } = await supabase.auth.signInWithOtp({
-        email,
-      })
-      if (authError) throw authError
-      setSuccess('Lien magique envoyé ! Vérifiez votre email.')
+      const { error: authError } = await supabase.auth.signInWithOtp({ email })
+      if (authError) {
+        if (isDatabaseError(authError.message)) {
+          setError(authError.message)
+          setIsDbError(true)
+        } else {
+          throw authError
+        }
+      } else {
+        setSuccess('Lien magique envoyé ! Vérifiez votre email.')
+      }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Une erreur est survenue'
       setError(message)
-      setIsDbError(isDatabaseError(message))
     } finally {
       setLoading(false)
     }
@@ -197,8 +136,18 @@ export function AuthView() {
     })
   }
 
-  const copySQLFix = () => {
-    navigator.clipboard.writeText(DATABASE_FIX_SQL)
+  const copySQLFix = async () => {
+    try {
+      // Fetch the SQL from the fix endpoint
+      const res = await fetch('/api/setup/fix-trigger')
+      const data = await res.json()
+      await navigator.clipboard.writeText(data.sql)
+    } catch {
+      // Fallback — fetch from apply-fix
+      const res = await fetch('/api/setup/apply-fix')
+      const data = await res.json()
+      await navigator.clipboard.writeText(data.sql)
+    }
     setSqlCopied(true)
     setTimeout(() => setSqlCopied(false), 3000)
   }
@@ -209,25 +158,30 @@ export function AuthView() {
     setAutoFixResult(null)
 
     try {
-      const res = await fetch('/api/setup/apply-fix', {
+      const res = await fetch('/api/setup/fix-trigger', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ dbPassword }),
       })
       const data = await res.json()
+
       setAutoFixResult({
         success: data.success,
         message: data.message || data.error || 'Résultat inconnu',
       })
+
       if (data.success) {
         // Clear the DB error so user can try signing up again
-        setError(null)
-        setIsDbError(false)
+        setTimeout(() => {
+          setError(null)
+          setIsDbError(false)
+          setShowAutoFix(false)
+        }, 2000)
       }
     } catch (err) {
       setAutoFixResult({
         success: false,
-        message: err instanceof Error ? err.message : 'Erreur de connexion',
+        message: err instanceof Error ? err.message : 'Erreur de connexion au serveur',
       })
     } finally {
       setAutoFixLoading(false)
@@ -310,9 +264,9 @@ export function AuthView() {
                     <div>
                       <p className="font-medium">Erreur de base de données</p>
                       <p className="text-red-400 text-xs mt-1">
-                        Le trigger <code className="bg-red-500/10 px-1 rounded">handle_new_user</code> échoue car la colonne <code className="bg-red-500/10 px-1 rounded">email</code> reçoit une valeur NULL. Le trigger doit être corrigé.
+                        Le trigger <code className="bg-red-500/10 px-1 rounded">handle_new_user</code> doit être corrigé.
+                        Vous pouvez explorer l&apos;application en mode invité en attendant.
                       </p>
-                      <p className="text-red-400 text-xs mt-1 font-mono break-all">{error}</p>
                     </div>
                   </div>
 
@@ -325,7 +279,8 @@ export function AuthView() {
                       </p>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Entrez le mot de passe de votre base de données Supabase (Dashboard → Settings → Database) pour corriger le trigger automatiquement.
+                      Entrez le mot de passe de votre base de données Supabase
+                      (Dashboard → Settings → Database) pour corriger le trigger automatiquement.
                     </p>
 
                     {!showAutoFix ? (
@@ -335,7 +290,7 @@ export function AuthView() {
                         className="gap-1.5 text-blue-600 border-blue-500/30 hover:bg-blue-500/10"
                         onClick={() => setShowAutoFix(true)}
                       >
-                        <Key className="size-3.5" />
+                        <Wrench className="size-3.5" />
                         Correction automatique
                       </Button>
                     ) : (
@@ -343,7 +298,7 @@ export function AuthView() {
                         <div className="flex gap-2">
                           <Input
                             type="password"
-                            placeholder="Mot de passe DB"
+                            placeholder="Mot de passe DB Supabase"
                             value={dbPassword}
                             onChange={(e) => setDbPassword(e.target.value)}
                             className="text-xs h-8"
@@ -449,10 +404,9 @@ export function AuthView() {
               Recevoir un lien magique
             </Button>
 
-            {/* Guest mode */}
+            {/* Guest mode - prominent */}
             <Button
-              variant="outline"
-              className="w-full border-amber-500/30 text-amber-600 hover:bg-amber-500/10 hover:text-amber-600"
+              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white mb-3"
               onClick={handleGuestMode}
             >
               <Eye className="size-4 mr-2" />
@@ -460,7 +414,7 @@ export function AuthView() {
             </Button>
 
             {/* Toggle login/signup */}
-            <div className="text-center mt-6">
+            <div className="text-center mt-4">
               <button
                 type="button"
                 onClick={() => {

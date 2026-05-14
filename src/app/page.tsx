@@ -145,13 +145,18 @@ export default function Home() {
     })
 
     // Ensure profile exists (auto-create if needed)
+    // This may fail if the handle_new_user trigger is broken,
+    // but the app should still work in a degraded mode
     try {
-      await fetch('/api/auth/profile', { method: 'POST' })
+      const profileRes = await fetch('/api/auth/profile', { method: 'POST' })
+      if (!profileRes.ok) {
+        console.warn('[auth] Profile creation failed, app will work in degraded mode')
+      }
     } catch {
       // Profile creation may fail silently — the user can still use the app
     }
 
-    // Fetch user profile data from Supabase
+    // Fetch user profile data
     try {
       const res = await fetch('/api/dashboard')
       if (res.ok) {
@@ -163,6 +168,7 @@ export default function Home() {
       }
     } catch (err) {
       console.error('Failed to fetch user data:', err)
+      // Don't block the app — user can still browse in guest-like mode
     }
   }
 

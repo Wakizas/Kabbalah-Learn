@@ -64,14 +64,14 @@ async function ensureProfile(userId: string, email?: string, name?: string) {
 
   const { data, error: insertError } = await adminClient
     .from('profiles')
-    .insert({
+    .upsert({
       id: userId,
       email: safeEmail,
       name: safeName,
       total_points: 0,
       level: 'Novice',
       is_admin: false,
-    })
+    }, { onConflict: 'id', ignoreDuplicates: true })
     .select()
     .single()
 
