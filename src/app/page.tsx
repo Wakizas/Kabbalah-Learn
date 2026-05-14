@@ -6,11 +6,13 @@ import { Navbar } from '@/components/Navbar'
 import { Sidebar } from '@/components/Sidebar'
 import { useAppStore } from '@/lib/store'
 import { getLevelForPoints } from '@/lib/constants'
+import { safeResJson } from '@/lib/safe-fetch'
 import { Loader2, Sparkles, BookOpen } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import dynamic from 'next/dynamic'
 import { AuthView } from '@/components/views/AuthView'
 import { SetupView } from '@/components/views/SetupView'
+import { LandingView } from '@/components/views/LandingView'
 
 import type { User } from '@supabase/supabase-js'
 
@@ -126,31 +128,21 @@ export default function Home() {
   const {
     activeView, sidebarOpen,
     setIsAdmin, setUserPoints, setUserLevel, setAuth,
-    isAuthenticated, _hasHydrated,
+    isAuthenticated, _hasHydrated, hasSeenLanding,
   } = useAppStore()
 
-  // Tracks whether the Supabase session check has completed at least once.
-  // Until this is true we rely on the persisted `isAuthenticated` value
-  // (optimistic rendering) and do NOT show AuthView.
   const [authVerified, setAuthVerified] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [supabaseReady, setSupabaseReady] = useState(false)
   const [needsSetup, setNeedsSetup] = useState(false)
   const subscriptionRef = useRef<{ unsubscribe: () => void } | null>(null)
-
-  // Snapshot the persisted auth state at hydration time so we can trust it
-  // while the Supabase check is in flight.
   const persistedAuthRef = useRef<boolean | null>(null)
 
-  // Once Zustand has hydrated, capture the persisted isAuthenticated value.
-  // This is used to make the optimistic rendering decision.
   useEffect(() => {
     if (_hasHydrated && persistedAuthRef.current === null) {
       persistedAuthRef.current = isAuthenticated
     }
   }, [_hasHydrated, isAuthenticated])
-
-  // ─── Handle authenticated user (profile fetch, etc.) ──────────────────────
 
   const handleAuthenticatedUser = useCallback(async (user: User) => {
     setAuth({
@@ -159,21 +151,19 @@ export default function Home() {
       name: user.user_metadata?.name ?? user.email?.split('@')[0] ?? null,
     })
 
-    // Ensure profile exists (auto-create if needed)
     try {
       const profileRes = await fetch('/api/auth/profile', { method: 'POST' })
       if (!profileRes.ok) {
         console.warn('[auth] Profile creation failed, app will work in degraded mode')
       }
     } catch {
-      // Profile creation may fail silently — the user can still use the app
+      // Profile creation may fail silently
     }
 
-    // Fetch user profile data
     try {
       const res = await fetch('/api/dashboard')
       if (res.ok) {
-        const data = await res.json()
+        const data = await safeResJson<{ user?: { isAdmin?: boolean; totalPoints?: number } }>(res)
         setIsAdmin(data.user?.isAdmin ?? false)
         setUserPoints(data.user?.totalPoints ?? 0)
         const level = getLevelForPoints(data.user?.totalPoints ?? 0)
@@ -181,17 +171,12 @@ export default function Home() {
       }
     } catch (err) {
       console.error('Failed to fetch user data:', err)
-      // Don't block the app — user can still browse in guest-like mode
     }
   }, [setAuth, setIsAdmin, setUserPoints, setUserLevel])
 
-  // ─── Supabase Auth State Listener ────────────────────────────────────────
   useEffect(() => {
-    // Wait until Zustand has rehydrated from localStorage before checking
-    // Supabase. This guarantees we know the persisted auth value.
     if (!_hasHydrated) return
 
-    // Check if Supabase is configured
     if (!isSupabaseConfigured()) {
       setSupabaseReady(false)
       setAuthVerified(true)
@@ -205,32 +190,23 @@ export default function Home() {
     let cancelled = false
 
     async function init() {
-      // Get initial session from Supabase
       try {
         const { data: { session } } = await supabase.auth.getSession()
 
         if (cancelled) return
 
         if (session?.user) {
-          // Session is valid — update store with fresh user data
           await handleAuthenticatedUser(session.user)
         } else {
-          // Supabase definitively says there is NO session.
-          // It's now safe to override the persisted auth state.
           setAuth({ isAuthenticated: false, email: null, name: null })
         }
       } catch (err) {
         if (cancelled) return
         console.error('Auth init error:', err)
-        // On network / unexpected errors we do NOT override a persisted
-        // `isAuthenticated: true`. The optimistic UI stays visible and the
-        // user can keep using the app. If the persisted value was already
-        // `false` the user will see AuthView regardless, which is fine.
       } finally {
         if (!cancelled) setAuthVerified(true)
       }
 
-      // Listen for ongoing auth state changes (login, logout, token refresh…)
       const { data: { subscription } } = supabase.auth.onAuthStateChange(
         async (_event, session) => {
           if (cancelled) return
@@ -258,42 +234,29 @@ export default function Home() {
 
   // ─── Rendering ────────────────────────────────────────────────────────────
 
-  // 1. Zustand persist hasn't hydrated yet — show loading spinner.
-  //    This avoids any flash caused by the SSR default state (isAuthenticated: false)
-  //    differing from the persisted localStorage value.
   if (!_hasHydrated) {
     return <LoadingScreen />
   }
 
-  // 2. Supabase not configured or needs setup.
   if (!supabaseReady || needsSetup) {
     return <SetupView />
   }
 
-  // 3. Error state.
   if (error) {
     return <ErrorScreen error={error} />
   }
 
-  // 4. Authenticated — either confirmed by Supabase or optimistically from
-  //    the persisted store while the session check is still in flight.
-  //    We do NOT show AuthView until the Supabase check has definitively
-  //    confirmed there is no session (authVerified && !isAuthenticated).
   if (isAuthenticated) {
     return <AuthenticatedApp activeView={activeView} sidebarOpen={sidebarOpen} />
   }
 
-  // 5. Not authenticated AND the Supabase check has completed — this is the
-  //    only path that shows AuthView. During the check we keep showing the
-  //    loading spinner below.
   if (authVerified) {
+    if (!hasSeenLanding) {
+      return <LandingView />
+    }
     return <AuthView />
   }
 
-  // 6. Not authenticated, Supabase check still in flight, and the persisted
-  //    store also said not authenticated — show a loading spinner while we
-  //    wait for the session check (there might still be a valid session we
-  //    don't know about yet).
   return <LoadingScreen />
 }
 
@@ -306,23 +269,22 @@ function AuthenticatedApp({
   activeView: string
   sidebarOpen: boolean
 }) {
-  const showSidebar = activeView === 'reader' && sidebarOpen
   const is3DView = activeView === 'tree3d'
 
-  // 3D view takes full viewport without footer or scroll
+  // 3D view: truly fullscreen, no footer, navbar transparent over canvas
   if (is3DView) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <div className="flex flex-1 overflow-hidden">
-          <main className="flex-1 relative">
-            <Tree3DView />
-          </main>
+      <div className="fixed inset-0 bg-[#0a0a14] overflow-hidden">
+        <Tree3DView />
+        {/* Navbar overlays the 3D view with transparent background */}
+        <div className="absolute top-0 left-0 right-0 z-40">
+          <Navbar transparent />
         </div>
       </div>
     )
   }
 
+  const showSidebar = activeView === 'reader' && sidebarOpen
   const ActiveView = VIEW_MAP[activeView] || DashboardView
 
   return (
@@ -342,12 +304,12 @@ function AuthenticatedApp({
       </div>
 
       {/* Footer — sticky at bottom */}
-      <footer className="mt-auto border-t border-border/20 bg-card/20 backdrop-blur-sm">
+      <footer className="mt-auto border-t border-border/20 bg-card/30 backdrop-blur-sm">
         <div className="px-4 md:px-6 py-3 md:py-4 flex flex-col sm:flex-row items-center justify-between gap-1.5">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Sparkles className="size-3 text-gold/60" />
             <span className="font-serif font-medium">De l&apos;Homme à Dieu</span>
-            <span className="text-border/50">·</span>
+            <span className="text-border/40">·</span>
             <span>Plateforme d&apos;Apprentissage de la Kabbale</span>
           </div>
           <div className="text-[10px] text-muted-foreground/50 italic">

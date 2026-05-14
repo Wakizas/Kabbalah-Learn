@@ -1,0 +1,212 @@
+[
+  {
+    "id": 1,
+    "front": "Kéther",
+    "back": "La Couronne - 1ère séphira - Nom divin: Ehiéh (Je serai) - Archange: Métatron - Ordre angélique: Hayoth haKodesch (Séraphins) - Planète: Reschith haGalgalim - Pilier central - Monde d'Atsilouth - Correspond au Père dans la Trinité - Tête d'Adam Kadmon",
+    "category": "séphiroth"
+  },
+  {
+    "id": 2,
+    "front": "Hohmah",
+    "back": "La Sagesse - 2ème séphira - Nom divin: Iah - Archange: Raziel - Ordre angélique: Ophanim (Chérubins) - Planète: Mazaloth (ou Uranus) - Pilier de la Clémence (Yakîn) - Monde d'Atsilouth - Le Verbe créateur - Œil droit d'Adam Kadmon - Musique des sphères",
+    "category": "séphiroth"
+  },
+  {
+    "id": 3,
+    "front": "Binah",
+    "back": "L'Intelligence - 3ème séphira - Nom divin: Jéhovah - Archange: Tsaphkiel - Ordre angélique: Aralim (Trônes / Lions) - Planète: Chabtaï (Saturne) - Pilier de la Rigueur (Boaz) - Monde d'Atsilouth - Principe féminin - Œil gauche d'Adam Kadmon - Les lois de la destinée - Le territoire de la stabilité",
+    "category": "séphiroth"
+  },
+  {
+    "id": 4,
+    "front": "Hessed",
+    "back": "La Grâce / La Miséricorde - 4ème séphira - Nom divin: El - Archange: Tsadkiel - Ordre angélique: Haschmalim (Dominations / Étincelants) - Planète: Tsédek (Jupiter) - Pilier de la Clémence (Yakîn) - Monde de Briah - Bras droit d'Adam Kadmon - Symbole: une couronne ou tiare",
+    "category": "séphiroth"
+  },
+  {
+    "id": 5,
+    "front": "Gébourah",
+    "back": "La Force / La Rigueur - 5ème séphira - Nom divin: Elohim Gibor (Dieu fort) - Archange: Kamaël - Ordre angélique: Séraphim (Puissances / Enflammés) - Planète: Madim (Mars) - Pilier de la Rigueur (Boaz) - Monde de Briah - Bras gauche d'Adam Kadmon - Symbole: une épée",
+    "category": "séphiroth"
+  },
+  {
+    "id": 6,
+    "front": "Tiphéreth",
+    "back": "La Beauté - 6ème séphira - Nom divin: Eloha vaDaath (Dieu et le Savoir) - Archange: Mikhaël - Ordre angélique: Malahim (Vertus / Rois) - Planète: Chémesch (Soleil) - Pilier central - Monde de Briah - Cœur et plexus solaire d'Adam Kadmon - Symbole: la panacée universelle",
+    "category": "séphiroth"
+  },
+  {
+    "id": 7,
+    "front": "Netsah",
+    "back": "La Victoire - 7ème séphira - Nom divin: Jéhovah Tsébaoth - Archange: Haniel - Ordre angélique: Elohim (Principautés / Dieux) - Planète: Noga (Vénus) - Pilier de la Clémence (Yakîn) - Monde d'Iétsirah - Jambe droite d'Adam Kadmon - Symbole: une rose - L'amour pour une créature",
+    "category": "séphiroth"
+  },
+  {
+    "id": 8,
+    "front": "Hod",
+    "back": "La Gloire - 8ème séphira - Nom divin: Elohim Tsébaoth (Dieu des armées) - Archange: Raphaël - Ordre angélique: Bneï Elohim (Archanges / Fils des dieux) - Planète: Kohave (Mercure) - Pilier de la Rigueur (Boaz) - Monde d'Iétsirah - Jambe gauche d'Adam Kadmon - Symbole: un livre",
+    "category": "séphiroth"
+  },
+  {
+    "id": 9,
+    "front": "Iésod",
+    "back": "Le Fondement / La Base - 9ème séphira - Nom divin: Chadaï El Haï (Tout-Puissant Dieu Vivant) - Archange: Gabriel - Ordre angélique: Kéroubim (Anges / Forts) - Planète: Lévana (Lune) - Pilier central - Monde d'Iétsirah - Sexe d'Adam Kadmon - La pureté - La vie spirituelle - L'astre de la magie",
+    "category": "séphiroth"
+  },
+  {
+    "id": 10,
+    "front": "Malhouth",
+    "back": "Le Royaume - 10ème séphira - Nom divin: Adonaï Méleh (Seigneur Roi) - Archange: Ouriel / Sandalfon - Ordre angélique: Ischim (Communion des Saints / Hommes) - Planète: Aretz (Terre) - Pilier central - Monde d'Assiah - Pieds d'Adam Kadmon - La pierre philosophale",
+    "category": "séphiroth"
+  },
+  {
+    "id": 11,
+    "front": "Daath",
+    "back": "Le Savoir - 11ème séphira (non représentée) - Placée entre Kéther et Tiphéreth - Ne figure généralement pas sur l'Arbre - Correspond à la Mère Divine (Shékinah) dans le Tétragramme - Symbole: le miroir magique",
+    "category": "séphiroth"
+  },
+  {
+    "id": 12,
+    "front": "Aïn Soph Aur",
+    "back": "Lumière sans fin - La région au-delà de Kéther - L'Absolu, le Non-manifesté - Osiris est un dieu noir: la lumière au-delà de la lumière - Ce n'est pas le néant mais une vie au-delà de la création",
+    "category": "cosmologie"
+  },
+  {
+    "id": 13,
+    "front": "Aïn Soph",
+    "back": "Sans fin - La région au-delà d'Aïn Soph Aur - Encore plus éloigné de la manifestation que Aïn Soph Aur",
+    "category": "cosmologie"
+  },
+  {
+    "id": 14,
+    "front": "Aïn",
+    "back": "Sans - La région la plus reculée, au-delà d'Aïn Soph - Négation qui ne signifie pas la non-existence - C'est l'inverse du néant: une vie au-delà de la manifestation, tellement au-delà qu'elle semble non-existence",
+    "category": "cosmologie"
+  },
+  {
+    "id": 15,
+    "front": "Olam Atsilouth",
+    "back": "Le monde des émanations - Formé des séphiroth Kéther, Hohmah et Binah - Correspond à Neschamah: le plan divin de l'âme et de l'esprit",
+    "category": "quatre mondes"
+  },
+  {
+    "id": 16,
+    "front": "Olam Briah",
+    "back": "Le monde de la création - Formé des séphiroth Hessed, Gébourah et Tiphéreth - Correspond à Rouah: le plan mental, l'intellect",
+    "category": "quatre mondes"
+  },
+  {
+    "id": 17,
+    "front": "Olam Iétsirah",
+    "back": "Le monde de la formation - Composé des séphiroth Netsah, Hod et Iésod - Correspond à Néphesch: le plan astral, le cœur",
+    "category": "quatre mondes"
+  },
+  {
+    "id": 18,
+    "front": "Olam Assiah",
+    "back": "Le monde de l'action - Formé de la seule séphira Malhouth - Correspond à Gouph: le corps physique",
+    "category": "quatre mondes"
+  },
+  {
+    "id": 19,
+    "front": "Pilier de Yakîn",
+    "back": "Le pilier de la Clémence - Côté droit - Puissance positive, active, masculine - Comprend Hohmah, Hessed et Netsah",
+    "category": "piliers"
+  },
+  {
+    "id": 20,
+    "front": "Pilier de Boaz",
+    "back": "Le pilier de la Rigueur - Côté gauche - Puissance négative, passive, féminine - Comprend Binah, Gébourah et Hod",
+    "category": "piliers"
+  },
+  {
+    "id": 21,
+    "front": "Pilier central",
+    "back": "Le pilier de l'équilibre - Comprend Kéther, Daath, Tiphéreth, Iésod et Malhouth - Équilibre les deux principes antagonistes du masculin et du féminin",
+    "category": "piliers"
+  },
+  {
+    "id": 22,
+    "front": "Tétragramme (Iod Hé Vav Hé)",
+    "back": "Le nom sacré de Dieu - 4 lettres: Iod (Père/esprit), Hé (Mère/âme), Vav (Fils/intellect), 2ème Hé (Fille/cœur) - Les Juifs ne le prononcent pas, ils disent Adonaï - Seul le grand prêtre le prononçait une fois par an dans le Saint des Saints",
+    "category": "noms divins"
+  },
+  {
+    "id": 23,
+    "front": "Ehiéh Ascher Ehiéh",
+    "back": "« Je serai qui je serai » - Nom de Dieu dans Kéther - Réponse de Dieu à Moïse quand il demanda Son nom - Exprime que Dieu n'a pas achevé de se manifester",
+    "category": "noms divins"
+  },
+  {
+    "id": 24,
+    "front": "Métatron",
+    "back": "Le Prince de la Face - Chef de l'ordre des Séraphins (Hayoth haKodesch) - Le seul à voir Dieu face à face - C'est lui qui a parlé à Moïse sur le Mont Sinaï - Correspond à Kéther",
+    "category": "archanges"
+  },
+  {
+    "id": 25,
+    "front": "Mikhaël",
+    "back": "« Qui est comme Dieu » - Archange de Tiphéreth (Soleil) - Chef des Malahim (Vertus) - Combat le dragon dans l'Apocalypse - Préside à l'automne",
+    "category": "archanges"
+  },
+  {
+    "id": 26,
+    "front": "Gabriel",
+    "back": "« Dieu est ma force » - Archange de Iésod (Lune) - Chef des Kéroubim (Anges) - Préside à l'hiver - Annonça à Marie la naissance de Jésus",
+    "category": "archanges"
+  },
+  {
+    "id": 27,
+    "front": "Raphaël",
+    "back": "« Dieu guérisseur » - Archange de Hod (Mercure) - Chef des Bneï Elohim (Archanges) - Préside au printemps - Mentionné dans le Livre de Tobie - Guide le jeune Tobie",
+    "category": "archanges"
+  },
+  {
+    "id": 28,
+    "front": "Adam Kadmon",
+    "back": "L'homme cosmique primordial - Son corps est formé des constellations et des mondes - Kéther = tête, Hohmah = œil droit, Binah = œil gauche, Hessed = bras droit, Gébourah = bras gauche, Tiphéreth = cœur, Netsah = jambe droite, Hod = jambe gauche, Iésod = sexe, Malhouth = pieds - L'archétype dont nous sommes une cellule",
+    "category": "cosmologie"
+  },
+  {
+    "id": 29,
+    "front": "Shékinah",
+    "back": "La Mère Divine - L'épouse de Dieu dans la tradition kabbalistique - Correspond à la séphira Daath - Le principe féminin du créateur - Les chrétiens l'ont remplacée par Marie",
+    "category": "cosmologie"
+  },
+  {
+    "id": 30,
+    "front": "Kliphoth",
+    "back": "Les dix séphiroth ténébreuses - Le reflet inversé des séphiroth divines - Comme le Diable est le reflet inversé de Dieu - Ont aussi leurs noms et hiérarchies d'esprits - L'auteur ne veut pas prononcer leurs noms",
+    "category": "cosmologie"
+  },
+  {
+    "id": 31,
+    "front": "Les 22 sentiers",
+    "back": "Les 22 voies de communication entre les séphiroth - Désignés par les 22 lettres de l'alphabet hébraïque - Avec les 10 séphiroth forment les 32 voies de la Sagesse - Correspondent à nos 32 dents: « dents de sagesse » qui mastiquent les nourritures spirituelles",
+    "category": "cosmologie"
+  },
+  {
+    "id": 32,
+    "front": "Les 50 portes de l'intelligence",
+    "back": "Attribuées symboliquement à la séphira Binah - Les 32 voies de la Sagesse mènent à ces 50 portes - La clé pour les ouvrir est la connaissance de l'homme lui-même - L'Initié peut tout connaître parce qu'il se connaît",
+    "category": "cosmologie"
+  },
+  {
+    "id": 33,
+    "front": "L'échelle de Jacob",
+    "back": "Symbole de la hiérarchie angélique - « Une échelle était appuyée sur la terre et son sommet touchait au ciel, les anges de Dieu montaient et descendaient par cette échelle » - Exprime l'idée d'intermédiaire entre le bas et le haut, et celle de hiérarchie",
+    "category": "symboles"
+  },
+  {
+    "id": 34,
+    "front": "Les Vingt-quatre Vieillards",
+    "back": "Les Seigneurs des destinées - Appartiennent à la séphira Binah - Assis sur 24 trônes, revêtus de vêtements blancs, couronnes d'or - Décident du destin de chaque être selon ses mérites et ses incarnations passées - Jettent leur couronne devant le trône en adorant Dieu",
+    "category": "hiérarchies angéliques"
+  },
+  {
+    "id": 35,
+    "front": "La Prière de Salomon",
+    "back": "Prière très puissante invoquant tous les noms divins et hiérarchies angéliques - De Malhouth (Puissances du Royaume) jusqu'aux Hayot-haKodesch - Se termine par « Kadosch, Kadosch, Kadosch, Chadaï, Adonaï. Iod Hé Vav Hé. Ehiéh Ascher Ehiéh. Alléluia. Amen » - Nécessite pureté et recueillement pour être récitée sans danger",
+    "category": "prières"
+  }
+]

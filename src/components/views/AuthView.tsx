@@ -430,7 +430,7 @@ export function AuthView() {
           </CardContent>
         </Card>
 
-        <p className="text-[10px] text-muted-foreground/50 text-center mt-4">
+        <p className="text-[10px] text-muted-foreground/70 text-center mt-4">
           La connaissance est un voyage, non une destination
         </p>
       </div>

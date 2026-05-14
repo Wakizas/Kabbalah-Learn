@@ -11,7 +11,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
-    "seed:supabase": "bun run scripts/seed-supabase.ts"
+    "seed:supabase": "bun run scripts/seed-supabase.ts",
+    "seed": "bun run scripts/seed.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

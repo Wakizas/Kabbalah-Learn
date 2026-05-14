@@ -24,6 +24,7 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react'
+import { safeResJson } from '@/lib/safe-fetch'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -119,7 +120,7 @@ export function QuizModal({
 
       if (!res.ok) throw new Error('Erreur lors de la soumission')
 
-      const data = await res.json()
+      const data = await safeResJson<QuizResult>(res)
       setResult({
         score: data.score,
         passed: data.passed,

@@ -29,6 +29,7 @@ import {
   Crown,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { safeResJson } from '@/lib/safe-fetch'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -117,7 +118,7 @@ function translateReason(reason: string): string {
 // ─── Icon mapping for badges ──────────────────────────────────────────────────
 
 function getBadgeIcon(iconName: string, earned: boolean) {
-  const className = earned ? 'size-6' : 'size-6 text-muted-foreground/40'
+  const className = earned ? 'size-6' : 'size-6 text-muted-foreground/60'
   switch (iconName) {
     case 'footprints': return <Sparkles className={className} />
     case 'book-open': return <BookOpen className={className} />
@@ -201,7 +202,7 @@ export default function DashboardView() {
           return
         }
 
-        const data = await res.json()
+        const data = await safeResJson<UserData>(res)
         setUserData(data)
         setAllBadges(data.badges || [])
         setChallenges(data.challenges?.challenges || [])
@@ -233,11 +234,11 @@ export default function DashboardView() {
       })
 
       if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error || 'Erreur lors de la réclamation')
+        const errData = await safeResJson<{ error?: string }>(res).catch(() => ({ error: 'Erreur lors de la réclamation' }))
+        throw new Error(errData.error || 'Erreur lors de la réclamation')
       }
 
-      const data = await res.json()
+      const data = await safeResJson<{ pointsAwarded: number }>(res)
       toast.success(`+${data.pointsAwarded} points gagnés !`)
 
       // Refresh
@@ -246,11 +247,11 @@ export default function DashboardView() {
         fetch('/api/user'),
       ])
       if (challengesRes.ok) {
-        const cd = await challengesRes.json()
+        const cd = await safeResJson<{ challenges?: ChallengeData[] }>(challengesRes)
         setChallenges(cd.challenges || [])
       }
       if (userRes.ok) {
-        const ud = await userRes.json()
+        const ud = await safeResJson<UserData>(userRes)
         setUserData(ud)
         setUserPoints(ud.user?.totalPoints ?? 0)
         setUserLevel(ud.user?.level ?? 'Novice')
@@ -528,11 +529,11 @@ export default function DashboardView() {
                     ) : (
                       <div className="relative">
                         {getBadgeIcon(badge.icon, false)}
-                        <Lock className="size-2.5 absolute -top-0.5 -right-0.5 text-muted-foreground/40" />
+                        <Lock className="size-2.5 absolute -top-0.5 -right-0.5 text-muted-foreground/60" />
                       </div>
                     )}
                     <span className={`text-[9px] sm:text-[10px] font-medium text-center leading-tight ${
-                      badge.earned ? 'text-foreground' : 'text-muted-foreground/50'
+                      badge.earned ? 'text-foreground' : 'text-muted-foreground/70'
                     }`}>
                       {badge.name}
                     </span>
@@ -632,11 +633,11 @@ export default function DashboardView() {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <Sparkles className="size-8 text-muted-foreground/20 mx-auto mb-3" />
+                  <Sparkles className="size-8 text-muted-foreground/40 mx-auto mb-3" />
                   <p className="text-sm text-muted-foreground">
                     Aucune activité pour le moment.
                   </p>
-                  <p className="text-xs text-muted-foreground/60 mt-1">
+                  <p className="text-xs text-muted-foreground/80 mt-1">
                     Commencez par lire un chapitre !
                   </p>
                 </div>

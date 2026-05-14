@@ -1,29 +1,183 @@
-<?xml version="1.0" encoding="utf-8"?>
-<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-	 viewBox="0 0 30 30" style="enable-background:new 0 0 30 30;" xml:space="preserve">
-<defs>
-  <style type="text/css">
-    .st194{fill:#2D2D2D;stroke:#FFFFFF;stroke-width:0.6317;stroke-miterlimit:10;}
-    .st23{fill:#FFFFFF;}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background -->
+  <rect width="512" height="512" rx="96" fill="#0a0a14"/>
+  
+  <!-- Subtle background glow -->
+  <radialGradient id="bgGlow" cx="50%" cy="45%" r="50%">
+    <stop offset="0%" stop-color="#1a1040" stop-opacity="0.8"/>
+    <stop offset="100%" stop-color="#0a0a14" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="512" height="512" rx="96" fill="url(#bgGlow)"/>
 
-    .z-breathe {
-      animation: breathe 2.5s ease-in-out infinite;
-    }
-
-    @keyframes breathe {
-      0%, 100% { opacity: 0.7; }
-      50% { opacity: 1; }
-    }
-  </style>
-</defs>
-
-<g>
-  <path class="st194" d="M24.51,28.51H5.49c-2.21,0-4-1.79-4-4V5.49c0-2.21,1.79-4,4-4h19.03c2.21,0,4,1.79,4,4v19.03
-    C28.51,26.72,26.72,28.51,24.51,28.51z"/>
-  <g class="z-breathe">
-    <path class="st23" d="M15.47,7.1l-1.3,1.85c-0.2,0.29-0.54,0.47-0.9,0.47h-7.1V7.09C6.16,7.1,15.47,7.1,15.47,7.1z"/>
-    <polygon class="st23" points="24.3,7.1 13.14,22.91 5.7,22.91 16.86,7.1"/>
-    <path class="st23" d="M14.53,22.91l1.31-1.86c0.2-0.29,0.54-0.47,0.9-0.47h7.09v2.33H14.53z"/>
+  <!-- Connection lines (paths between sephiroth) -->
+  <g stroke="#D4AF37" stroke-opacity="0.5" stroke-width="1.8" fill="none">
+    <!-- Kether to Hohmah -->
+    <line x1="256" y1="60" x2="340" y2="130"/>
+    <!-- Kether to Binah -->
+    <line x1="256" y1="60" x2="172" y2="130"/>
+    <!-- Kether to Tiphreth -->
+    <line x1="256" y1="60" x2="256" y2="260"/>
+    <!-- Hohmah to Binah -->
+    <line x1="340" y1="130" x2="172" y2="130"/>
+    <!-- Hohmah to Hessed -->
+    <line x1="340" y1="130" x2="365" y2="210"/>
+    <!-- Hohmah to Tiphreth -->
+    <line x1="340" y1="130" x2="256" y2="260"/>
+    <!-- Binah to Gebourah -->
+    <line x1="172" y1="130" x2="147" y2="210"/>
+    <!-- Binah to Tiphreth -->
+    <line x1="172" y1="130" x2="256" y2="260"/>
+    <!-- Hessed to Tiphreth -->
+    <line x1="365" y1="210" x2="256" y2="260"/>
+    <!-- Hessed to Gebourah -->
+    <line x1="365" y1="210" x2="147" y2="210"/>
+    <!-- Hessed to Netsah -->
+    <line x1="365" y1="210" x2="340" y2="350"/>
+    <!-- Gebourah to Tiphreth -->
+    <line x1="147" y1="210" x2="256" y2="260"/>
+    <!-- Gebourah to Hod -->
+    <line x1="147" y1="210" x2="172" y2="350"/>
+    <!-- Tiphreth to Netsah -->
+    <line x1="256" y1="260" x2="340" y2="350"/>
+    <!-- Tiphreth to Hod -->
+    <line x1="256" y1="260" x2="172" y2="350"/>
+    <!-- Tiphreth to Iesod -->
+    <line x1="256" y1="260" x2="256" y2="385"/>
+    <!-- Netsah to Hod -->
+    <line x1="340" y1="350" x2="172" y2="350"/>
+    <!-- Netsah to Iesod -->
+    <line x1="340" y1="350" x2="256" y2="385"/>
+    <!-- Hod to Iesod -->
+    <line x1="172" y1="350" x2="256" y2="385"/>
+    <!-- Iesod to Malhouth -->
+    <line x1="256" y1="385" x2="256" y2="455"/>
+    <!-- Netsah to Malhouth -->
+    <line x1="340" y1="350" x2="256" y2="455"/>
+    <!-- Hod to Malhouth -->
+    <line x1="172" y1="350" x2="256" y2="455"/>
   </g>
-</g>
+
+  <!-- Glowing node definitions -->
+  <defs>
+    <!-- Kether - White -->
+    <radialGradient id="gKether" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#E8E0F0"/>
+      <stop offset="100%" stop-color="#C0B0D0" stop-opacity="0.6"/>
+    </radialGradient>
+    <!-- Hohmah - Blue-Gray -->
+    <radialGradient id="gHohmah" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#B0CCE0"/>
+      <stop offset="70%" stop-color="#8DA9C4"/>
+      <stop offset="100%" stop-color="#6A8BA8" stop-opacity="0.6"/>
+    </radialGradient>
+    <!-- Binah - Deep Purple -->
+    <radialGradient id="gBinah" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6A6A9B"/>
+      <stop offset="70%" stop-color="#3D3D6B"/>
+      <stop offset="100%" stop-color="#2A2A50" stop-opacity="0.6"/>
+    </radialGradient>
+    <!-- Hessed - Blue -->
+    <radialGradient id="gHessed" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7BB8F0"/>
+      <stop offset="70%" stop-color="#4A90D9"/>
+      <stop offset="100%" stop-color="#3570B0" stop-opacity="0.6"/>
+    </radialGradient>
+    <!-- Gebourah - Red -->
+    <radialGradient id="gGebourah" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E84860"/>
+      <stop offset="70%" stop-color="#C41E3A"/>
+      <stop offset="100%" stop-color="#9A1830" stop-opacity="0.6"/>
+    </radialGradient>
+    <!-- Tiphreth - Gold/Yellow -->
+    <radialGradient id="gTiphreth" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF0A0"/>
+      <stop offset="70%" stop-color="#FADA5E"/>
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0.6"/>
+    </radialGradient>
+    <!-- Netsah - Green -->
+    <radialGradient id="gNetsah" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#80E8A0"/>
+      <stop offset="70%" stop-color="#50C878"/>
+      <stop offset="100%" stop-color="#30A058" stop-opacity="0.6"/>
+    </radialGradient>
+    <!-- Hod - Orange -->
+    <radialGradient id="gHod" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFB040"/>
+      <stop offset="70%" stop-color="#FF8C00"/>
+      <stop offset="100%" stop-color="#D07000" stop-opacity="0.6"/>
+    </radialGradient>
+    <!-- Iesod - Purple -->
+    <radialGradient id="gIesod" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#B898E8"/>
+      <stop offset="70%" stop-color="#9370DB"/>
+      <stop offset="100%" stop-color="#7048B0" stop-opacity="0.6"/>
+    </radialGradient>
+    <!-- Malhouth - Brown -->
+    <radialGradient id="gMalhouth" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#B86830"/>
+      <stop offset="70%" stop-color="#8B4513"/>
+      <stop offset="100%" stop-color="#6A3010" stop-opacity="0.6"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sephiroth nodes with outer glow -->
+  <g>
+    <!-- Kether (Crown) - top center -->
+    <circle cx="256" cy="60" r="20" fill="url(#gKether)" opacity="0.3" filter="url(#blur)"/>
+    <circle cx="256" cy="60" r="14" fill="url(#gKether)"/>
+    <circle cx="256" cy="60" r="14" fill="none" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.7"/>
+
+    <!-- Hohmah (Wisdom) - upper right -->
+    <circle cx="340" cy="130" r="20" fill="url(#gHohmah)" opacity="0.3" filter="url(#blur)"/>
+    <circle cx="340" cy="130" r="14" fill="url(#gHohmah)"/>
+    <circle cx="340" cy="130" r="14" fill="none" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.7"/>
+
+    <!-- Binah (Understanding) - upper left -->
+    <circle cx="172" cy="130" r="20" fill="url(#gBinah)" opacity="0.3" filter="url(#blur)"/>
+    <circle cx="172" cy="130" r="14" fill="url(#gBinah)"/>
+    <circle cx="172" cy="130" r="14" fill="none" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.7"/>
+
+    <!-- Hessed (Grace) - middle right -->
+    <circle cx="365" cy="210" r="20" fill="url(#gHessed)" opacity="0.3" filter="url(#blur)"/>
+    <circle cx="365" cy="210" r="14" fill="url(#gHessed)"/>
+    <circle cx="365" cy="210" r="14" fill="none" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.7"/>
+
+    <!-- Gebourah (Strength) - middle left -->
+    <circle cx="147" cy="210" r="20" fill="url(#gGebourah)" opacity="0.3" filter="url(#blur)"/>
+    <circle cx="147" cy="210" r="14" fill="url(#gGebourah)"/>
+    <circle cx="147" cy="210" r="14" fill="none" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.7"/>
+
+    <!-- Tiphreth (Beauty) - center -->
+    <circle cx="256" cy="260" r="22" fill="url(#gTiphreth)" opacity="0.3" filter="url(#blur)"/>
+    <circle cx="256" cy="260" r="16" fill="url(#gTiphreth)"/>
+    <circle cx="256" cy="260" r="16" fill="none" stroke="#D4AF37" stroke-width="1.5" stroke-opacity="0.8"/>
+
+    <!-- Netsah (Victory) - lower right -->
+    <circle cx="340" cy="350" r="20" fill="url(#gNetsah)" opacity="0.3" filter="url(#blur)"/>
+    <circle cx="340" cy="350" r="14" fill="url(#gNetsah)"/>
+    <circle cx="340" cy="350" r="14" fill="none" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.7"/>
+
+    <!-- Hod (Glory) - lower left -->
+    <circle cx="172" cy="350" r="20" fill="url(#gHod)" opacity="0.3" filter="url(#blur)"/>
+    <circle cx="172" cy="350" r="14" fill="url(#gHod)"/>
+    <circle cx="172" cy="350" r="14" fill="none" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.7"/>
+
+    <!-- Iesod (Foundation) - below center -->
+    <circle cx="256" cy="385" r="20" fill="url(#gIesod)" opacity="0.3" filter="url(#blur)"/>
+    <circle cx="256" cy="385" r="14" fill="url(#gIesod)"/>
+    <circle cx="256" cy="385" r="14" fill="none" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.7"/>
+
+    <!-- Malhouth (Kingdom) - bottom center -->
+    <circle cx="256" cy="455" r="20" fill="url(#gMalhouth)" opacity="0.3" filter="url(#blur)"/>
+    <circle cx="256" cy="455" r="14" fill="url(#gMalhouth)"/>
+    <circle cx="256" cy="455" r="14" fill="none" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.7"/>
+  </g>
+
+  <!-- Glow filter -->
+  <defs>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6"/>
+    </filter>
+  </defs>
 </svg>

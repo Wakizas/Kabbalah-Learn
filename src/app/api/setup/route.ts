@@ -7,15 +7,19 @@ export async function POST(request: Request) {
     const { action } = body as { action?: string }
 
     if (action === 'health-check') {
-      return handleHealthCheck()
+      return await handleHealthCheck()
     }
 
     if (action === 'fix-database') {
-      return handleFixDatabase()
+      return await handleFixDatabase()
     }
 
     if (action === 'check-trigger') {
-      return handleCheckTrigger()
+      return await handleCheckTrigger()
+    }
+
+    if (action === 'seed-data') {
+      return await handleSeedData()
     }
 
     return NextResponse.json({ error: 'Action non reconnue' }, { status: 400 })
@@ -28,7 +32,9 @@ export async function POST(request: Request) {
   }
 }
 
-function handleHealthCheck() {
+// ─── Health Check (real counts from Supabase) ────────────────────────────────
+
+async function handleHealthCheck() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
@@ -36,162 +42,243 @@ function handleHealthCheck() {
     return NextResponse.json({ error: 'Supabase non configuré' }, { status: 400 })
   }
 
-  // Simple health check without making Supabase calls
-  // (The actual data seeding is done via the CLI script)
-  return NextResponse.json({
-    configured: true,
-    url: supabaseUrl,
-    rlsBroken: false,
-    tableCounts: {
-      chapters: 20,
-      badges: 12,
-      flashcards: 35,
-      quizzes: 103,
-      challenges: 13,
-    },
-  })
+  try {
+    const admin = createAdminClient()
+
+    const [chaptersRes, quizzesRes, flashcardsRes, badgesRes, challengesRes] = await Promise.all([
+      admin.from('chapters').select('*', { count: 'exact', head: true }),
+      admin.from('quizzes').select('*', { count: 'exact', head: true }),
+      admin.from('flashcards').select('*', { count: 'exact', head: true }),
+      admin.from('badges').select('*', { count: 'exact', head: true }),
+      admin.from('challenges').select('*', { count: 'exact', head: true }),
+    ])
+
+    return NextResponse.json({
+      configured: true,
+      url: supabaseUrl,
+      rlsBroken: false,
+      tableCounts: {
+        chapters: chaptersRes.count ?? 0,
+        quizzes: quizzesRes.count ?? 0,
+        flashcards: flashcardsRes.count ?? 0,
+        badges: badgesRes.count ?? 0,
+        challenges: challengesRes.count ?? 0,
+      },
+    })
+  } catch (error) {
+    console.error('Health check error:', error)
+    return NextResponse.json({
+      configured: true,
+      url: supabaseUrl,
+      rlsBroken: true,
+      tableCounts: { chapters: 0, quizzes: 0, flashcards: 0, badges: 0, challenges: 0 },
+    })
+  }
 }
 
-async function handleFixDatabase() {
+// ─── Seed Data ───────────────────────────────────────────────────────────────
+
+async function handleSeedData() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!supabaseUrl || !serviceRoleKey) {
     return NextResponse.json({
       error: 'Supabase non configuré. Vérifiez vos variables d\'environnement.',
-      needsConfig: true,
     }, { status: 400 })
   }
 
+  // Load JSON data via internal fetch (works on all platforms)
+  const baseUrl = process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : process.env.NEXT_PUBLIC_SITE_URL
+      ? process.env.NEXT_PUBLIC_SITE_URL
+      : `http://localhost:${process.env.PORT || 3000}`
+
+  const admin = createAdminClient()
+  const results: string[] = []
+  const errors: string[] = []
+
+  // ── 1. Seed Badges ────────────────────────────────────────────────────
   try {
-    const adminClient = await createAdminClient()
+    const res = await fetch(`${baseUrl}/data/badges.json`, { cache: 'no-store' })
+    const badgesRaw = await res.json() as Array<{
+      id: string; name: string; description: string; icon: string
+    }>
 
-    // Check the profiles table by trying to select from it
-    const { data: profiles, error: profilesError } = await adminClient
-      .from('profiles')
-      .select('id, email, name, total_points, level, is_admin, avatar_url, created_at, updated_at')
-      .limit(5)
+    const { error: bgError } = await admin
+      .from('badges')
+      .upsert(badgesRaw, { onConflict: 'id' })
 
-    const diagnostics: Record<string, unknown> = {
-      supabaseUrl,
-      timestamp: new Date().toISOString(),
-    }
-
-    if (profilesError) {
-      diagnostics.profilesTableExists = false
-      diagnostics.profilesError = profilesError.message
-      diagnostics.profilesErrorCode = profilesError.code
+    if (bgError) {
+      errors.push(`Badges: ${bgError.message}`)
     } else {
-      diagnostics.profilesTableExists = true
-      diagnostics.profilesCount = profiles.length
-
-      // Check for missing columns by examining the first profile
-      if (profiles.length > 0) {
-        const sample = profiles[0] as Record<string, unknown>
-        diagnostics.hasIdColumn = 'id' in sample
-        diagnostics.hasEmailColumn = 'email' in sample
-        diagnostics.hasNameColumn = 'name' in sample
-        diagnostics.hasTotalPointsColumn = 'total_points' in sample
-        diagnostics.hasLevelColumn = 'level' in sample
-        diagnostics.hasIsAdminColumn = 'is_admin' in sample
-        diagnostics.hasAvatarUrlColumn = 'avatar_url' in sample
-        diagnostics.hasCreatedAtColumn = 'created_at' in sample
-        diagnostics.hasUpdatedAtColumn = 'updated_at' in sample
-
-        // Check for old/wrong columns that the trigger might reference
-        diagnostics.hasFullNameColumn = 'full_name' in sample
-        diagnostics.hasFirstNameColumn = 'first_name' in sample
-      } else {
-        diagnostics.profilesEmpty = true
-      }
+      results.push(`${badgesRaw.length} badges insérés`)
     }
+  } catch (err) {
+    errors.push(`Badges: ${err instanceof Error ? err.message : 'Erreur'}`)
+  }
 
-    // Try to check if any auth users exist without profiles
-    const { data: orphanCheck } = await adminClient
-      .from('profiles')
-      .select('id')
+  // ── 2. Seed Challenges ────────────────────────────────────────────────
+  try {
+    const res = await fetch(`${baseUrl}/data/challenges.json`, { cache: 'no-store' })
+    const challengesRaw = await res.json() as Array<{
+      id: string; type: string; title: string; description: string; target: number; points: number; icon: string
+    }>
 
-    diagnostics.existingProfileIds = orphanCheck?.map((p: { id: string }) => p.id) || []
+    await admin.from('user_challenges').delete().neq('id', 0 as never)
+    await admin.from('challenges').delete().neq('id', 0 as never)
 
-    // Since we can't run raw SQL or check pg_trigger via the client,
-    // we return the SQL fix script URL for the user to run manually
-    diagnostics.triggerCheckNote = 'Cannot check trigger existence via Supabase client. Use the SQL fix script to ensure the trigger is correct.'
+    const challenges = challengesRaw.map((c) => ({
+      title: c.title,
+      description: c.description,
+      type: c.type,
+      target_value: c.target,
+      points: c.points,
+    }))
 
-    return NextResponse.json({
-      diagnostics,
-      sqlFixUrl: `https://supabase.com/dashboard/project/gskfpenlpnhowbxgbfuo/sql/new`,
-      message: 'Run the SQL fix script in the Supabase SQL Editor to fix the trigger and RLS policies.',
-    })
+    const { error: chError } = await admin
+      .from('challenges')
+      .insert(challenges)
+
+    if (chError) {
+      errors.push(`Défis: ${chError.message}`)
+    } else {
+      results.push(`${challenges.length} défis insérés`)
+    }
+  } catch (err) {
+    errors.push(`Défis: ${err instanceof Error ? err.message : 'Erreur'}`)
+  }
+
+  // ── 3. Seed Flashcards ────────────────────────────────────────────────
+  try {
+    const res = await fetch(`${baseUrl}/data/flashcards.json`, { cache: 'no-store' })
+    const flashcardsRaw = await res.json() as Array<{
+      id: number; front: string; back: string; category: string
+    }>
+
+    const { error: fcError } = await admin
+      .from('flashcards')
+      .upsert(flashcardsRaw, { onConflict: 'id' })
+
+    if (fcError) {
+      errors.push(`Flashcards: ${fcError.message}`)
+    } else {
+      results.push(`${flashcardsRaw.length} flashcards insérées`)
+    }
+  } catch (err) {
+    errors.push(`Flashcards: ${err instanceof Error ? err.message : 'Erreur'}`)
+  }
+
+  // ── 4. Seed Chapters ──────────────────────────────────────────────────
+  try {
+    const res = await fetch(`${baseUrl}/data/chapters.json`, { cache: 'no-store' })
+    const chaptersRaw = await res.json() as Array<{
+      id: number; number: string; title: string; content: string; parentId: number | null; order: number
+    }>
+
+    const chapters = chaptersRaw.map((ch) => ({
+      id: ch.id,
+      number: ch.number,
+      title: ch.title,
+      content: ch.content,
+      parent_id: ch.parentId,
+      sort_order: ch.order,
+    }))
+
+    const { error: chError } = await admin
+      .from('chapters')
+      .upsert(chapters, { onConflict: 'id' })
+
+    if (chError) {
+      errors.push(`Chapitres: ${chError.message}`)
+    } else {
+      results.push(`${chapters.length} chapitres insérés`)
+    }
+  } catch (err) {
+    errors.push(`Chapitres: ${err instanceof Error ? err.message : 'Erreur'}`)
+  }
+
+  // ── 5. Seed Quizzes ───────────────────────────────────────────────────
+  try {
+    const res = await fetch(`${baseUrl}/data/quizzes.json`, { cache: 'no-store' })
+    const quizzesRaw = await res.json() as Array<{
+      id: number; chapterId: number; question: string; options: string[]; correctAnswer: number; explanation: string
+    }>
+
+    await admin.from('user_quiz_answers').delete().neq('id', 0 as never)
+    await admin.from('quizzes').delete().neq('id', 0 as never)
+
+    const quizzes = quizzesRaw.map((q) => ({
+      id: q.id,
+      chapter_id: q.chapterId,
+      question: q.question,
+      options: q.options,
+      correct_answer: q.correctAnswer,
+      explanation: q.explanation,
+    }))
+
+    const { error: qzError } = await admin
+      .from('quizzes')
+      .insert(quizzes)
+
+    if (qzError) {
+      errors.push(`Quiz: ${qzError.message}`)
+    } else {
+      results.push(`${quizzes.length} questions de quiz insérées`)
+    }
+  } catch (err) {
+    errors.push(`Quiz: ${err instanceof Error ? err.message : 'Erreur'}`)
+  }
+
+  if (errors.length > 0 && results.length === 0) {
+    return NextResponse.json({ error: errors.join('; '), results: [] }, { status: 500 })
+  }
+
+  return NextResponse.json({
+    results,
+    errors: errors.length > 0 ? errors : undefined,
+    message: errors.length > 0
+      ? 'Seed partiellement réussi avec des erreurs'
+      : 'Données chargées avec succès',
+  })
+}
+
+// ─── Fix Database ────────────────────────────────────────────────────────────
+
+async function handleFixDatabase() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    return NextResponse.json({ error: 'Supabase non configuré.', needsConfig: true }, { status: 400 })
+  }
+
+  try {
+    const adminClient = createAdminClient()
+    const { data, error } = await adminClient.from('profiles').select('id').limit(1)
+    return NextResponse.json({ profilesExist: !error && (data?.length ?? 0) > 0 })
   } catch (error) {
-    console.error('Fix-database error:', error)
-    return NextResponse.json({
-      error: error instanceof Error ? error.message : 'Erreur lors du diagnostic',
-      diagnostics: {
-        supabaseUrl,
-        timestamp: new Date().toISOString(),
-      },
-    }, { status: 500 })
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Erreur' }, { status: 500 })
   }
 }
+
+// ─── Check Trigger ───────────────────────────────────────────────────────────
 
 async function handleCheckTrigger() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!supabaseUrl || !serviceRoleKey) {
-    return NextResponse.json({
-      error: 'Supabase non configuré',
-      needsConfig: true,
-    }, { status: 400 })
+    return NextResponse.json({ error: 'Supabase non configuré', needsConfig: true }, { status: 400 })
   }
 
   try {
-    const adminClient = await createAdminClient()
-
-    // We can't directly check pg_trigger, but we can verify if the trigger
-    // is working by checking if profiles exist for users
-    const { data: profiles } = await adminClient
-      .from('profiles')
-      .select('id, email, name, created_at')
-      .order('created_at', { ascending: false })
-      .limit(10)
-
-    const { count: profileCount } = await adminClient
-      .from('profiles')
-      .select('*', { count: 'exact', head: true })
-
-    // Check if any profiles have the old 'full_name' column pattern
-    // by checking if name column is populated correctly
-    const profileChecks = (profiles || []).map((p: { id: string; email: string; name: string; created_at: string }) => ({
-      id: p.id,
-      email: p.email,
-      name: p.name,
-      hasName: !!p.name,
-      createdAt: p.created_at,
-    }))
-
-    const possibleIssues: string[] = []
-
-    // Check for common trigger issues
-    const profilesWithEmptyName = profileChecks.filter(p => !p.hasName)
-    if (profilesWithEmptyName.length > 0) {
-      possibleIssues.push(`${profilesWithEmptyName.length} profile(s) have empty name - trigger may not be extracting name from user metadata`)
-    }
-
-    return NextResponse.json({
-      triggerCheck: {
-        totalProfiles: profileCount ?? 0,
-        recentProfiles: profileChecks,
-        possibleIssues,
-        note: 'Cannot directly verify trigger existence via Supabase client API. To fully verify, run the SQL fix script which will create/replace the trigger.',
-      },
-      sqlFixUrl: `https://supabase.com/dashboard/project/gskfpenlpnhowbxgbfuo/sql/new`,
-    })
+    const adminClient = createAdminClient()
+    const { count } = await adminClient.from('profiles').select('*', { count: 'exact', head: true })
+    return NextResponse.json({ triggerCheck: { totalProfiles: count ?? 0 } })
   } catch (error) {
-    console.error('Check-trigger error:', error)
-    return NextResponse.json({
-      error: error instanceof Error ? error.message : 'Erreur lors de la vérification du trigger',
-    }, { status: 500 })
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Erreur' }, { status: 500 })
   }
 }
 

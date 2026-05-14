@@ -10,6 +10,7 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import { useAppStore } from '@/lib/store'
+import { safeResJson } from '@/lib/safe-fetch'
 
 interface ChapterItem {
   id: number
@@ -42,23 +43,37 @@ export function Sidebar({ chapters: propChapters, readChapterIds: propReadChapte
     fetch('/api/chapters')
       .then((res) => {
         if (!res.ok) throw new Error('Failed to fetch')
-        return res.json()
+        return safeResJson<Array<Record<string, unknown>>>(res)
       })
       .then((data: Array<Record<string, unknown>>) => {
-        // Map snake_case API response to camelCase
-        const mapped: ChapterItem[] = data.map((c) => ({
-          id: c.id as number,
-          number: c.number as string,
-          title: c.title as string,
-          parentId: (c.parent_id ?? c.parentId) as number | null,
-          order: (c.sort_order ?? c.order) as number,
-        }))
+        // Flatten the tree: API returns top-level chapters with nested children
+        const mapped: ChapterItem[] = []
+        for (const c of data) {
+          mapped.push({
+            id: c.id as number,
+            number: c.number as string,
+            title: c.title as string,
+            parentId: (c.parent_id ?? c.parentId) as number | null,
+            order: (c.sort_order ?? c.order) as number,
+          })
+          // Extract children from nested tree structure
+          const children = (c.children as Array<Record<string, unknown>> | undefined) ?? []
+          for (const child of children) {
+            mapped.push({
+              id: child.id as number,
+              number: child.number as string,
+              title: child.title as string,
+              parentId: (child.parent_id ?? child.parentId) as number | null,
+              order: (child.sort_order ?? child.order) as number,
+            })
+          }
+        }
         setFetchedChapters(mapped)
         // Auto-open parent groups
         const parentIds = new Set(mapped.filter(c => c.parentId !== null).map(c => c.parentId!))
         setOpenGroups(parentIds)
       })
-      .catch(() => {})
+      .catch((err) => { console.error('[Sidebar] Failed to fetch chapters:', err) })
       .finally(() => setLoading(false))
   }, [propChapters])
 

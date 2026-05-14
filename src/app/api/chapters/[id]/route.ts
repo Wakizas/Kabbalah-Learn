@@ -61,11 +61,28 @@ export async function GET(
     const chapterQuizCount = (quizzes || []).length
 
     const result = {
-      ...data,
+      id: data.id,
+      number: data.number,
+      title: data.title,
+      content: data.content,
+      parentId: data.parent_id,
+      order: data.sort_order,
       _count: { quizzes: chapterQuizCount },
-      quizzes: quizzes || [],
-      children: (children || []).map((c: { id: number }) => ({
-        ...c,
+      quizzes: (quizzes || []).map((q: { id: number; chapter_id: number; correct_answer: number; [key: string]: unknown }) => ({
+        id: q.id,
+        chapterId: q.chapter_id,
+        question: q.question,
+        options: q.options,
+        correctAnswer: q.correct_answer,
+        explanation: q.explanation,
+      })),
+      children: (children || []).map((c: { id: number; parent_id: number | null; sort_order: number; [key: string]: unknown }) => ({
+        id: c.id,
+        number: c.number,
+        title: c.title,
+        content: c.content,
+        parentId: c.parent_id,
+        order: c.sort_order,
         _count: { quizzes: quizCountMap.get(c.id) || 0 },
       })),
     }

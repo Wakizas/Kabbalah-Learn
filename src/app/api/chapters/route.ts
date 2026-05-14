@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 export async function GET() {
   try {
     // Use admin client to bypass RLS (profiles table has recursive policies)
-    const supabase = await createAdminClient()
+    const supabase = createAdminClient()
 
     const { data, error } = await supabase
       .from('chapters')
@@ -14,6 +14,10 @@ export async function GET() {
     if (error) {
       console.error('Chapters query error:', error)
       return NextResponse.json({ error: 'Failed to fetch chapters' }, { status: 500 })
+    }
+
+    if (!data || data.length === 0) {
+      return NextResponse.json([])
     }
 
     // Query quiz counts
@@ -39,11 +43,21 @@ export async function GET() {
       }
     }
 
-    const result = topLevel.map((chapter: { id: number }) => ({
-      ...chapter,
+    const result = topLevel.map((chapter: { id: number; parent_id: number | null; sort_order: number; [key: string]: unknown }) => ({
+      id: chapter.id,
+      number: chapter.number,
+      title: chapter.title,
+      content: chapter.content,
+      parentId: chapter.parent_id,
+      order: chapter.sort_order,
       _count: { quizzes: quizCountMap.get(chapter.id) || 0 },
-      children: (childrenMap.get(chapter.id) || []).map((c: { id: number }) => ({
-        ...c,
+      children: (childrenMap.get(chapter.id) || []).map((c: { id: number; parent_id: number | null; sort_order: number; [key: string]: unknown }) => ({
+        id: c.id,
+        number: c.number,
+        title: c.title,
+        content: c.content,
+        parentId: c.parent_id,
+        order: c.sort_order,
         _count: { quizzes: quizCountMap.get(c.id) || 0 },
       })),
     }))

@@ -18,10 +18,17 @@ interface AppState {
   // Navigation history for back button
   viewHistory: ViewType[]
 
+  // Mobile menu open state — for coordinating with 3D canvas
+  mobileMenuOpen: boolean
+
+  // Landing page — session-only, NOT persisted
+  hasSeenLanding: boolean
+
   // Hydration flag — true once persist middleware has rehydrated from localStorage
   _hasHydrated: boolean
 
   setActiveView: (view: ViewType) => void
+  setMobileMenuOpen: (open: boolean) => void
   goBack: () => void
   setSelectedChapterId: (id: number | null) => void
   setSidebarOpen: (open: boolean) => void
@@ -32,6 +39,7 @@ interface AppState {
   setReadChapterIds: (ids: number[]) => void
   addReadChapterId: (id: number) => void
   setAuth: (auth: { isAuthenticated: boolean; email: string | null; name: string | null }) => void
+  setHasSeenLanding: (v: boolean) => void
   setHasHydrated: (v: boolean) => void
   reset: () => void
 }
@@ -47,7 +55,9 @@ const initialState = {
   isAuthenticated: false,
   userEmail: null as string | null,
   userName: null as string | null,
+  mobileMenuOpen: false,
   viewHistory: [] as ViewType[],
+  hasSeenLanding: false,
   _hasHydrated: false,
 }
 
@@ -60,6 +70,8 @@ export const useAppStore = create<AppState>()(
         activeView: view,
         viewHistory: [...state.viewHistory, state.activeView].slice(-10), // Keep last 10
       })),
+
+      setMobileMenuOpen: (open) => set({ mobileMenuOpen: open }),
 
       goBack: () => set((state) => {
         const history = [...state.viewHistory]
@@ -85,6 +97,7 @@ export const useAppStore = create<AppState>()(
         userEmail: auth.email,
         userName: auth.name,
       }),
+      setHasSeenLanding: (v) => set({ hasSeenLanding: v }),
       setHasHydrated: (v) => set({ _hasHydrated: v }),
       reset: () => set(initialState),
     }),

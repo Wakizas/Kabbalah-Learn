@@ -22,6 +22,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { safeResJson } from '@/lib/safe-fetch'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -89,7 +90,7 @@ export default function FlashcardsView() {
           throw new Error('Erreur lors du chargement')
         }
 
-        const data: Flashcard[] = await res.json()
+        const data: Flashcard[] = await safeResJson<Flashcard[]>(res)
         if (cancelled) return
 
         setFlashcards(data)
@@ -169,7 +170,7 @@ export default function FlashcardsView() {
       // Refresh user points
       const userRes = await fetch('/api/user')
       if (userRes.ok) {
-        const userData = await userRes.json()
+        const userData = await safeResJson<{ user?: { totalPoints?: number; level?: string } }>(userRes)
         setUserPoints(userData.user?.totalPoints ?? 0)
         if (userData.user?.level) {
           setUserLevel(userData.user.level)
@@ -229,7 +230,7 @@ export default function FlashcardsView() {
       )
       const res = await fetch('/api/flashcards')
       if (res.ok) {
-        const data: Flashcard[] = await res.json()
+        const data: Flashcard[] = await safeResJson<Flashcard[]>(res)
         setFlashcards(data)
       }
       setCurrentIndex(0)
@@ -491,7 +492,7 @@ export default function FlashcardsView() {
                     <h2 className="font-serif text-2xl md:text-4xl font-bold text-gold mb-4 relative z-10">
                       {currentCard.front}
                     </h2>
-                    <div className="flex items-center gap-1.5 text-gold/30 text-[10px] md:text-xs mt-4 relative z-10">
+                    <div className="flex items-center gap-1.5 text-gold/50 text-[10px] md:text-xs mt-4 relative z-10">
                       <Eye className="size-3" />
                       <span>Cliquez pour révéler</span>
                     </div>
@@ -510,7 +511,7 @@ export default function FlashcardsView() {
                         </span>
                       ))}
                     </div>
-                    <div className="flex items-center gap-1.5 text-muted-foreground/50 text-[10px] md:text-xs mt-4 relative z-10">
+                    <div className="flex items-center gap-1.5 text-muted-foreground/70 text-[10px] md:text-xs mt-4 relative z-10">
                       <EyeOff className="size-3" />
                       <span>Cliquez pour cacher</span>
                     </div>
@@ -587,7 +588,7 @@ export default function FlashcardsView() {
         /* No cards in category */
         <div className="flex flex-col items-center justify-center py-16 gap-4">
           <div className="size-16 rounded-2xl bg-muted/30 flex items-center justify-center">
-            <Layers className="size-8 text-muted-foreground/30" />
+            <Layers className="size-8 text-muted-foreground/50" />
           </div>
           <p className="text-sm text-muted-foreground">
             Aucune flashcard dans cette catégorie.

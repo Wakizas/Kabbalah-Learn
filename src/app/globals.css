@@ -48,86 +48,133 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIGHT THEME — Warm parchment / ivory, elegant spiritual aesthetic
+   ═══════════════════════════════════════════════════════════════════════════ */
 :root {
   --radius: 0.625rem;
-  /* Warm parchment light theme: cream background, warm gold accents, deep warm tones */
-  --background: oklch(0.97 0.008 80);
-  --foreground: oklch(0.15 0.02 60);
-  --card: oklch(0.985 0.005 80);
-  --card-foreground: oklch(0.15 0.02 60);
-  --popover: oklch(0.985 0.005 80);
-  --popover-foreground: oklch(0.15 0.02 60);
-  --primary: oklch(0.70 0.15 75);
-  --primary-foreground: oklch(0.99 0.003 80);
-  --secondary: oklch(0.94 0.012 75);
-  --secondary-foreground: oklch(0.20 0.02 60);
-  --muted: oklch(0.93 0.01 75);
-  --muted-foreground: oklch(0.45 0.02 60);
-  --accent: oklch(0.91 0.015 75);
-  --accent-foreground: oklch(0.20 0.02 60);
+
+  /* Core surface colors — warm parchment tones */
+  --background: oklch(0.975 0.006 75);
+  --foreground: oklch(0.18 0.02 55);
+
+  /* Card surfaces */
+  --card: oklch(0.985 0.004 75);
+  --card-foreground: oklch(0.18 0.02 55);
+  --popover: oklch(0.985 0.004 75);
+  --popover-foreground: oklch(0.18 0.02 55);
+
+  /* Primary — deep mystical gold */
+  --primary: oklch(0.52 0.14 55);
+  --primary-foreground: oklch(0.99 0.002 75);
+
+  /* Secondary */
+  --secondary: oklch(0.94 0.010 75);
+  --secondary-foreground: oklch(0.22 0.02 55);
+
+  /* Muted */
+  --muted: oklch(0.935 0.008 75);
+  --muted-foreground: oklch(0.48 0.015 55);
+
+  /* Accent */
+  --accent: oklch(0.915 0.012 75);
+  --accent-foreground: oklch(0.22 0.02 55);
+
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.87 0.012 75);
-  --input: oklch(0.87 0.012 75);
-  --ring: oklch(0.70 0.15 75);
-  --chart-1: oklch(0.70 0.15 75);
-  --chart-2: oklch(0.55 0.12 280);
-  --chart-3: oklch(0.60 0.18 45);
-  --chart-4: oklch(0.55 0.10 150);
-  --chart-5: oklch(0.70 0.08 30);
-  --sidebar: oklch(0.96 0.01 80);
-  --sidebar-foreground: oklch(0.15 0.02 60);
-  --sidebar-primary: oklch(0.70 0.15 75);
-  --sidebar-primary-foreground: oklch(0.99 0.003 80);
-  --sidebar-accent: oklch(0.93 0.012 80);
-  --sidebar-accent-foreground: oklch(0.20 0.02 60);
-  --sidebar-border: oklch(0.87 0.012 80);
-  --sidebar-ring: oklch(0.70 0.15 75);
+
+  /* Borders & inputs */
+  --border: oklch(0.88 0.010 75);
+  --input: oklch(0.88 0.010 75);
+  --ring: oklch(0.52 0.14 55);
+
+  /* Charts */
+  --chart-1: oklch(0.52 0.14 55);
+  --chart-2: oklch(0.50 0.12 280);
+  --chart-3: oklch(0.58 0.16 45);
+  --chart-4: oklch(0.50 0.10 150);
+  --chart-5: oklch(0.68 0.08 30);
+
+  /* Sidebar */
+  --sidebar: oklch(0.96 0.008 75);
+  --sidebar-foreground: oklch(0.18 0.02 55);
+  --sidebar-primary: oklch(0.52 0.14 55);
+  --sidebar-primary-foreground: oklch(0.99 0.002 75);
+  --sidebar-accent: oklch(0.93 0.010 75);
+  --sidebar-accent-foreground: oklch(0.22 0.02 55);
+  --sidebar-border: oklch(0.88 0.010 75);
+  --sidebar-ring: oklch(0.52 0.14 55);
+
   /* Custom Kabbalistic colors */
-  --gold: oklch(0.70 0.15 75);
-  --gold-foreground: oklch(0.20 0.03 60);
-  --header: oklch(0.18 0.04 280);
-  --header-foreground: oklch(0.95 0.008 80);
+  --gold: oklch(0.52 0.14 55);
+  --gold-foreground: oklch(0.22 0.03 55);
+  --header: oklch(0.20 0.03 280);
+  --header-foreground: oklch(0.96 0.008 75);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   DARK THEME — Deep matte, warm gold accents, high readability
+   ═══════════════════════════════════════════════════════════════════════════ */
 .dark {
-  /* Deep mystical dark theme: rich navy, bright gold, warm cream text */
-  --background: oklch(0.12 0.02 270);
-  --foreground: oklch(0.92 0.008 80);
-  --card: oklch(0.16 0.025 270);
-  --card-foreground: oklch(0.92 0.008 80);
-  --popover: oklch(0.16 0.025 270);
-  --popover-foreground: oklch(0.92 0.008 80);
-  --primary: oklch(0.75 0.15 75);
-  --primary-foreground: oklch(0.15 0.03 270);
-  --secondary: oklch(0.22 0.025 270);
-  --secondary-foreground: oklch(0.90 0.008 80);
-  --muted: oklch(0.22 0.025 270);
-  --muted-foreground: oklch(0.65 0.015 80);
-  --accent: oklch(0.24 0.03 270);
-  --accent-foreground: oklch(0.90 0.008 80);
+  /* Deep matte backgrounds — not pure black, warm undertone */
+  --background: oklch(0.14 0.015 270);
+  --foreground: oklch(0.94 0.008 75);
+
+  /* Card surfaces — slightly elevated from background */
+  --card: oklch(0.18 0.018 270);
+  --card-foreground: oklch(0.94 0.008 75);
+  --popover: oklch(0.18 0.018 270);
+  --popover-foreground: oklch(0.94 0.008 75);
+
+  /* Primary — luminous warm gold */
+  --primary: oklch(0.78 0.14 75);
+  --primary-foreground: oklch(0.14 0.02 270);
+
+  /* Secondary — subtle warm elevation */
+  --secondary: oklch(0.22 0.018 270);
+  --secondary-foreground: oklch(0.92 0.008 75);
+
+  /* Muted — readable, not washed out */
+  --muted: oklch(0.22 0.018 270);
+  --muted-foreground: oklch(0.65 0.012 75);
+
+  /* Accent */
+  --accent: oklch(0.24 0.020 270);
+  --accent-foreground: oklch(0.92 0.008 75);
+
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.28 0.02 270);
-  --input: oklch(0.25 0.025 270);
-  --ring: oklch(0.75 0.15 75);
-  --chart-1: oklch(0.75 0.15 75);
-  --chart-2: oklch(0.60 0.15 270);
-  --chart-3: oklch(0.65 0.18 45);
-  --chart-4: oklch(0.55 0.12 150);
-  --chart-5: oklch(0.70 0.10 30);
-  --sidebar: oklch(0.14 0.025 270);
-  --sidebar-foreground: oklch(0.92 0.008 80);
-  --sidebar-primary: oklch(0.75 0.15 75);
-  --sidebar-primary-foreground: oklch(0.15 0.03 270);
-  --sidebar-accent: oklch(0.24 0.03 270);
-  --sidebar-accent-foreground: oklch(0.90 0.008 80);
-  --sidebar-border: oklch(0.28 0.02 270);
-  --sidebar-ring: oklch(0.75 0.15 75);
-  /* Custom Kabbalistic colors - dark mode */
-  --gold: oklch(0.75 0.15 75);
-  --gold-foreground: oklch(0.15 0.03 270);
-  --header: oklch(0.10 0.03 270);
-  --header-foreground: oklch(0.92 0.008 80);
+
+  /* Borders — visible but subtle */
+  --border: oklch(0.28 0.015 270);
+  --input: oklch(0.24 0.018 270);
+  --ring: oklch(0.78 0.14 75);
+
+  /* Charts */
+  --chart-1: oklch(0.78 0.14 75);
+  --chart-2: oklch(0.58 0.14 270);
+  --chart-3: oklch(0.62 0.16 45);
+  --chart-4: oklch(0.52 0.12 150);
+  --chart-5: oklch(0.68 0.10 30);
+
+  /* Sidebar */
+  --sidebar: oklch(0.16 0.018 270);
+  --sidebar-foreground: oklch(0.94 0.008 75);
+  --sidebar-primary: oklch(0.78 0.14 75);
+  --sidebar-primary-foreground: oklch(0.14 0.02 270);
+  --sidebar-accent: oklch(0.24 0.020 270);
+  --sidebar-accent-foreground: oklch(0.92 0.008 75);
+  --sidebar-border: oklch(0.28 0.015 270);
+  --sidebar-ring: oklch(0.78 0.14 75);
+
+  /* Custom Kabbalistic colors */
+  --gold: oklch(0.78 0.14 75);
+  --gold-foreground: oklch(0.14 0.02 270);
+  --header: oklch(0.12 0.018 270);
+  --header-foreground: oklch(0.94 0.008 75);
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE STYLES
+   ═══════════════════════════════════════════════════════════════════════════ */
 
 @layer base {
   * {
@@ -135,13 +182,20 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "liga" 1, "kern" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* Custom scrollbar styling */
+/* ═══════════════════════════════════════════════════════════════════════════
+   CUSTOM SCROLLBAR
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -149,60 +203,69 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: oklch(0.7 0.02 80 / 30%);
-  border-radius: 3px;
+  background: oklch(0.55 0.02 75 / 25%);
+  border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.6 0.04 80 / 50%);
+  background: oklch(0.50 0.04 75 / 45%);
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: oklch(0.4 0.02 75 / 30%);
+  background: oklch(0.40 0.02 75 / 25%);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.5 0.05 75 / 50%);
+  background: oklch(0.50 0.05 75 / 45%);
 }
 
-/* Serif font for headings */
+/* ═══════════════════════════════════════════════════════════════════════════
+   TYPOGRAPHY — Premium, immersive reading
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 .font-serif {
   font-family: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
 }
 
-/* Subtle gold border hover effect for cards */
+/* ═══════════════════════════════════════════════════════════════════════════
+   CARD EFFECTS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 .kabbalah-card {
   @apply transition-all duration-300;
   border: 1px solid var(--border);
 }
 
 .kabbalah-card:hover {
-  border-color: oklch(0.72 0.12 75 / 40%);
-  box-shadow: 0 0 20px oklch(0.72 0.12 75 / 8%);
+  border-color: oklch(0.72 0.12 75 / 35%);
+  box-shadow: 0 0 24px oklch(0.72 0.12 75 / 6%);
 }
 
-/* Glass card effect — frosted glass for cards */
+/* Glass card — frosted glass */
 .glass-card {
-  background: oklch(0.98 0.005 80 / 70%);
+  background: oklch(0.98 0.004 75 / 70%);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid oklch(0.90 0.01 80 / 50%);
-  box-shadow: 0 4px 24px oklch(0.15 0.02 60 / 6%);
+  border: 1px solid oklch(0.90 0.008 75 / 50%);
+  box-shadow: 0 4px 24px oklch(0.15 0.02 55 / 5%);
 }
 
 .dark .glass-card {
-  background: oklch(0.18 0.025 270 / 60%);
-  border: 1px solid oklch(0.30 0.02 270 / 40%);
-  box-shadow: 0 4px 24px oklch(0.05 0.02 270 / 20%);
+  background: oklch(0.18 0.018 270 / 60%);
+  border: 1px solid oklch(0.28 0.015 270 / 40%);
+  box-shadow: 0 4px 24px oklch(0.05 0.02 270 / 15%);
 }
 
-/* Animated gradient text */
+/* ═══════════════════════════════════════════════════════════════════════════
+   ANIMATED GRADIENT TEXT
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 .gradient-text {
   background: linear-gradient(
     135deg,
-    oklch(0.70 0.15 75) 0%,
-    oklch(0.78 0.12 60) 50%,
-    oklch(0.70 0.15 75) 100%
+    oklch(0.55 0.16 55) 0%,
+    oklch(0.65 0.14 55) 50%,
+    oklch(0.55 0.16 55) 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -214,9 +277,9 @@
 .dark .gradient-text {
   background: linear-gradient(
     135deg,
-    oklch(0.75 0.15 75) 0%,
-    oklch(0.82 0.12 60) 50%,
-    oklch(0.75 0.15 75) 100%
+    oklch(0.78 0.15 75) 0%,
+    oklch(0.84 0.10 60) 50%,
+    oklch(0.78 0.15 75) 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -230,12 +293,14 @@
   100% { background-position: 0% center; }
 }
 
-/* Optimal reading width */
+/* ═══════════════════════════════════════════════════════════════════════════
+   READING WIDTH & GOLD SHIMMER
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 .reading-width {
   max-width: 65ch;
 }
 
-/* Mystical shimmer effect for the gold text */
 @keyframes shimmer {
   0% { background-position: -200% center; }
   100% { background-position: 200% center; }
@@ -266,11 +331,14 @@
   background-clip: text;
 }
 
-/* Book-like typography for chapter content — immersive reading experience */
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROSE KABBALAH — Immersive reading experience
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 .prose-kabbalah {
   font-family: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
   font-size: 17px;
-  line-height: 1.85;
+  line-height: 2;
   color: var(--foreground);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -278,15 +346,15 @@
   position: relative;
 }
 
-/* Subtle parchment-like background for the reading area */
+/* Subtle parchment-like ambient background */
 .prose-kabbalah::before {
   content: '';
   position: absolute;
   inset: -1rem;
   background:
-    radial-gradient(ellipse at 20% 0%, oklch(0.75 0.12 75 / 4%), transparent 50%),
-    radial-gradient(ellipse at 80% 100%, oklch(0.60 0.10 280 / 3%), transparent 50%),
-    radial-gradient(ellipse at 50% 50%, oklch(0.70 0.06 75 / 2%), transparent 70%);
+    radial-gradient(ellipse at 20% 0%, oklch(0.72 0.12 75 / 3%), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, oklch(0.50 0.10 280 / 2%), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, oklch(0.68 0.06 75 / 1.5%), transparent 70%);
   border-radius: 1rem;
   pointer-events: none;
   z-index: -1;
@@ -294,11 +362,12 @@
 
 .dark .prose-kabbalah::before {
   background:
-    radial-gradient(ellipse at 20% 0%, oklch(0.75 0.12 75 / 6%), transparent 50%),
-    radial-gradient(ellipse at 80% 100%, oklch(0.50 0.10 280 / 5%), transparent 50%),
-    radial-gradient(ellipse at 50% 50%, oklch(0.75 0.06 75 / 3%), transparent 70%);
+    radial-gradient(ellipse at 20% 0%, oklch(0.72 0.12 75 / 5%), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, oklch(0.45 0.10 280 / 4%), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, oklch(0.72 0.06 75 / 2.5%), transparent 70%);
 }
 
+/* Headings */
 .prose-kabbalah h1,
 .prose-kabbalah h2,
 .prose-kabbalah h3,
@@ -307,71 +376,47 @@
 .prose-kabbalah h6 {
   font-family: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
   margin-top: 2.5em;
-  margin-bottom: 0.75em;
+  margin-bottom: 0.8em;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   letter-spacing: -0.01em;
   position: relative;
 }
 
 .prose-kabbalah h1 {
   font-size: clamp(1.5rem, 4vw, 2rem);
-  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.65 0.14 55), oklch(0.72 0.13 75));
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: gradient-shift 6s ease-in-out infinite;
+  color: var(--gold);
 }
 
 .prose-kabbalah h2 {
   font-size: clamp(1.25rem, 3.5vw, 1.75rem);
-  background: linear-gradient(135deg, oklch(0.70 0.15 75), oklch(0.65 0.12 60), oklch(0.70 0.15 75));
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: gradient-shift 6s ease-in-out infinite;
+  color: var(--gold);
 }
 
-.dark .prose-kabbalah h1 {
-  background: linear-gradient(135deg, oklch(0.80 0.15 75), oklch(0.72 0.12 55), oklch(0.78 0.13 75));
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
+.dark .prose-kabbalah h1,
 .dark .prose-kabbalah h2 {
-  background: linear-gradient(135deg, oklch(0.78 0.15 75), oklch(0.70 0.12 55), oklch(0.75 0.14 75));
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: oklch(0.78 0.14 75);
 }
 
 .prose-kabbalah h3 {
   font-size: clamp(1.1rem, 3vw, 1.375rem);
-  color: oklch(0.62 0.12 280);
+  color: oklch(0.42 0.10 280);
 }
 
 .dark .prose-kabbalah h3 {
-  color: oklch(0.75 0.10 280);
+  color: oklch(0.72 0.10 280);
 }
 
 .prose-kabbalah h4 { font-size: 1.1rem; color: var(--gold); }
 
-/* Decorative accent before headings — more elaborate */
+/* Decorative accent before headings */
 .prose-kabbalah h2::before {
   content: '⟡ ';
   font-size: 0.55em;
   vertical-align: middle;
   margin-right: 0.3em;
-  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.60 0.14 55));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: gradient-shift 5s ease-in-out infinite;
+  color: var(--gold);
+  opacity: 0.6;
 }
 
 .prose-kabbalah h3::before {
@@ -379,15 +424,15 @@
   font-size: 0.7em;
   vertical-align: middle;
   margin-right: 0.2em;
-  color: oklch(0.55 0.12 280);
-  opacity: 0.7;
+  color: oklch(0.50 0.10 280);
+  opacity: 0.5;
 }
 
 .dark .prose-kabbalah h3::before {
-  color: oklch(0.70 0.10 280);
+  color: oklch(0.65 0.10 280);
 }
 
-/* Drop cap for first paragraph after headings — more dramatic */
+/* Drop cap for first paragraph after headings */
 .prose-kabbalah h2 + p::first-letter,
 .prose-kabbalah h1 + p::first-letter {
   float: left;
@@ -397,129 +442,61 @@
   padding-top: 0.04em;
   font-weight: 700;
   font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
-  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.55 0.14 280));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: none;
-  filter: drop-shadow(0 2px 4px oklch(0.70 0.15 75 / 15%));
+  color: var(--gold);
 }
 
 .dark .prose-kabbalah h2 + p::first-letter,
 .dark .prose-kabbalah h1 + p::first-letter {
-  background: linear-gradient(135deg, oklch(0.82 0.15 75), oklch(0.65 0.14 280));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 6px oklch(0.75 0.15 75 / 20%));
+  color: oklch(0.80 0.15 75);
 }
 
+/* Paragraphs */
 .prose-kabbalah p {
   margin-bottom: 1.5em;
   text-align: justify;
   hyphens: auto;
   hanging-punctuation: first;
-  position: relative;
 }
 
-/* Alternate subtle background tint on every other paragraph for visual rhythm */
-.prose-kabbalah p:nth-child(even) {
-  position: relative;
-}
-.prose-kabbalah p:nth-child(even)::after {
-  content: '';
-  position: absolute;
-  inset: -0.3em -0.5em;
-  background: oklch(0.70 0.12 75 / 2%);
-  border-radius: 0.5em;
-  pointer-events: none;
-  z-index: -1;
-}
-.dark .prose-kabbalah p:nth-child(even)::after {
-  background: oklch(0.60 0.08 280 / 3%);
-}
-
-/* Highlight key terms with richer treatment */
+/* Strong text — subtle gold highlight */
 .prose-kabbalah strong {
   font-weight: 700;
   color: var(--foreground);
-  background: linear-gradient(to top, oklch(0.70 0.15 75 / 18%) 35%, transparent 35%);
+  background: linear-gradient(to top, oklch(0.52 0.14 55 / 15%) 35%, transparent 35%);
   padding: 0 0.15em;
-  text-shadow: 0 0 12px oklch(0.70 0.15 75 / 8%);
 }
 
 .dark .prose-kabbalah strong {
-  background: linear-gradient(to top, oklch(0.75 0.15 75 / 22%) 35%, transparent 35%);
-  text-shadow: 0 0 16px oklch(0.75 0.15 75 / 10%);
+  background: linear-gradient(to top, oklch(0.72 0.12 75 / 18%) 35%, transparent 35%);
 }
 
+/* Emphasis */
 .prose-kabbalah em {
   font-style: italic;
-  color: oklch(0.50 0.10 280);
+  color: oklch(0.40 0.08 280);
 }
 
 .dark .prose-kabbalah em {
-  color: oklch(0.72 0.10 280);
+  color: oklch(0.70 0.10 280);
 }
 
+/* Blockquotes — elegant, contemplative */
 .prose-kabbalah blockquote {
-  border-left: 4px solid transparent;
-  border-image: linear-gradient(to bottom, oklch(0.75 0.15 75), oklch(0.55 0.14 280), oklch(0.75 0.15 75)) 1;
-  padding: 1.5em 1.5em 1.5em 2em;
+  border-left: 3px solid var(--gold);
+  padding: 1.25em 1.25em 1.25em 1.75em;
   margin: 2em 0;
   font-style: italic;
   color: var(--muted-foreground);
-  position: relative;
-  background:
-    linear-gradient(135deg, oklch(0.70 0.15 75 / 5%), oklch(0.50 0.10 280 / 3%)),
-    oklch(0.70 0.15 75 / 2%);
-  border-radius: 0 16px 16px 0;
-  box-shadow:
-    inset 0 0 40px oklch(0.70 0.15 75 / 4%),
-    0 4px 20px oklch(0.70 0.15 75 / 3%);
+  background: oklch(0.52 0.14 55 / 4%);
+  border-radius: 0 12px 12px 0;
 }
 
 .dark .prose-kabbalah blockquote {
-  background:
-    linear-gradient(135deg, oklch(0.75 0.15 75 / 8%), oklch(0.45 0.12 280 / 5%)),
-    oklch(0.75 0.15 75 / 4%);
-  box-shadow:
-    inset 0 0 50px oklch(0.75 0.15 75 / 5%),
-    0 4px 24px oklch(0.75 0.15 75 / 4%);
+  background: oklch(0.72 0.12 75 / 6%);
+  border-color: oklch(0.72 0.12 75);
 }
 
-.prose-kabbalah blockquote::before {
-  content: '\201C';
-  position: absolute;
-  top: -0.2em;
-  left: 0.15em;
-  font-size: 3.5em;
-  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.55 0.14 280));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  opacity: 0.35;
-  font-family: var(--font-playfair), Georgia, serif;
-  line-height: 1;
-  filter: drop-shadow(0 2px 8px oklch(0.70 0.15 75 / 15%));
-}
-
-.prose-kabbalah blockquote::after {
-  content: '\201D';
-  position: absolute;
-  bottom: -0.4em;
-  right: 0.4em;
-  font-size: 3.5em;
-  background: linear-gradient(135deg, oklch(0.55 0.14 280), oklch(0.75 0.15 75));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  opacity: 0.35;
-  font-family: var(--font-playfair), Georgia, serif;
-  line-height: 1;
-  filter: drop-shadow(0 2px 8px oklch(0.70 0.15 75 / 15%));
-}
-
+/* Lists */
 .prose-kabbalah ul,
 .prose-kabbalah ol {
   margin: 1.25em 0;
@@ -541,10 +518,8 @@
   position: absolute;
   left: 0;
   top: 0.05em;
-  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.55 0.14 280));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--gold);
+  opacity: 0.5;
   font-size: 0.65em;
 }
 
@@ -552,55 +527,37 @@
   margin-bottom: 0.5em;
 }
 
+/* Horizontal rules — ornamental */
 .prose-kabbalah hr {
   border: none;
-  height: 2px;
+  height: 1px;
   background: linear-gradient(
     90deg,
     transparent,
-    oklch(0.70 0.15 75 / 15%),
-    oklch(0.55 0.14 280 / 30%),
-    oklch(0.70 0.15 75 / 50%),
-    oklch(0.55 0.14 280 / 30%),
-    oklch(0.70 0.15 75 / 15%),
+    var(--border),
+    var(--gold),
+    var(--border),
     transparent
   );
   margin: 3em 0;
-  position: relative;
 }
 
-.prose-kabbalah hr::after {
-  content: '✦';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.55 0.14 280));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-size: 1em;
-  background-color: var(--background);
-  padding: 0 0.75em;
-  box-shadow: 0 0 12px oklch(0.70 0.15 75 / 15%);
-}
-
+/* Links */
 .prose-kabbalah a {
   color: var(--gold);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  text-decoration-color: oklch(0.70 0.15 75 / 40%);
+  text-decoration-color: oklch(0.52 0.14 55 / 40%);
   transition: all 0.2s ease;
 }
 
 .prose-kabbalah a:hover {
   text-decoration-color: var(--gold);
   text-decoration-thickness: 2px;
-  background: oklch(0.70 0.15 75 / 8%);
-  border-radius: 2px;
 }
 
+/* Tables */
 .prose-kabbalah table {
   width: 100%;
   border-collapse: collapse;
@@ -615,7 +572,7 @@
 }
 
 .prose-kabbalah th {
-  background: linear-gradient(135deg, oklch(0.70 0.12 75 / 8%), oklch(0.50 0.10 280 / 5%));
+  background: oklch(0.52 0.14 55 / 6%);
   font-weight: 600;
   font-size: 0.875rem;
   font-family: var(--font-sans);
@@ -623,7 +580,7 @@
 }
 
 .dark .prose-kabbalah th {
-  background: linear-gradient(135deg, oklch(0.75 0.12 75 / 12%), oklch(0.45 0.10 280 / 8%));
+  background: oklch(0.72 0.12 75 / 10%);
 }
 
 .prose-kabbalah code {
@@ -653,7 +610,6 @@
   height: auto;
   border-radius: 12px;
   margin: 2em 0;
-  box-shadow: 0 4px 24px oklch(0.15 0.02 60 / 10%);
 }
 
 .prose-kabbalah sup {
@@ -662,7 +618,20 @@
   color: var(--gold);
 }
 
-/* Page transition styles */
+/* Text selection */
+.prose-kabbalah ::selection {
+  background: oklch(0.52 0.14 55 / 20%);
+  color: var(--foreground);
+}
+
+.dark .prose-kabbalah ::selection {
+  background: oklch(0.72 0.12 75 / 25%);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PAGE TRANSITIONS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 .page-enter {
   opacity: 0;
   transform: translateY(8px);
@@ -674,9 +643,10 @@
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-/* ─── Mystical Decorative Patterns ────────────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════════════════════
+   MYSTICAL BACKGROUND PATTERNS
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Sacred geometry background pattern */
 .mystical-bg {
   position: relative;
 }
@@ -686,21 +656,21 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 15% 10%, oklch(0.70 0.12 75 / 6%), transparent 40%),
-    radial-gradient(ellipse at 85% 90%, oklch(0.50 0.10 280 / 5%), transparent 40%),
-    radial-gradient(ellipse at 50% 50%, oklch(0.70 0.08 75 / 3%), transparent 60%);
+    radial-gradient(ellipse at 15% 10%, oklch(0.68 0.10 75 / 5%), transparent 40%),
+    radial-gradient(ellipse at 85% 90%, oklch(0.48 0.08 280 / 4%), transparent 40%),
+    radial-gradient(ellipse at 50% 50%, oklch(0.68 0.06 75 / 2%), transparent 60%);
   pointer-events: none;
   z-index: 0;
 }
 
 .dark .mystical-bg::before {
   background:
-    radial-gradient(ellipse at 15% 10%, oklch(0.75 0.12 75 / 8%), transparent 40%),
-    radial-gradient(ellipse at 85% 90%, oklch(0.45 0.10 280 / 7%), transparent 40%),
-    radial-gradient(ellipse at 50% 50%, oklch(0.75 0.08 75 / 4%), transparent 60%);
+    radial-gradient(ellipse at 15% 10%, oklch(0.72 0.10 75 / 7%), transparent 40%),
+    radial-gradient(ellipse at 85% 90%, oklch(0.42 0.08 280 / 5%), transparent 40%),
+    radial-gradient(ellipse at 50% 50%, oklch(0.72 0.06 75 / 3%), transparent 60%);
 }
 
-/* Chapter card gradient glow on hover */
+/* Chapter card glow */
 .chapter-card-glow {
   position: relative;
   overflow: hidden;
@@ -713,7 +683,7 @@
   left: -50%;
   width: 200%;
   height: 200%;
-  background: radial-gradient(circle, oklch(0.70 0.15 75 / 6%), transparent 50%);
+  background: radial-gradient(circle, oklch(0.68 0.12 75 / 5%), transparent 50%);
   opacity: 0;
   transition: opacity 0.5s ease;
   pointer-events: none;
@@ -723,14 +693,14 @@
   opacity: 1;
 }
 
-/* Ornamental section divider with mystical flair */
+/* Mystical divider */
 .mystical-divider {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   margin: 2rem 0;
-  color: oklch(0.70 0.12 75 / 25%);
+  color: oklch(0.68 0.10 75 / 25%);
 }
 
 .mystical-divider::before,
@@ -741,81 +711,90 @@
 }
 
 .mystical-divider::before {
-  background: linear-gradient(to right, transparent, oklch(0.70 0.12 75 / 30%), oklch(0.55 0.10 280 / 20%));
+  background: linear-gradient(to right, transparent, oklch(0.68 0.10 75 / 25%));
 }
 
 .mystical-divider::after {
-  background: linear-gradient(to left, transparent, oklch(0.70 0.12 75 / 30%), oklch(0.55 0.10 280 / 20%));
+  background: linear-gradient(to left, transparent, oklch(0.68 0.10 75 / 25%));
 }
 
-/* Stat card gradient variants */
+/* ═══════════════════════════════════════════════════════════════════════════
+   STAT CARD GRADIENTS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 .stat-gold {
-  background: linear-gradient(135deg, oklch(0.95 0.02 75), oklch(0.93 0.03 75 / 50%));
+  background: linear-gradient(135deg, oklch(0.95 0.015 75), oklch(0.93 0.02 75 / 50%));
   border-top: 3px solid;
-  border-image: linear-gradient(to right, oklch(0.70 0.15 75), oklch(0.60 0.12 55)) 1;
+  border-image: linear-gradient(to right, oklch(0.52 0.14 55), oklch(0.48 0.12 45)) 1;
 }
 .dark .stat-gold {
-  background: linear-gradient(135deg, oklch(0.16 0.02 270), oklch(0.18 0.03 270 / 50%));
-  border-image: linear-gradient(to right, oklch(0.75 0.15 75), oklch(0.65 0.12 55)) 1;
+  background: linear-gradient(135deg, oklch(0.16 0.015 270), oklch(0.18 0.02 270 / 50%));
+  border-image: linear-gradient(to right, oklch(0.72 0.14 75), oklch(0.62 0.12 55)) 1;
 }
 
 .stat-purple {
-  background: linear-gradient(135deg, oklch(0.95 0.02 280), oklch(0.93 0.03 280 / 50%));
+  background: linear-gradient(135deg, oklch(0.95 0.015 280), oklch(0.93 0.02 280 / 50%));
   border-top: 3px solid;
-  border-image: linear-gradient(to right, oklch(0.55 0.14 280), oklch(0.60 0.12 300)) 1;
+  border-image: linear-gradient(to right, oklch(0.52 0.12 280), oklch(0.56 0.10 300)) 1;
 }
 .dark .stat-purple {
-  background: linear-gradient(135deg, oklch(0.16 0.03 270), oklch(0.18 0.04 280 / 50%));
-  border-image: linear-gradient(to right, oklch(0.60 0.14 280), oklch(0.65 0.12 300)) 1;
+  background: linear-gradient(135deg, oklch(0.16 0.02 270), oklch(0.18 0.025 280 / 50%));
+  border-image: linear-gradient(to right, oklch(0.56 0.12 280), oklch(0.60 0.10 300)) 1;
 }
 
 .stat-emerald {
-  background: linear-gradient(135deg, oklch(0.95 0.02 150), oklch(0.93 0.03 150 / 50%));
+  background: linear-gradient(135deg, oklch(0.95 0.015 150), oklch(0.93 0.02 150 / 50%));
   border-top: 3px solid;
-  border-image: linear-gradient(to right, oklch(0.55 0.14 150), oklch(0.50 0.12 160)) 1;
+  border-image: linear-gradient(to right, oklch(0.52 0.12 150), oklch(0.48 0.10 160)) 1;
 }
 .dark .stat-emerald {
-  background: linear-gradient(135deg, oklch(0.16 0.02 270), oklch(0.18 0.03 150 / 50%));
-  border-image: linear-gradient(to right, oklch(0.60 0.14 150), oklch(0.55 0.12 160)) 1;
+  background: linear-gradient(135deg, oklch(0.16 0.015 270), oklch(0.18 0.02 150 / 50%));
+  border-image: linear-gradient(to right, oklch(0.56 0.12 150), oklch(0.52 0.10 160)) 1;
 }
 
 .stat-amber {
-  background: linear-gradient(135deg, oklch(0.95 0.02 55), oklch(0.93 0.03 55 / 50%));
+  background: linear-gradient(135deg, oklch(0.95 0.015 55), oklch(0.93 0.02 55 / 50%));
   border-top: 3px solid;
-  border-image: linear-gradient(to right, oklch(0.65 0.16 55), oklch(0.60 0.14 45)) 1;
+  border-image: linear-gradient(to right, oklch(0.60 0.14 55), oklch(0.56 0.12 45)) 1;
 }
 .dark .stat-amber {
-  background: linear-gradient(135deg, oklch(0.16 0.02 270), oklch(0.18 0.03 55 / 50%));
-  border-image: linear-gradient(to right, oklch(0.70 0.16 55), oklch(0.65 0.14 45)) 1;
+  background: linear-gradient(135deg, oklch(0.16 0.015 270), oklch(0.18 0.02 55 / 50%));
+  border-image: linear-gradient(to right, oklch(0.68 0.14 55), oklch(0.62 0.12 45)) 1;
 }
 
-/* Flashcard category-specific gradients */
+/* ═══════════════════════════════════════════════════════════════════════════
+   FLASHCARD CATEGORY GRADIENTS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 .flashcard-sephiroth {
   background: linear-gradient(135deg, oklch(0.18 0.05 280), oklch(0.14 0.04 270)) !important;
-  border-color: oklch(0.60 0.15 280 / 25%) !important;
+  border-color: oklch(0.56 0.14 280 / 25%) !important;
 }
 
 .flashcard-archanges {
   background: linear-gradient(135deg, oklch(0.18 0.05 75), oklch(0.14 0.04 55)) !important;
-  border-color: oklch(0.75 0.15 75 / 25%) !important;
+  border-color: oklch(0.72 0.14 75 / 25%) !important;
 }
 
 .flashcard-noms-divins {
   background: linear-gradient(135deg, oklch(0.16 0.04 55), oklch(0.13 0.03 45)) !important;
-  border-color: oklch(0.70 0.14 55 / 25%) !important;
+  border-color: oklch(0.68 0.12 55 / 25%) !important;
 }
 
 .flashcard-cosmologie {
   background: linear-gradient(135deg, oklch(0.16 0.04 200), oklch(0.13 0.03 220)) !important;
-  border-color: oklch(0.60 0.12 200 / 25%) !important;
+  border-color: oklch(0.56 0.12 200 / 25%) !important;
 }
 
 .flashcard-symboles {
   background: linear-gradient(135deg, oklch(0.17 0.04 330), oklch(0.14 0.03 340)) !important;
-  border-color: oklch(0.65 0.12 330 / 25%) !important;
+  border-color: oklch(0.60 0.12 330 / 25%) !important;
 }
 
-/* Floating animation for decorative elements */
+/* ═══════════════════════════════════════════════════════════════════════════
+   ANIMATIONS — Refined, not excessive
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-6px); }
@@ -825,17 +804,15 @@
   animation: float 4s ease-in-out infinite;
 }
 
-/* Pulse glow animation */
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 8px oklch(0.70 0.15 75 / 10%); }
-  50% { box-shadow: 0 0 20px oklch(0.70 0.15 75 / 25%); }
+  0%, 100% { box-shadow: 0 0 8px oklch(0.52 0.14 55 / 8%); }
+  50% { box-shadow: 0 0 20px oklch(0.52 0.14 55 / 20%); }
 }
 
 .animate-pulse-glow {
   animation: pulse-glow 3s ease-in-out infinite;
 }
 
-/* Shimmer sweep animation for cards */
 @keyframes shimmer-sweep {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
@@ -853,7 +830,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, oklch(0.75 0.15 75 / 8%), transparent);
+  background: linear-gradient(90deg, transparent, oklch(0.52 0.14 55 / 6%), transparent);
   transform: translateX(-100%);
   transition: none;
   pointer-events: none;
@@ -861,4 +838,444 @@
 
 .shimmer-hover:hover::after {
   animation: shimmer-sweep 0.8s ease-out;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   READER ENHANCEMENTS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes prose-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.prose-kabbalah .prose-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.prose-kabbalah .prose-reveal.prose-visible {
+  animation: prose-reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.prose-kabbalah .prose-reveal.prose-visible[data-reveal-index="0"] { animation-delay: 0ms; }
+.prose-kabbalah .prose-reveal.prose-visible[data-reveal-index="1"] { animation-delay: 80ms; }
+.prose-kabbalah .prose-reveal.prose-visible[data-reveal-index="2"] { animation-delay: 160ms; }
+.prose-kabbalah .prose-reveal.prose-visible[data-reveal-index="3"] { animation-delay: 240ms; }
+.prose-kabbalah .prose-reveal.prose-visible[data-reveal-index="4"] { animation-delay: 320ms; }
+
+@keyframes ornament-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.05); }
+}
+
+.prose-ornament {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 1.5rem 0 2rem;
+  animation: ornament-pulse 4s ease-in-out infinite;
+}
+
+.prose-ornament svg {
+  color: oklch(0.68 0.10 75 / 50%);
+  filter: drop-shadow(0 0 6px oklch(0.68 0.10 75 / 12%));
+}
+
+.dark .prose-ornament svg {
+  color: oklch(0.72 0.14 75 / 45%);
+  filter: drop-shadow(0 0 8px oklch(0.72 0.14 75 / 16%));
+}
+
+/* Chapter illustration banner */
+.chapter-illustration {
+  position: relative;
+  height: 160px;
+  border-radius: 1rem;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chapter-illustration::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.10;
+  background-image:
+    radial-gradient(circle at 20% 50%, var(--illustration-color, oklch(0.68 0.14 75)) 1px, transparent 1px),
+    radial-gradient(circle at 80% 30%, var(--illustration-color, oklch(0.68 0.14 75)) 1px, transparent 1px),
+    radial-gradient(circle at 50% 80%, var(--illustration-color, oklch(0.68 0.14 75)) 1.5px, transparent 1.5px);
+  background-size: 30px 30px, 25px 25px, 35px 35px;
+  animation: float 8s ease-in-out infinite;
+}
+
+.dark .chapter-illustration::before {
+  opacity: 0.06;
+}
+
+.chapter-illustration::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 30%, oklch(1.0 0.00 0 / 60%), transparent 70%);
+  pointer-events: none;
+}
+
+.dark .chapter-illustration::after {
+  background:
+    radial-gradient(ellipse at 50% 30%, oklch(0.12 0.018 270 / 40%), transparent 70%);
+}
+
+/* Reader progress bar */
+.reader-progress-bar {
+  position: relative;
+  height: 3px;
+  background: oklch(0.70 0.01 75 / 12%);
+  overflow: hidden;
+}
+
+.dark .reader-progress-bar {
+  background: oklch(0.28 0.01 270 / 15%);
+}
+
+.reader-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, oklch(0.52 0.12 45), oklch(0.52 0.14 55), oklch(0.52 0.12 45));
+  background-size: 200% 100%;
+  animation: gradient-shift 4s ease-in-out infinite;
+  transition: width 0.15s ease-out;
+  box-shadow: 0 0 8px oklch(0.52 0.14 55 / 25%);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PULL QUOTES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pull-quote {
+  position: relative;
+  margin: 2rem 0;
+}
+
+.pull-quote-inner {
+  position: relative;
+  padding: 1.5rem 2rem 1.5rem 2.5rem;
+  border-radius: 0 1rem 1rem 0;
+  background: oklch(0.52 0.14 55 / 4%);
+  border-left: 3px solid var(--pull-quote-color, oklch(0.52 0.14 55));
+  border-left-color: var(--pull-quote-color, oklch(0.52 0.14 55));
+  overflow: hidden;
+}
+
+.dark .pull-quote-inner {
+  background: oklch(0.72 0.12 75 / 6%);
+}
+
+.pull-quote-mark-top {
+  position: absolute;
+  top: -0.3em;
+  left: 0.3em;
+  font-size: 3em;
+  opacity: 0.12;
+  font-family: var(--font-playfair), Georgia, serif;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.pull-quote-mark-bottom {
+  position: absolute;
+  bottom: -0.5em;
+  right: 0.5em;
+  font-size: 3em;
+  opacity: 0.08;
+  font-family: var(--font-playfair), Georgia, serif;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.pull-quote-text {
+  font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  font-size: 1.15em;
+  font-style: italic;
+  line-height: 1.8;
+  color: var(--foreground);
+  margin: 0;
+  text-align: left;
+  position: relative;
+  z-index: 1;
+}
+
+.pull-quote-accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SECTION ICON
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.prose-section-icon {
+  display: flex;
+  justify-content: center;
+  margin: 2rem 0 0.5rem;
+}
+
+.section-icon {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.section-icon-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0.6;
+}
+
+.section-icon-svg {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  opacity: 0.7;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REFLECTIVE PAUSE CARD
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.reflective-pause-card {
+  position: relative;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid oklch(0.52 0.14 55 / 8%);
+  background: oklch(0.52 0.14 55 / 2%);
+  overflow: hidden;
+}
+
+.dark .reflective-pause-card {
+  background: oklch(0.72 0.12 75 / 4%);
+  border-color: oklch(0.72 0.12 75 / 8%);
+}
+
+.reflective-pause-top-line,
+.reflective-pause-bottom-line {
+  height: 1px;
+  margin-bottom: 1rem;
+}
+
+.reflective-pause-bottom-line {
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
+/* Prose-internal pull quotes and reflective pauses */
+.prose-kabbalah .prose-pull-quote .pull-quote .pull-quote-inner {
+  position: relative;
+  padding: 1.5rem 2rem 1.5rem 2.5rem;
+  border-radius: 0 1rem 1rem 0;
+  background: oklch(0.52 0.14 55 / 4%);
+  border-left: 3px solid var(--pull-quote-color, oklch(0.52 0.14 55));
+  overflow: hidden;
+}
+
+.dark .prose-kabbalah .prose-pull-quote .pull-quote .pull-quote-inner {
+  background: oklch(0.72 0.12 75 / 6%);
+}
+
+.prose-kabbalah .prose-pull-quote .pull-quote .pull-quote-text {
+  font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  font-size: 1.15em;
+  font-style: italic;
+  line-height: 1.8;
+  color: var(--foreground);
+  margin: 0;
+  text-align: left;
+  position: relative;
+  z-index: 1;
+}
+
+.prose-kabbalah .prose-reflective-pause .reflective-pause-card {
+  position: relative;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid oklch(0.52 0.14 55 / 8%);
+  background: oklch(0.52 0.14 55 / 2%);
+  overflow: hidden;
+}
+
+.dark .prose-kabbalah .prose-reflective-pause .reflective-pause-card {
+  background: oklch(0.72 0.12 75 / 4%);
+  border-color: oklch(0.72 0.12 75 / 8%);
+}
+
+.prose-kabbalah .prose-section-icon .section-icon {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+.prose-kabbalah .prose-section-icon .section-icon-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0.6;
+}
+
+.prose-kabbalah .prose-section-icon .section-icon-svg {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  opacity: 0.7;
+}
+
+/* Prose section divider */
+.prose-section-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 2.5rem 0;
+}
+
+.prose-section-divider::before,
+.prose-section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+}
+
+.prose-section-divider::before {
+  background: linear-gradient(to right, transparent, oklch(0.52 0.14 55 / 18%));
+}
+
+.prose-section-divider::after {
+  background: linear-gradient(to left, transparent, oklch(0.52 0.14 55 / 18%));
+}
+
+.dark .prose-section-divider::before {
+  background: linear-gradient(to right, transparent, oklch(0.72 0.12 75 / 22%));
+}
+
+.dark .prose-section-divider::after {
+  background: linear-gradient(to left, transparent, oklch(0.72 0.12 75 / 22%));
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CITATION TOOLBAR
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.citation-toolbar {
+  position: absolute;
+  z-index: 50;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: oklch(0.98 0.004 75 / 95%);
+  border: 1px solid oklch(0.88 0.010 75 / 50%);
+  box-shadow: 0 4px 16px oklch(0.15 0.02 55 / 10%);
+  display: flex;
+  gap: 4px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark .citation-toolbar {
+  background: oklch(0.20 0.018 270 / 95%);
+  border-color: oklch(0.32 0.015 270 / 45%);
+  box-shadow: 0 4px 16px oklch(0.05 0.02 270 / 25%);
+}
+
+.citation-toolbar button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--foreground);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.citation-toolbar button:hover {
+  background: oklch(0.52 0.14 55 / 10%);
+  color: var(--gold);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SCROLL TO TOP BUTTON
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.scroll-top-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 40;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: oklch(0.98 0.004 75 / 90%);
+  border: 1px solid oklch(0.88 0.010 75 / 40%);
+  box-shadow: 0 4px 16px oklch(0.15 0.02 55 / 8%);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--gold);
+}
+
+.dark .scroll-top-btn {
+  background: oklch(0.20 0.018 270 / 90%);
+  border-color: oklch(0.32 0.015 270 / 35%);
+  box-shadow: 0 4px 16px oklch(0.05 0.02 270 / 20%);
+}
+
+.scroll-top-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px oklch(0.52 0.14 55 / 12%);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BACKGROUND DRIFT ANIMATION
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes bg-drift {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(10px, -5px) rotate(1deg); }
+  50% { transform: translate(0, 10px) rotate(0deg); }
+  75% { transform: translate(-10px, -5px) rotate(-1deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
 }

@@ -21,7 +21,7 @@ const SefiroticTree = dynamic(() => import('@/components/SefiroticTree'), {
 
 export default function Tree3DView() {
   return (
-    <div className="w-full h-full relative" style={{ minHeight: 'calc(100vh - 3.5rem)' }}>
+    <div className="w-full h-full">
       <Suspense
         fallback={
           <div className="w-full h-full flex flex-col items-center justify-center bg-[#0a0a14]">
