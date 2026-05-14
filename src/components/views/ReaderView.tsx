@@ -273,14 +273,14 @@ function MobileTOC({
 
 function OrnamentalDivider() {
   return (
-    <div className="flex items-center justify-center gap-3 my-8 text-gold/25">
-      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gold/20 to-gold/30" />
-      <div className="flex items-center gap-1.5">
-        <span className="text-[8px]">✦</span>
-        <span className="text-sm">✦</span>
-        <span className="text-[8px]">✦</span>
+    <div className="flex items-center justify-center gap-3 my-10">
+      <div className="h-px flex-1" style={{ background: 'linear-gradient(to right, transparent, oklch(0.70 0.12 75 / 30%), oklch(0.55 0.14 280 / 20%))' }} />
+      <div className="flex items-center gap-2 text-gold/30">
+        <span className="text-[7px] animate-float" style={{ animationDelay: '0s' }}>✦</span>
+        <span className="text-base animate-float" style={{ animationDelay: '0.5s' }}>⟡</span>
+        <span className="text-[7px] animate-float" style={{ animationDelay: '1s' }}>✦</span>
       </div>
-      <div className="h-px flex-1 bg-gradient-to-l from-transparent via-gold/20 to-gold/30" />
+      <div className="h-px flex-1" style={{ background: 'linear-gradient(to left, transparent, oklch(0.70 0.12 75 / 30%), oklch(0.55 0.14 280 / 20%))' }} />
     </div>
   )
 }
@@ -777,9 +777,16 @@ export function ReaderView() {
             className="max-w-[65ch] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12"
           >
             {/* Decorative chapter header */}
-            <header className="mb-10 text-center">
+            <header className="mb-10 text-center relative">
+              {/* Subtle background aura behind the title */}
+              <div className="absolute inset-0 -top-8 pointer-events-none"
+                style={{
+                  background: 'radial-gradient(ellipse at 50% 30%, oklch(0.70 0.12 75 / 6%), oklch(0.55 0.14 280 / 4%), transparent 70%)',
+                }}
+              />
+
               {/* Read status */}
-              <div className="flex items-center justify-center gap-2 mb-6">
+              <div className="flex items-center justify-center gap-2 mb-6 relative z-10">
                 <Badge
                   variant="secondary"
                   className={`text-xs gap-1.5 ${
@@ -803,32 +810,38 @@ export function ReaderView() {
               </div>
 
               {/* Ornamental top */}
-              <div className="flex items-center justify-center gap-2 mb-4 text-gold/30">
-                <div className="h-px w-12 bg-gradient-to-r from-transparent to-gold/30" />
-                <span className="text-xs">✦</span>
-                <div className="h-px w-12 bg-gradient-to-l from-transparent to-gold/30" />
+              <div className="flex items-center justify-center gap-2 mb-4 relative z-10">
+                <div className="h-px w-16" style={{ background: 'linear-gradient(to right, transparent, oklch(0.70 0.12 75 / 40%))' }} />
+                <span className="text-gold/40 text-sm animate-float">⟡</span>
+                <div className="h-px w-16" style={{ background: 'linear-gradient(to left, transparent, oklch(0.70 0.12 75 / 40%))' }} />
               </div>
 
               {/* Chapter number */}
-              <div className="text-gold font-serif text-sm tracking-[0.25em] uppercase mb-3">
+              <div className="gold-shimmer font-serif text-sm tracking-[0.3em] uppercase mb-3 relative z-10">
                 Chapitre {currentChapter?.number}
               </div>
 
               {/* Chapter title */}
-              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-foreground leading-tight mb-6">
+              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-foreground leading-tight mb-6 relative z-10">
                 {currentChapter?.title}
               </h1>
 
               {/* Ornamental divider */}
-              <OrnamentalDivider />
+              <div className="relative z-10">
+                <OrnamentalDivider />
+              </div>
             </header>
 
             {/* Chapter content with enhanced styling */}
             <div className="relative">
               {/* Decorative parchment-like background */}
-              <div className="absolute -inset-4 sm:-inset-6 rounded-2xl pointer-events-none">
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-card/60 via-transparent to-card/40" />
-                <div className="absolute inset-0 rounded-2xl border border-gold/5" />
+              <div className="absolute -inset-4 sm:-inset-6 rounded-2xl pointer-events-none"
+                style={{
+                  background: 'linear-gradient(135deg, oklch(0.70 0.12 75 / 3%), oklch(0.50 0.10 280 / 2%), transparent)',
+                  boxShadow: 'inset 0 0 60px oklch(0.70 0.12 75 / 3%)',
+                }}
+              >
+                <div className="absolute inset-0 rounded-2xl border border-gold/8" />
               </div>
 
               <article
@@ -841,26 +854,32 @@ export function ReaderView() {
             <OrnamentalDivider />
 
             {/* Action buttons after reading */}
-            <div className="flex flex-col sm:flex-row gap-3 mt-6 mb-6">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setActiveView('learn')
-                }}
-                className="gap-2 border-gold/20 hover:border-gold/40 hover:bg-gold/5 hover:text-gold transition-all"
-              >
-                <GraduationCap className="size-4" />
-                Voir la synthèse du cours
-                <ArrowRight className="size-4" />
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setShowNotes(!showNotes)}
-                className="gap-2 border-border/30 hover:border-gold/30 hover:bg-gold/5 transition-all"
-              >
-                <StickyNote className="size-4" />
-                {showNotes ? 'Masquer les notes' : 'Prendre des notes'}
-              </Button>
+            <div className="flex flex-col sm:flex-row gap-3 mt-8 mb-6">
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="flex-1">
+                <Button
+                  onClick={() => {
+                    setActiveView('learn')
+                  }}
+                  className="w-full gap-2 bg-gradient-to-r from-gold/90 to-amber-600/90 hover:from-gold hover:to-amber-600 text-gold-foreground shadow-lg shadow-gold/20 transition-all"
+                >
+                  <GraduationCap className="size-4" />
+                  Voir la synthèse du cours
+                  <ArrowRight className="size-4" />
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="flex-1">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowNotes(!showNotes)}
+                  className="w-full gap-2 border-gold/25 hover:border-gold/50 hover:bg-gold/8 transition-all"
+                  style={{
+                    background: showNotes ? 'linear-gradient(135deg, oklch(0.70 0.12 75 / 8%), transparent)' : undefined,
+                  }}
+                >
+                  <StickyNote className="size-4" />
+                  {showNotes ? 'Masquer les notes' : 'Prendre des notes'}
+                </Button>
+              </motion.div>
             </div>
 
             {/* Notes section (collapsible) */}

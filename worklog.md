@@ -1,22 +1,86 @@
 ---
-Task ID: 1-8
-Agent: Main Agent
-Task: Complete UX/UI overhaul, fix bugs, and restructure learning flow
+Task ID: 1
+Agent: Main
+Task: Audit current codebase - read key files and understand structure
 
 Work Log:
-- Fixed FlashcardsView API error by rewriting `createAdminClient()` in `src/lib/supabase/server.ts` to use `createClient` from `@supabase/supabase-js` directly instead of the SSR cookie wrapper
-- Fixed 3D tree mobile issues: responsive instruction text (removed whitespace-nowrap, added mobile/desktop text variants), mobile info panel as bottom sheet overlay with backdrop, added zoom +/- buttons with OrbitControls ref
-- Fixed page refresh redirect bug by adding Zustand `persist` middleware with `partialize` to persist activeView, selectedChapterId, isAuthenticated, userName, userEmail, viewHistory to localStorage
-- Added navigation history with back button: `viewHistory` array in store, `goBack()` method, back button in Navbar (both desktop and mobile sheet)
-- Restructured LearnView: click course → `CourseDetailView` with colored hero header, key concepts as numbered cards, action buttons for "Lire le chapitre complet" and "Tester mes connaissances" → then navigate to reader or quiz
-- Redesigned LearnView list cards with colored chapter icons, compact layout, category tags
-- Enhanced ReaderView styling: collapsible notes section, "Voir la synthèse du cours" action button, animated decorative elements
-- Enhanced globals.css prose-kabbalah: gold accent before h2 headings, highlighted strong text with gold underline, styled blockquotes with opening/closing quotes, gold bullet points in lists, decorative HR with center symbol, enhanced drop caps
-- Improved AuthView with better error handling: auth error banner, field-specific error toasts with French translations, success toasts with icons, clearErrors on field change
+- Read all key files: page.tsx, layout.tsx, store.ts, middleware.ts
+- Read all view components: AuthView, DashboardView, LearnView, ReaderView, FlashcardsView, Tree3DView
+- Read SefiroticTree.tsx, Navbar.tsx, Sidebar.tsx
+- Read API routes: flashcards, learn, chapters
+- Read globals.css, constants.ts, queries.ts
+- Tested all API endpoints - all returning 200
 
 Stage Summary:
-- Fixed all critical bugs: flashcards API, page refresh redirect, 3D tree mobile issues
-- Added navigation history with back buttons throughout the app
-- Restructured learning flow: list → course detail → read/quiz
-- Enhanced visual design: colored chapter icons, gold accents, engaging typography, decorative elements
-- All changes pass lint with no errors
+- App is a SPA with Zustand view routing (not Next.js file-based routing)
+- Supabase for auth and data, admin client bypasses RLS
+- Flashcards API is working correctly (was intermittent issue before)
+- Back button exists in Navbar when viewHistory has entries
+- Zoom buttons already exist in SefiroticTree.tsx
+- Auth error handling already has toast notifications in AuthView.tsx
+
+---
+Task ID: 2
+Agent: full-stack-developer subagent
+Task: Fix page refresh redirect bug
+
+Work Log:
+- Added _hasHydrated boolean to Zustand store (not persisted)
+- Added onRehydrateStorage callback to set _hasHydrated after localStorage rehydration
+- Rewrote page.tsx auth flow with optimistic rendering
+- After hydration, if isAuthenticated is true from localStorage, render authenticated UI immediately
+- AuthView only shows after Supabase definitively confirms no session (authVerified && !isAuthenticated)
+- On network errors, persisted isAuthenticated:true is NOT overridden
+- Extracted AuthenticatedApp into separate component for cleaner code
+
+Stage Summary:
+- Page refresh no longer causes flash to AuthView
+- Persisted activeView is properly restored after hydration
+- Loading spinner shows only during Zustand hydration and Supabase session check
+
+---
+Task ID: 4
+Agent: full-stack-developer subagent
+Task: Fix mobile 3D tree issues
+
+Work Log:
+- Changed mobile info panel from top-[35%] to bottom-anchored sheet with max-h-[45vh]
+- Changed backdrop from full-screen bg-black/40 to gradient bg-gradient-to-t from-black/30 to-transparent h-[45vh]
+- Moved zoom buttons from bottom-6 to bottom-20 on mobile, z-30 for proper layering
+- Made instruction text more responsive with 3-tier breakpoints
+- Added scrollbar-thin class to info panel
+
+Stage Summary:
+- Mobile info panel now only covers bottom 45% of screen
+- 3D tree remains visible above the panel
+- Zoom buttons don't overlap with instruction text on mobile
+- Instruction text scales properly on small screens
+
+---
+Task ID: 7
+Agent: frontend-styling-expert subagent (partially completed)
+Task: Complete UX/UI redesign - mobile first, engaging, colorful, alive design
+
+Work Log:
+- Enhanced globals.css with 300+ lines of new mystical styling
+- Added gradient text effects for prose-kabbalah headings (h1, h2)
+- Added parchment-like background for reading area
+- Added alternate paragraph background tint for visual rhythm
+- Enhanced blockquote styling with gradient borders and elaborate quote marks
+- Added mystical-bg pattern class
+- Added chapter-card-glow hover effect
+- Added mystical-divider component class
+- Added stat card gradient variants (stat-gold, stat-purple, stat-emerald, stat-amber)
+- Added flashcard category-specific gradients
+- Added animate-float, animate-pulse-glow, shimmer-hover animations
+- Enhanced drop cap styling with gradient colors
+- Enhanced LearnView CourseDetailView with animated elements and hover effects
+- Enhanced DashboardView with mystical-bg, decorative ornaments, stat card variants
+- Enhanced ReaderView with animated decorative elements
+- Fixed JSX parsing error in LearnView.tsx (missing closing brace)
+
+Stage Summary:
+- globals.css enhanced from 531 to 864 lines with rich mystical styling
+- All view components updated with new CSS classes
+- LearnView had JSX syntax error fixed (missing } in conditional rendering)
+- App compiles and runs correctly

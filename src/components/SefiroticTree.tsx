@@ -350,14 +350,15 @@ function SephirahInfoPanel({
     <div
       className="
         absolute z-20 pointer-events-auto
-        left-0 right-0 bottom-0 top-[35%]
-        md:left-auto md:right-4 md:bottom-4 md:top-4 md:w-80
+        left-0 right-0 bottom-0
+        max-h-[45vh]
+        md:left-auto md:right-4 md:bottom-4 md:top-4 md:w-80 md:max-h-none
       "
     >
-      <Card className="h-full rounded-t-2xl md:rounded-lg bg-[#0d0d1a]/95 border-amber-500/20 backdrop-blur-md text-white overflow-y-auto shadow-2xl shadow-amber-900/20">
+      <Card className="h-full max-h-[45vh] md:max-h-none rounded-t-2xl md:rounded-lg bg-[#0d0d1a]/95 border-amber-500/20 backdrop-blur-md text-white overflow-y-auto shadow-2xl shadow-amber-900/20 scrollbar-thin">
         {/* Mobile drag handle */}
-        <div className="flex justify-center pt-2 md:hidden">
-          <div className="w-10 h-1 bg-amber-500/30 rounded-full" />
+        <div className="flex justify-center pt-2.5 pb-1 md:hidden">
+          <div className="w-12 h-1.5 bg-amber-500/40 rounded-full" />
         </div>
         <CardHeader className="pb-3 border-b border-amber-500/10">
           <div className="flex items-start justify-between">
@@ -489,19 +490,20 @@ export default function SefiroticTree() {
 
       {/* Instruction overlay - responsive text */}
       {!selectedSephirah && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 pointer-events-none px-4 w-full max-w-lg">
-          <div className="bg-black/50 backdrop-blur-sm rounded-full px-3 py-1.5 md:px-4 md:py-2 border border-amber-500/10">
-            <p className="text-amber-200/60 text-[10px] md:text-xs text-center">
+        <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-10 pointer-events-none px-3 sm:px-4 w-full max-w-xs sm:max-w-sm md:max-w-lg">
+          <div className="bg-black/50 backdrop-blur-sm rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5 md:px-4 md:py-2 border border-amber-500/10">
+            <p className="text-amber-200/60 text-[9px] sm:text-[10px] md:text-xs text-center leading-tight">
               Cliquez sur une séphira pour en découvrir les associations · Tournez et zoomez avec{' '}
-              <span className="md:hidden">les gestes</span>
+              <span className="sm:hidden">les gestes</span>
+              <span className="hidden sm:inline md:hidden">les gestes</span>
               <span className="hidden md:inline">la souris</span>
             </p>
           </div>
         </div>
       )}
 
-      {/* Zoom controls - bottom left */}
-      <div className="absolute bottom-6 left-4 z-10 pointer-events-none flex flex-col gap-2">
+      {/* Zoom controls - positioned to avoid overlap with instruction text and info panel */}
+      <div className="absolute bottom-20 md:bottom-6 left-3 md:left-4 z-30 pointer-events-none flex flex-col gap-2">
         <button
           onClick={handleZoomIn}
           className="pointer-events-auto size-10 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-sm border border-amber-500/20 text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/40 active:bg-amber-500/30 transition-colors"
@@ -518,10 +520,10 @@ export default function SefiroticTree() {
         </button>
       </div>
 
-      {/* Mobile backdrop overlay when panel is open */}
+      {/* Subtle backdrop on mobile - only dims slightly so tree remains visible */}
       {selectedSephirah && (
         <div
-          className="absolute inset-0 bg-black/40 z-10 md:hidden"
+          className="absolute bottom-0 left-0 right-0 h-[45vh] bg-gradient-to-t from-black/30 to-transparent z-10 md:hidden pointer-events-auto"
           onClick={handleClosePanel}
           aria-hidden="true"
         />

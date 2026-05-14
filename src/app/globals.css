@@ -275,6 +275,28 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  position: relative;
+}
+
+/* Subtle parchment-like background for the reading area */
+.prose-kabbalah::before {
+  content: '';
+  position: absolute;
+  inset: -1rem;
+  background:
+    radial-gradient(ellipse at 20% 0%, oklch(0.75 0.12 75 / 4%), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, oklch(0.60 0.10 280 / 3%), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, oklch(0.70 0.06 75 / 2%), transparent 70%);
+  border-radius: 1rem;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.dark .prose-kabbalah::before {
+  background:
+    radial-gradient(ellipse at 20% 0%, oklch(0.75 0.12 75 / 6%), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, oklch(0.50 0.10 280 / 5%), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, oklch(0.75 0.06 75 / 3%), transparent 70%);
 }
 
 .prose-kabbalah h1,
@@ -284,7 +306,6 @@
 .prose-kabbalah h5,
 .prose-kabbalah h6 {
   font-family: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
-  color: var(--gold);
   margin-top: 2.5em;
   margin-bottom: 0.75em;
   font-weight: 700;
@@ -293,32 +314,104 @@
   position: relative;
 }
 
-.prose-kabbalah h1 { font-size: clamp(1.5rem, 4vw, 2rem); }
-.prose-kabbalah h2 { font-size: clamp(1.25rem, 3.5vw, 1.75rem); }
-.prose-kabbalah h3 { font-size: clamp(1.1rem, 3vw, 1.375rem); }
-.prose-kabbalah h4 { font-size: 1.1rem; }
-
-/* Decorative accent before headings */
-.prose-kabbalah h2::before {
-  content: '✦ ';
-  font-size: 0.6em;
-  vertical-align: middle;
-  margin-right: 0.3em;
-  opacity: 0.6;
+.prose-kabbalah h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.65 0.14 55), oklch(0.72 0.13 75));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-shift 6s ease-in-out infinite;
 }
 
-/* Drop cap for first paragraph after headings */
+.prose-kabbalah h2 {
+  font-size: clamp(1.25rem, 3.5vw, 1.75rem);
+  background: linear-gradient(135deg, oklch(0.70 0.15 75), oklch(0.65 0.12 60), oklch(0.70 0.15 75));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-shift 6s ease-in-out infinite;
+}
+
+.dark .prose-kabbalah h1 {
+  background: linear-gradient(135deg, oklch(0.80 0.15 75), oklch(0.72 0.12 55), oklch(0.78 0.13 75));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .prose-kabbalah h2 {
+  background: linear-gradient(135deg, oklch(0.78 0.15 75), oklch(0.70 0.12 55), oklch(0.75 0.14 75));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.prose-kabbalah h3 {
+  font-size: clamp(1.1rem, 3vw, 1.375rem);
+  color: oklch(0.62 0.12 280);
+}
+
+.dark .prose-kabbalah h3 {
+  color: oklch(0.75 0.10 280);
+}
+
+.prose-kabbalah h4 { font-size: 1.1rem; color: var(--gold); }
+
+/* Decorative accent before headings — more elaborate */
+.prose-kabbalah h2::before {
+  content: '⟡ ';
+  font-size: 0.55em;
+  vertical-align: middle;
+  margin-right: 0.3em;
+  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.60 0.14 55));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-shift 5s ease-in-out infinite;
+}
+
+.prose-kabbalah h3::before {
+  content: '◇ ';
+  font-size: 0.7em;
+  vertical-align: middle;
+  margin-right: 0.2em;
+  color: oklch(0.55 0.12 280);
+  opacity: 0.7;
+}
+
+.dark .prose-kabbalah h3::before {
+  color: oklch(0.70 0.10 280);
+}
+
+/* Drop cap for first paragraph after headings — more dramatic */
 .prose-kabbalah h2 + p::first-letter,
 .prose-kabbalah h1 + p::first-letter {
   float: left;
-  font-size: 3.8em;
-  line-height: 0.75;
-  padding-right: 0.12em;
-  padding-top: 0.05em;
-  color: var(--gold);
+  font-size: 4.2em;
+  line-height: 0.72;
+  padding-right: 0.1em;
+  padding-top: 0.04em;
   font-weight: 700;
   font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
-  text-shadow: 0 1px 2px oklch(0.70 0.15 75 / 20%);
+  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.55 0.14 280));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 4px oklch(0.70 0.15 75 / 15%));
+}
+
+.dark .prose-kabbalah h2 + p::first-letter,
+.dark .prose-kabbalah h1 + p::first-letter {
+  background: linear-gradient(135deg, oklch(0.82 0.15 75), oklch(0.65 0.14 280));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 6px oklch(0.75 0.15 75 / 20%));
 }
 
 .prose-kabbalah p {
@@ -326,64 +419,105 @@
   text-align: justify;
   hyphens: auto;
   hanging-punctuation: first;
+  position: relative;
 }
 
-/* Highlight key terms */
+/* Alternate subtle background tint on every other paragraph for visual rhythm */
+.prose-kabbalah p:nth-child(even) {
+  position: relative;
+}
+.prose-kabbalah p:nth-child(even)::after {
+  content: '';
+  position: absolute;
+  inset: -0.3em -0.5em;
+  background: oklch(0.70 0.12 75 / 2%);
+  border-radius: 0.5em;
+  pointer-events: none;
+  z-index: -1;
+}
+.dark .prose-kabbalah p:nth-child(even)::after {
+  background: oklch(0.60 0.08 280 / 3%);
+}
+
+/* Highlight key terms with richer treatment */
 .prose-kabbalah strong {
   font-weight: 700;
   color: var(--foreground);
-  background: linear-gradient(to top, oklch(0.70 0.15 75 / 12%) 40%, transparent 40%);
-  padding: 0 0.1em;
+  background: linear-gradient(to top, oklch(0.70 0.15 75 / 18%) 35%, transparent 35%);
+  padding: 0 0.15em;
+  text-shadow: 0 0 12px oklch(0.70 0.15 75 / 8%);
+}
+
+.dark .prose-kabbalah strong {
+  background: linear-gradient(to top, oklch(0.75 0.15 75 / 22%) 35%, transparent 35%);
+  text-shadow: 0 0 16px oklch(0.75 0.15 75 / 10%);
 }
 
 .prose-kabbalah em {
   font-style: italic;
-  color: oklch(0.55 0.08 75);
+  color: oklch(0.50 0.10 280);
 }
 
 .dark .prose-kabbalah em {
-  color: oklch(0.78 0.08 80);
+  color: oklch(0.72 0.10 280);
 }
 
 .prose-kabbalah blockquote {
-  border-left: 3px solid var(--gold);
-  padding: 1.25em 1.25em 1.25em 1.75em;
+  border-left: 4px solid transparent;
+  border-image: linear-gradient(to bottom, oklch(0.75 0.15 75), oklch(0.55 0.14 280), oklch(0.75 0.15 75)) 1;
+  padding: 1.5em 1.5em 1.5em 2em;
   margin: 2em 0;
   font-style: italic;
   color: var(--muted-foreground);
   position: relative;
-  background: oklch(0.70 0.15 75 / 4%);
-  border-radius: 0 12px 12px 0;
-  box-shadow: inset 0 0 30px oklch(0.70 0.15 75 / 3%);
+  background:
+    linear-gradient(135deg, oklch(0.70 0.15 75 / 5%), oklch(0.50 0.10 280 / 3%)),
+    oklch(0.70 0.15 75 / 2%);
+  border-radius: 0 16px 16px 0;
+  box-shadow:
+    inset 0 0 40px oklch(0.70 0.15 75 / 4%),
+    0 4px 20px oklch(0.70 0.15 75 / 3%);
 }
 
 .dark .prose-kabbalah blockquote {
-  background: oklch(0.75 0.15 75 / 6%);
-  box-shadow: inset 0 0 30px oklch(0.75 0.15 75 / 4%);
+  background:
+    linear-gradient(135deg, oklch(0.75 0.15 75 / 8%), oklch(0.45 0.12 280 / 5%)),
+    oklch(0.75 0.15 75 / 4%);
+  box-shadow:
+    inset 0 0 50px oklch(0.75 0.15 75 / 5%),
+    0 4px 24px oklch(0.75 0.15 75 / 4%);
 }
 
 .prose-kabbalah blockquote::before {
   content: '\201C';
   position: absolute;
-  top: -0.15em;
-  left: 0.2em;
-  font-size: 3em;
-  color: var(--gold);
-  opacity: 0.25;
+  top: -0.2em;
+  left: 0.15em;
+  font-size: 3.5em;
+  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.55 0.14 280));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  opacity: 0.35;
   font-family: var(--font-playfair), Georgia, serif;
   line-height: 1;
+  filter: drop-shadow(0 2px 8px oklch(0.70 0.15 75 / 15%));
 }
 
 .prose-kabbalah blockquote::after {
   content: '\201D';
   position: absolute;
-  bottom: -0.3em;
-  right: 0.5em;
-  font-size: 3em;
-  color: var(--gold);
-  opacity: 0.25;
+  bottom: -0.4em;
+  right: 0.4em;
+  font-size: 3.5em;
+  background: linear-gradient(135deg, oklch(0.55 0.14 280), oklch(0.75 0.15 75));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  opacity: 0.35;
   font-family: var(--font-playfair), Georgia, serif;
   line-height: 1;
+  filter: drop-shadow(0 2px 8px oklch(0.70 0.15 75 / 15%));
 }
 
 .prose-kabbalah ul,
@@ -403,13 +537,15 @@
 }
 
 .prose-kabbalah ul li::before {
-  content: '✦';
+  content: '⟡';
   position: absolute;
   left: 0;
   top: 0.05em;
-  color: var(--gold);
-  opacity: 0.6;
-  font-size: 0.7em;
+  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.55 0.14 280));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 0.65em;
 }
 
 .prose-kabbalah li {
@@ -418,16 +554,18 @@
 
 .prose-kabbalah hr {
   border: none;
-  height: 1px;
+  height: 2px;
   background: linear-gradient(
     90deg,
     transparent,
-    oklch(0.70 0.15 75 / 20%),
+    oklch(0.70 0.15 75 / 15%),
+    oklch(0.55 0.14 280 / 30%),
     oklch(0.70 0.15 75 / 50%),
-    oklch(0.70 0.15 75 / 20%),
+    oklch(0.55 0.14 280 / 30%),
+    oklch(0.70 0.15 75 / 15%),
     transparent
   );
-  margin: 2.5em 0;
+  margin: 3em 0;
   position: relative;
 }
 
@@ -437,11 +575,14 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  color: var(--gold);
-  opacity: 0.4;
-  font-size: 0.8em;
-  background: var(--background);
-  padding: 0 0.5em;
+  background: linear-gradient(135deg, oklch(0.75 0.15 75), oklch(0.55 0.14 280));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 1em;
+  background-color: var(--background);
+  padding: 0 0.75em;
+  box-shadow: 0 0 12px oklch(0.70 0.15 75 / 15%);
 }
 
 .prose-kabbalah a {
@@ -474,11 +615,15 @@
 }
 
 .prose-kabbalah th {
-  background: var(--muted);
+  background: linear-gradient(135deg, oklch(0.70 0.12 75 / 8%), oklch(0.50 0.10 280 / 5%));
   font-weight: 600;
   font-size: 0.875rem;
   font-family: var(--font-sans);
   color: var(--gold);
+}
+
+.dark .prose-kabbalah th {
+  background: linear-gradient(135deg, oklch(0.75 0.12 75 / 12%), oklch(0.45 0.10 280 / 8%));
 }
 
 .prose-kabbalah code {
@@ -527,4 +672,193 @@
   opacity: 1;
   transform: translateY(0);
   transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* ─── Mystical Decorative Patterns ────────────────────────────────────── */
+
+/* Sacred geometry background pattern */
+.mystical-bg {
+  position: relative;
+}
+
+.mystical-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 15% 10%, oklch(0.70 0.12 75 / 6%), transparent 40%),
+    radial-gradient(ellipse at 85% 90%, oklch(0.50 0.10 280 / 5%), transparent 40%),
+    radial-gradient(ellipse at 50% 50%, oklch(0.70 0.08 75 / 3%), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dark .mystical-bg::before {
+  background:
+    radial-gradient(ellipse at 15% 10%, oklch(0.75 0.12 75 / 8%), transparent 40%),
+    radial-gradient(ellipse at 85% 90%, oklch(0.45 0.10 280 / 7%), transparent 40%),
+    radial-gradient(ellipse at 50% 50%, oklch(0.75 0.08 75 / 4%), transparent 60%);
+}
+
+/* Chapter card gradient glow on hover */
+.chapter-card-glow {
+  position: relative;
+  overflow: hidden;
+}
+
+.chapter-card-glow::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, oklch(0.70 0.15 75 / 6%), transparent 50%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.chapter-card-glow:hover::after {
+  opacity: 1;
+}
+
+/* Ornamental section divider with mystical flair */
+.mystical-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 2rem 0;
+  color: oklch(0.70 0.12 75 / 25%);
+}
+
+.mystical-divider::before,
+.mystical-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+}
+
+.mystical-divider::before {
+  background: linear-gradient(to right, transparent, oklch(0.70 0.12 75 / 30%), oklch(0.55 0.10 280 / 20%));
+}
+
+.mystical-divider::after {
+  background: linear-gradient(to left, transparent, oklch(0.70 0.12 75 / 30%), oklch(0.55 0.10 280 / 20%));
+}
+
+/* Stat card gradient variants */
+.stat-gold {
+  background: linear-gradient(135deg, oklch(0.95 0.02 75), oklch(0.93 0.03 75 / 50%));
+  border-top: 3px solid;
+  border-image: linear-gradient(to right, oklch(0.70 0.15 75), oklch(0.60 0.12 55)) 1;
+}
+.dark .stat-gold {
+  background: linear-gradient(135deg, oklch(0.16 0.02 270), oklch(0.18 0.03 270 / 50%));
+  border-image: linear-gradient(to right, oklch(0.75 0.15 75), oklch(0.65 0.12 55)) 1;
+}
+
+.stat-purple {
+  background: linear-gradient(135deg, oklch(0.95 0.02 280), oklch(0.93 0.03 280 / 50%));
+  border-top: 3px solid;
+  border-image: linear-gradient(to right, oklch(0.55 0.14 280), oklch(0.60 0.12 300)) 1;
+}
+.dark .stat-purple {
+  background: linear-gradient(135deg, oklch(0.16 0.03 270), oklch(0.18 0.04 280 / 50%));
+  border-image: linear-gradient(to right, oklch(0.60 0.14 280), oklch(0.65 0.12 300)) 1;
+}
+
+.stat-emerald {
+  background: linear-gradient(135deg, oklch(0.95 0.02 150), oklch(0.93 0.03 150 / 50%));
+  border-top: 3px solid;
+  border-image: linear-gradient(to right, oklch(0.55 0.14 150), oklch(0.50 0.12 160)) 1;
+}
+.dark .stat-emerald {
+  background: linear-gradient(135deg, oklch(0.16 0.02 270), oklch(0.18 0.03 150 / 50%));
+  border-image: linear-gradient(to right, oklch(0.60 0.14 150), oklch(0.55 0.12 160)) 1;
+}
+
+.stat-amber {
+  background: linear-gradient(135deg, oklch(0.95 0.02 55), oklch(0.93 0.03 55 / 50%));
+  border-top: 3px solid;
+  border-image: linear-gradient(to right, oklch(0.65 0.16 55), oklch(0.60 0.14 45)) 1;
+}
+.dark .stat-amber {
+  background: linear-gradient(135deg, oklch(0.16 0.02 270), oklch(0.18 0.03 55 / 50%));
+  border-image: linear-gradient(to right, oklch(0.70 0.16 55), oklch(0.65 0.14 45)) 1;
+}
+
+/* Flashcard category-specific gradients */
+.flashcard-sephiroth {
+  background: linear-gradient(135deg, oklch(0.18 0.05 280), oklch(0.14 0.04 270)) !important;
+  border-color: oklch(0.60 0.15 280 / 25%) !important;
+}
+
+.flashcard-archanges {
+  background: linear-gradient(135deg, oklch(0.18 0.05 75), oklch(0.14 0.04 55)) !important;
+  border-color: oklch(0.75 0.15 75 / 25%) !important;
+}
+
+.flashcard-noms-divins {
+  background: linear-gradient(135deg, oklch(0.16 0.04 55), oklch(0.13 0.03 45)) !important;
+  border-color: oklch(0.70 0.14 55 / 25%) !important;
+}
+
+.flashcard-cosmologie {
+  background: linear-gradient(135deg, oklch(0.16 0.04 200), oklch(0.13 0.03 220)) !important;
+  border-color: oklch(0.60 0.12 200 / 25%) !important;
+}
+
+.flashcard-symboles {
+  background: linear-gradient(135deg, oklch(0.17 0.04 330), oklch(0.14 0.03 340)) !important;
+  border-color: oklch(0.65 0.12 330 / 25%) !important;
+}
+
+/* Floating animation for decorative elements */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Pulse glow animation */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px oklch(0.70 0.15 75 / 10%); }
+  50% { box-shadow: 0 0 20px oklch(0.70 0.15 75 / 25%); }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+/* Shimmer sweep animation for cards */
+@keyframes shimmer-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.shimmer-hover {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-hover::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, oklch(0.75 0.15 75 / 8%), transparent);
+  transform: translateX(-100%);
+  transition: none;
+  pointer-events: none;
+}
+
+.shimmer-hover:hover::after {
+  animation: shimmer-sweep 0.8s ease-out;
 }

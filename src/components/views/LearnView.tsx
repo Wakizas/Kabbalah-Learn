@@ -392,16 +392,25 @@ function LessonListCard({
     >
       <button
         onClick={() => onSelect(chapter)}
-        className={`w-full text-left glass-card border-l-4 ${accentClass} rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-gold/5 ${isSubChapter ? 'ml-4 md:ml-8' : ''}`}
+        className={`w-full text-left shimmer-hover chapter-card-glow rounded-2xl transition-all duration-300 hover:shadow-lg ${isSubChapter ? 'ml-4 md:ml-8' : ''}`}
+        style={{
+          background: `linear-gradient(135deg, ${color}08 0%, ${color}04 40%, transparent 100%)`,
+          borderLeft: `4px solid ${color}`,
+          boxShadow: `0 1px 3px ${color}08`,
+        }}
       >
         <div className={`p-4 md:p-5 ${isSubChapter ? 'p-3 md:p-4' : ''}`}>
           <div className="flex items-start gap-3">
-            {/* Colored icon */}
+            {/* Colored icon — larger, with gradient bg */}
             <div
-              className="flex items-center justify-center size-10 md:size-12 rounded-xl shrink-0"
-              style={{ backgroundColor: `${color}15`, border: `1px solid ${color}30` }}
+              className="flex items-center justify-center size-11 md:size-14 rounded-xl shrink-0 animate-pulse-glow"
+              style={{
+                background: `linear-gradient(135deg, ${color}20, ${color}08)`,
+                border: `1.5px solid ${color}35`,
+                boxShadow: `0 0 16px ${color}12`,
+              }}
             >
-              <ChapterIcon className="size-5" style={{ color }} />
+              <ChapterIcon className="size-5 md:size-6" style={{ color }} />
             </div>
 
             <div className="flex-1 min-w-0">
@@ -421,7 +430,9 @@ function LessonListCard({
               {/* Tags row */}
               <div className="flex items-center gap-2 mt-2 flex-wrap">
                 {hasQuizzes && (
-                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-gold/10 text-gold border border-gold/20">
+                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full text-gold border border-gold/20"
+                    style={{ backgroundColor: `${color}10`, borderColor: `${color}25` }}
+                  >
                     <GraduationCap className="size-2.5" />
                     {quizCount} question{quizCount > 1 ? 's' : ''}
                   </span>
@@ -483,14 +494,26 @@ function CourseDetailView({
       <div
         className="relative rounded-2xl overflow-hidden mb-6"
         style={{
-          background: `linear-gradient(135deg, ${color}15 0%, ${color}05 50%, transparent 100%)`,
+          background: `linear-gradient(135deg, ${color}18 0%, ${color}08 40%, oklch(0.50 0.10 280 / 4%) 100%)`,
         }}
       >
+        {/* Decorative floating corner ornaments */}
+        <div className="absolute top-4 right-4 text-2xl opacity-10 animate-float" style={{ color }}>✦</div>
+        <div className="absolute bottom-4 left-4 text-lg opacity-10 animate-float" style={{ color, animationDelay: '2s' }}>⟡</div>
+        {/* Subtle inner border glow */}
+        <div className="absolute inset-0 rounded-2xl pointer-events-none"
+          style={{ boxShadow: `inset 0 0 60px ${color}10` }}
+        />
+
         <div className="p-6 md:p-8">
           <div className="flex items-center gap-4 mb-4">
             <div
-              className="flex items-center justify-center size-14 md:size-16 rounded-2xl"
-              style={{ backgroundColor: `${color}20`, border: `2px solid ${color}35` }}
+              className="flex items-center justify-center size-14 md:size-16 rounded-2xl animate-pulse-glow"
+              style={{
+                background: `linear-gradient(135deg, ${color}25, ${color}10)`,
+                border: `2px solid ${color}40`,
+                boxShadow: `0 0 24px ${color}15`,
+              }}
             >
               <ChapterIcon className="size-7 md:size-8" style={{ color }} />
             </div>
@@ -509,16 +532,20 @@ function CourseDetailView({
 
           {/* Decorative divider */}
           <div className="flex items-center gap-3 mt-4 mb-4">
-            <div className="h-px flex-1" style={{ background: `linear-gradient(to right, ${color}40, transparent)` }} />
-            <span style={{ color: `${color}80` }} className="text-lg">✦</span>
-            <div className="h-px flex-1" style={{ background: `linear-gradient(to left, ${color}40, transparent)` }} />
+            <div className="h-px flex-1" style={{ background: `linear-gradient(to right, ${color}50, oklch(0.55 0.14 280 / 20%), transparent)` }} />
+            <span style={{ color: `${color}80` }} className="text-lg">⟡</span>
+            <div className="h-px flex-1" style={{ background: `linear-gradient(to left, ${color}50, oklch(0.55 0.14 280 / 20%), transparent)` }} />
           </div>
 
           {/* Essence paragraph */}
           <div className="flex items-start gap-3">
             <div
-              className="flex items-center justify-center size-8 rounded-full shrink-0 mt-0.5"
-              style={{ backgroundColor: `${color}15`, border: `1px solid ${color}25` }}
+              className="flex items-center justify-center size-9 rounded-full shrink-0 mt-0.5"
+              style={{
+                background: `linear-gradient(135deg, ${color}20, ${color}08)`,
+                border: `1px solid ${color}30`,
+                boxShadow: `0 0 12px ${color}10`,
+              }}
             >
               <Lightbulb className="size-4" style={{ color }} />
             </div>
@@ -550,15 +577,26 @@ function CourseDetailView({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.08 }}
-              className="flex items-start gap-3 p-3 md:p-4 rounded-xl border border-border/30 bg-card/50 hover:bg-card/80 transition-colors"
+              className="shimmer-hover flex items-start gap-3 p-3 md:p-4 rounded-xl border transition-all hover:shadow-md"
+              style={{
+                borderColor: `${color}20`,
+                background: `linear-gradient(135deg, ${color}05, transparent)`,
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.borderColor = `${color}40`; e.currentTarget.style.boxShadow = `0 4px 16px ${color}10` }}
+              onMouseLeave={(e) => { e.currentTarget.style.borderColor = `${color}20`; e.currentTarget.style.boxShadow = 'none' }}
             >
               <div
-                className="flex items-center justify-center size-7 rounded-lg shrink-0 mt-0.5 text-xs font-bold"
-                style={{ backgroundColor: `${color}15`, color, border: `1px solid ${color}25` }}
+                className="flex items-center justify-center size-8 rounded-lg shrink-0 mt-0.5 text-xs font-bold"
+                style={{
+                  background: `linear-gradient(135deg, ${color}20, ${color}08)`,
+                  color,
+                  border: `1px solid ${color}30`,
+                  boxShadow: `0 0 10px ${color}08`,
+                }}
               >
                 {i + 1}
               </div>
-              <p className="text-sm md:text-base text-foreground/80 leading-relaxed">
+              <p className="text-sm md:text-base text-foreground/85 leading-relaxed">
                 {point}
               </p>
             </motion.div>
@@ -581,15 +619,26 @@ function CourseDetailView({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* Read full chapter */}
+          {/* Read full chapter — more prominent */}
           <motion.button
-            whileHover={{ scale: 1.01 }}
-            whileTap={{ scale: 0.99 }}
+            whileHover={{ scale: 1.02, y: -2 }}
+            whileTap={{ scale: 0.98 }}
             onClick={() => onReadChapter(chapter.id)}
-            className="flex items-center gap-3 p-4 md:p-5 rounded-xl border-2 border-gold/20 bg-gold/5 hover:bg-gold/10 hover:border-gold/40 transition-all text-left group"
+            className="flex items-center gap-3 p-4 md:p-5 rounded-xl border-2 transition-all text-left group"
+            style={{
+              borderColor: `${color}25`,
+              background: `linear-gradient(135deg, ${color}10, ${color}04)`,
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = `${color}50`; e.currentTarget.style.boxShadow = `0 8px 24px ${color}12` }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = `${color}25`; e.currentTarget.style.boxShadow = 'none' }}
           >
-            <div className="flex items-center justify-center size-12 rounded-xl bg-gold/10 border border-gold/20 group-hover:bg-gold/15 transition-colors">
-              <ScrollText className="size-6 text-gold" />
+            <div className="flex items-center justify-center size-12 rounded-xl border transition-colors"
+              style={{
+                background: `linear-gradient(135deg, ${color}15, ${color}05)`,
+                borderColor: `${color}30`,
+              }}
+            >
+              <ScrollText className="size-6" style={{ color }} />
             </div>
             <div className="flex-1">
               <h3 className="font-serif font-semibold text-foreground text-sm md:text-base">
@@ -599,31 +648,44 @@ function CourseDetailView({
                 Accédez au texte intégral dans le mode Lecteur
               </p>
             </div>
-            <ArrowRight className="size-4 text-gold/50 group-hover:text-gold group-hover:translate-x-0.5 transition-all" />
+            <ArrowRight className="size-4 transition-all" style={{ color: `${color}60` }}
+              onMouseEnter={(e) => { (e.target as HTMLElement).style.color = color }}
+            />
           </motion.button>
 
-          {/* Take quiz */}
+          {/* Take quiz — more engaging */}
           {hasQuizzes && (
             <motion.button
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
+              whileHover={{ scale: 1.02, y: -2 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => onStartQuiz(chapter)}
               disabled={quizPassed}
               className={`flex items-center gap-3 p-4 md:p-5 rounded-xl border-2 transition-all text-left group ${
                 quizPassed
                   ? 'border-emerald-500/20 bg-emerald-500/5 opacity-70'
-                  : 'border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10 hover:border-amber-500/40'
+                  : ''
               }`}
+              style={!quizPassed ? {
+                borderColor: `${color}25`,
+                background: `linear-gradient(135deg, oklch(0.55 0.14 45 / 6%), ${color}04)`,
+              } : undefined}
+              onMouseEnter={!quizPassed ? (e) => { e.currentTarget.style.borderColor = `${color}50`; e.currentTarget.style.boxShadow = `0 8px 24px ${color}12` } : undefined}
+              onMouseLeave={!quizPassed ? (e) => { e.currentTarget.style.borderColor = `${color}25`; e.currentTarget.style.boxShadow = 'none' } : undefined}
             >
               <div className={`flex items-center justify-center size-12 rounded-xl border transition-colors ${
                 quizPassed
                   ? 'bg-emerald-500/10 border-emerald-500/20'
-                  : 'bg-amber-500/10 border-amber-500/20 group-hover:bg-amber-500/15'
-              }`}>
+                  : ''
+              }`}
+                style={!quizPassed ? {
+                  background: `linear-gradient(135deg, ${color}15, oklch(0.55 0.14 45 / 8%))`,
+                  borderColor: `${color}30`,
+                } : undefined}
+              >
                 {quizPassed ? (
                   <CheckCircle2 className="size-6 text-emerald-500" />
                 ) : (
-                  <GraduationCap className="size-6 text-amber-500" />
+                  <GraduationCap className="size-6" style={{ color }} />
                 )}
               </div>
               <div className="flex-1">
@@ -640,7 +702,7 @@ function CourseDetailView({
                 </p>
               </div>
               {!quizPassed && (
-                <ArrowRight className="size-4 text-amber-500/50 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight className="size-4 transition-all" style={{ color: `${color}50` }} />
               )}
             </motion.button>
           )}
@@ -648,10 +710,10 @@ function CourseDetailView({
       </div>
 
       {/* Decorative end */}
-      <div className="flex items-center justify-center gap-3 text-gold/20 mt-8">
-        <div className="h-px w-16 bg-gradient-to-r from-transparent to-gold/20" />
-        <span className="text-sm">✦</span>
-        <div className="h-px w-16 bg-gradient-to-l from-transparent to-gold/20" />
+      <div className="flex items-center justify-center gap-3 mt-8">
+        <div className="h-px w-20" style={{ background: `linear-gradient(to right, transparent, ${color}30)` }} />
+        <span style={{ color: `${color}50` }} className="text-lg">⟡</span>
+        <div className="h-px w-20" style={{ background: `linear-gradient(to left, transparent, ${color}30)` }} />
       </div>
     </motion.div>
   )
@@ -1004,20 +1066,25 @@ export default function LearnView() {
   // ─── Course List View ───────────────────────────────────────────────────
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 max-w-4xl mx-auto">
+    <div className="p-4 md:p-6 lg:p-8 max-w-4xl mx-auto mystical-bg">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="mb-6"
+        className="mb-6 relative z-10"
       >
         <div className="flex items-center gap-3 mb-2">
-          <div className="flex items-center justify-center size-10 rounded-xl bg-gradient-to-br from-amber-500/15 to-amber-600/5 border border-amber-500/20">
+          <div className="flex items-center justify-center size-11 rounded-xl animate-pulse-glow"
+            style={{
+              background: 'linear-gradient(135deg, oklch(0.70 0.15 75 / 18%), oklch(0.55 0.14 280 / 8%))',
+              border: '1.5px solid oklch(0.70 0.15 75 / 25%)',
+            }}
+          >
             <GraduationCap className="size-5 text-gold" />
           </div>
           <div>
-            <h1 className="text-2xl font-serif font-bold text-foreground">
+            <h1 className="text-2xl font-serif font-bold gradient-text">
               Parcours d&apos;apprentissage
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -1027,7 +1094,12 @@ export default function LearnView() {
         </div>
 
         {/* Info banner */}
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-gradient-to-r from-gold/8 via-gold/5 to-transparent border border-gold/15 mb-4">
+        <div className="flex items-start gap-2.5 p-3 rounded-xl border mb-4"
+          style={{
+            background: 'linear-gradient(135deg, oklch(0.70 0.12 75 / 6%), oklch(0.50 0.10 280 / 3%), transparent)',
+            borderColor: 'oklch(0.70 0.12 75 / 15%)',
+          }}
+        >
           <BookOpen className="size-4 text-gold mt-0.5 shrink-0" />
           <p className="text-xs text-muted-foreground leading-relaxed">
             Cliquez sur un cours pour voir sa <strong className="text-foreground">synthèse et les notions clés</strong>.
@@ -1036,17 +1108,22 @@ export default function LearnView() {
         </div>
 
         {/* Overall Progress */}
-        <Card className="glass-card overflow-hidden">
-          <CardContent className="p-4">
+        <Card className="overflow-hidden border-0"
+          style={{
+            background: 'linear-gradient(135deg, oklch(0.70 0.12 75 / 5%), oklch(0.50 0.10 280 / 3%))',
+          }}
+        >
+          <CardContent className="p-4 relative">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold/50 via-purple-500/30 to-gold/50" />
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium">Progression globale</span>
-              <span className="text-sm text-gold font-bold tabular-nums">
+              <span className="text-sm font-bold tabular-nums gradient-text">
                 {completedLessons}/{totalLessons} leçons ({progressPercent}%)
               </span>
             </div>
             <Progress
               value={progressPercent}
-              className="h-2.5 [&>div]:bg-gradient-to-r [&>div]:from-amber-500 [&>div]:to-yellow-400"
+              className="h-2.5 [&>div]:bg-gradient-to-r [&>div]:from-purple-500 [&>div]:via-gold [&>div]:to-amber-400 [&>div]:rounded-full"
             />
             <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
               {chaptersWithQuizzes.length > 0 && (

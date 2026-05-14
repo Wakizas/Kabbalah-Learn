@@ -18,6 +18,9 @@ interface AppState {
   // Navigation history for back button
   viewHistory: ViewType[]
 
+  // Hydration flag — true once persist middleware has rehydrated from localStorage
+  _hasHydrated: boolean
+
   setActiveView: (view: ViewType) => void
   goBack: () => void
   setSelectedChapterId: (id: number | null) => void
@@ -29,6 +32,7 @@ interface AppState {
   setReadChapterIds: (ids: number[]) => void
   addReadChapterId: (id: number) => void
   setAuth: (auth: { isAuthenticated: boolean; email: string | null; name: string | null }) => void
+  setHasHydrated: (v: boolean) => void
   reset: () => void
 }
 
@@ -44,6 +48,7 @@ const initialState = {
   userEmail: null as string | null,
   userName: null as string | null,
   viewHistory: [] as ViewType[],
+  _hasHydrated: false,
 }
 
 export const useAppStore = create<AppState>()(
@@ -80,6 +85,7 @@ export const useAppStore = create<AppState>()(
         userEmail: auth.email,
         userName: auth.name,
       }),
+      setHasHydrated: (v) => set({ _hasHydrated: v }),
       reset: () => set(initialState),
     }),
     {
@@ -93,6 +99,10 @@ export const useAppStore = create<AppState>()(
         userName: state.userName,
         viewHistory: state.viewHistory,
       }),
+      // Mark hydration as complete so the UI can trust persisted values
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true)
+      },
     }
   )
 )
