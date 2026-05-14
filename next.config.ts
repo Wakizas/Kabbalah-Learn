@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
+  output: "standalone",
   allowedDevOrigins: [
     // Allow preview panel cross-origin requests (wildcard subdomains)
     "**.space-z.ai",
