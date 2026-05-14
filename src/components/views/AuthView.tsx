@@ -6,7 +6,7 @@ import { useAppStore } from '@/lib/store'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Sparkles, Mail, Lock, User, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react'
+import { Sparkles, Mail, Lock, User, ArrowRight, Loader2, Eye, EyeOff, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 // ─── French error message translator ──────────────────────────────────────────
@@ -18,10 +18,10 @@ function translateAuthError(error: unknown): string {
 
   // Password errors
   if (msg.includes('invalid login credentials') || msg.includes('invalid password')) {
-    return 'Email ou mot de passe incorrect. Veuillez réessayer.'
+    return 'Email ou mot de passe incorrect. Veuillez vérifier vos identifiants.'
   }
   if (msg.includes('password') && msg.includes('weak')) {
-    return 'Le mot de passe est trop faible. Utilisez au moins 6 caractères.'
+    return 'Le mot de passe est trop faible. Utilisez au moins 6 caractères avec des lettres et des chiffres.'
   }
   if (msg.includes('password') && msg.includes('short')) {
     return 'Le mot de passe doit contenir au moins 6 caractères.'
@@ -29,41 +29,44 @@ function translateAuthError(error: unknown): string {
 
   // Email errors
   if (msg.includes('email not confirmed') || msg.includes('email_not_confirmed')) {
-    return 'Votre email n\'a pas encore été confirmé. Vérifiez votre boîte de réception.'
+    return 'Votre email n\'a pas encore été confirmé. Vérifiez votre boîte de réception (et vos spams).'
   }
   if (msg.includes('already registered') || msg.includes('user already registered')) {
-    return 'Cet email est déjà utilisé. Essayez de vous connecter.'
+    return 'Cet email est déjà utilisé. Essayez de vous connecter ou utilisez un autre email.'
   }
   if (msg.includes('invalid email')) {
-    return 'L\'adresse email n\'est pas valide.'
+    return 'L\'adresse email n\'est pas valide. Veuillez la vérifier.'
   }
 
   // Rate limiting
   if (msg.includes('rate limit') || msg.includes('too many requests') || msg.includes('too many')) {
-    return 'Trop de tentatives. Veuillez patienter quelques instants avant de réessayer.'
+    return 'Trop de tentatives. Patientez quelques minutes avant de réessayer.'
   }
 
   // Network errors
   if (msg.includes('network') || msg.includes('fetch')) {
-    return 'Erreur de connexion. Vérifiez votre connexion internet.'
+    return 'Erreur de connexion. Vérifiez votre connexion internet et réessayez.'
   }
 
   // Database/trigger errors
   if (msg.includes('database error') || msg.includes('saving new user') || msg.includes('trigger')) {
-    return 'Erreur technique lors de la création du compte. Veuillez réessayer.'
+    return 'Erreur technique lors de la création du compte. Veuillez réessayer dans quelques instants.'
   }
 
   // Generic signup error
   if (msg.includes('signup') && msg.includes('disabled')) {
-    return 'Les inscriptions sont temporairement désactivées.'
+    return 'Les inscriptions sont temporairement désactivées. Veuillez réessayer plus tard.'
   }
 
   // OTP/Magic link errors
   if (msg.includes('otp') && msg.includes('expired')) {
-    return 'Le lien a expiré. Veuillez en demander un nouveau.'
+    return 'Le lien magique a expiré. Veuillez en demander un nouveau.'
+  }
+  if (msg.includes('otp')) {
+    return 'Erreur avec le lien magique. Veuillez réessayer.'
   }
 
-  // Fallback - return a cleaned-up version
+  // Fallback
   return error.message || 'Une erreur est survenue. Veuillez réessayer.'
 }
 
@@ -78,9 +81,15 @@ export function AuthView() {
   const [showPassword, setShowPassword] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string; name?: string }>({})
+  const [authError, setAuthError] = useState<string | null>(null)
 
   const supabase = createClient()
   const setAuth = useAppStore((s) => s.setAuth)
+
+  const clearErrors = () => {
+    setFieldErrors({})
+    setAuthError(null)
+  }
 
   const validate = (): boolean => {
     const errors: { email?: string; password?: string; name?: string } = {}
@@ -111,8 +120,8 @@ export function AuthView() {
     if (!validate()) return
 
     setLoading(true)
+    clearErrors()
     setSuccessMessage(null)
-    setFieldErrors({})
 
     try {
       if (isLogin) {
@@ -124,6 +133,8 @@ export function AuthView() {
 
         toast.success('Connexion réussie !', {
           description: 'Bienvenue sur la plateforme.',
+          icon: <CheckCircle2 className="size-4 text-emerald-500" />,
+          duration: 4000,
         })
       } else {
         const res = await fetch('/api/auth/signup', {
@@ -137,12 +148,24 @@ export function AuthView() {
           const errorMsg = data.error || 'Erreur lors de l\'inscription'
 
           // Show specific field error or general error
-          if (errorMsg.toLowerCase().includes('email') && errorMsg.toLowerCase().includes('déjà')) {
+          if (errorMsg.toLowerCase().includes('email') && (errorMsg.toLowerCase().includes('déjà') || errorMsg.toLowerCase().includes('already'))) {
             setFieldErrors({ email: 'Cet email est déjà utilisé' })
+            toast.error('Email déjà utilisé', {
+              description: 'Essayez de vous connecter ou utilisez un autre email.',
+              duration: 5000,
+            })
           } else if (errorMsg.toLowerCase().includes('mot de passe') || errorMsg.toLowerCase().includes('password')) {
             setFieldErrors({ password: errorMsg })
+            toast.error('Problème de mot de passe', {
+              description: errorMsg,
+              duration: 5000,
+            })
           } else {
-            toast.error(errorMsg)
+            setAuthError(errorMsg)
+            toast.error('Erreur d\'inscription', {
+              description: errorMsg,
+              duration: 5000,
+            })
           }
           return
         }
@@ -152,7 +175,8 @@ export function AuthView() {
             setSuccessMessage('Un email de confirmation vous a été envoyé. Vérifiez votre boîte de réception !')
             toast.success('Inscription réussie !', {
               description: 'Vérifiez votre email pour confirmer votre compte.',
-              duration: 6000,
+              duration: 8000,
+              icon: <Mail className="size-4 text-gold" />,
             })
           } else {
             // Auto-login after signup
@@ -160,9 +184,15 @@ export function AuthView() {
             if (loginError) {
               setSuccessMessage('Compte créé ! Veuillez vous connecter avec vos identifiants.')
               setIsLogin(true)
+              toast.success('Compte créé !', {
+                description: 'Connectez-vous avec vos identifiants.',
+                duration: 5000,
+              })
             } else {
               toast.success('Compte créé avec succès !', {
                 description: 'Bienvenue sur la plateforme !',
+                icon: <Sparkles className="size-4 text-gold" />,
+                duration: 5000,
               })
             }
           }
@@ -170,7 +200,14 @@ export function AuthView() {
       }
     } catch (err: unknown) {
       const message = translateAuthError(err)
-      toast.error(message, { duration: 5000 })
+      setAuthError(message)
+
+      // Show a prominent toast notification
+      toast.error(isLogin ? 'Échec de connexion' : 'Échec d\'inscription', {
+        description: message,
+        duration: 6000,
+        icon: <AlertCircle className="size-4 text-destructive" />,
+      })
     } finally {
       setLoading(false)
     }
@@ -179,21 +216,32 @@ export function AuthView() {
   const handleMagicLink = async () => {
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setFieldErrors({ email: 'Entrez un email valide pour recevoir le lien' })
+      toast.error('Email requis', {
+        description: 'Entrez votre email pour recevoir le lien magique.',
+        duration: 4000,
+      })
       return
     }
 
     setLoading(true)
+    clearErrors()
     try {
       const { error: authError } = await supabase.auth.signInWithOtp({ email })
       if (authError) throw authError
 
       setSuccessMessage('Lien magique envoyé ! Vérifiez votre email.')
       toast.success('Lien magique envoyé !', {
-        description: 'Vérifiez votre boîte de réception.',
-        duration: 5000,
+        description: 'Vérifiez votre boîte de réception (et vos spams).',
+        duration: 8000,
+        icon: <Mail className="size-4 text-gold" />,
       })
     } catch (err: unknown) {
-      toast.error(translateAuthError(err))
+      const message = translateAuthError(err)
+      setAuthError(message)
+      toast.error('Erreur', {
+        description: message,
+        duration: 5000,
+      })
     } finally {
       setLoading(false)
     }
@@ -207,6 +255,7 @@ export function AuthView() {
     })
     toast.info('Mode invité activé', {
       description: 'Certaines fonctionnalités nécessitent un compte.',
+      duration: 4000,
     })
   }
 
@@ -233,6 +282,14 @@ export function AuthView() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {/* General auth error banner */}
+            {authError && (
+              <div className="flex items-start gap-2 text-sm text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2.5 mb-4">
+                <AlertCircle className="size-4 shrink-0 mt-0.5" />
+                <span>{authError}</span>
+              </div>
+            )}
+
             <form onSubmit={handleEmailAuth} className="space-y-4">
               {!isLogin && (
                 <div className="space-y-1.5">
@@ -242,7 +299,7 @@ export function AuthView() {
                       type="text"
                       placeholder="Votre nom"
                       value={name}
-                      onChange={(e) => { setName(e.target.value); setFieldErrors((p) => ({ ...p, name: undefined })) }}
+                      onChange={(e) => { setName(e.target.value); setFieldErrors((p) => ({ ...p, name: undefined })); setAuthError(null) }}
                       className={`pl-9 ${fieldErrors.name ? 'border-red-400 focus-visible:ring-red-400/30' : ''}`}
                       required={!isLogin}
                     />
@@ -260,7 +317,7 @@ export function AuthView() {
                     type="email"
                     placeholder="Email"
                     value={email}
-                    onChange={(e) => { setEmail(e.target.value); setFieldErrors((p) => ({ ...p, email: undefined })) }}
+                    onChange={(e) => { setEmail(e.target.value); setFieldErrors((p) => ({ ...p, email: undefined })); setAuthError(null) }}
                     className={`pl-9 ${fieldErrors.email ? 'border-red-400 focus-visible:ring-red-400/30' : ''}`}
                     required
                   />
@@ -277,7 +334,7 @@ export function AuthView() {
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Mot de passe"
                     value={password}
-                    onChange={(e) => { setPassword(e.target.value); setFieldErrors((p) => ({ ...p, password: undefined })) }}
+                    onChange={(e) => { setPassword(e.target.value); setFieldErrors((p) => ({ ...p, password: undefined })); setAuthError(null) }}
                     className={`pl-9 pr-10 ${fieldErrors.password ? 'border-red-400 focus-visible:ring-red-400/30' : ''}`}
                     required
                     minLength={6}
@@ -297,7 +354,7 @@ export function AuthView() {
 
               {successMessage && (
                 <div className="flex items-start gap-2 text-sm text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2.5">
-                  <Sparkles className="size-4 shrink-0 mt-0.5 text-emerald-500" />
+                  <CheckCircle2 className="size-4 shrink-0 mt-0.5 text-emerald-500" />
                   <span>{successMessage}</span>
                 </div>
               )}
@@ -352,7 +409,7 @@ export function AuthView() {
                 type="button"
                 onClick={() => {
                   setIsLogin(!isLogin)
-                  setFieldErrors({})
+                  clearErrors()
                   setSuccessMessage(null)
                 }}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"

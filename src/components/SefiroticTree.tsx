@@ -7,7 +7,7 @@ import * as THREE from 'three'
 import { SEPHIROTH, SEPHIRAH_CONNECTIONS, type Sephirah } from '@/lib/constants'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { X, Sparkles, Crown, Eye, Heart, Shield, BookOpen, Star } from 'lucide-react'
+import { X, Sparkles, Crown, Eye, Heart, Shield, BookOpen, Star, Plus, Minus } from 'lucide-react'
 
 // ─── Sephirah Sphere Component ────────────────────────────────────────────────
 
@@ -222,9 +222,11 @@ function LightPulse({ start, end, offset, speed }: LightPulseProps) {
 function SefiroticScene({
   onSephirahClick,
   selectedId,
+  orbitRef,
 }: {
   onSephirahClick: (id: string) => void
   selectedId: string | null
+  orbitRef: React.RefObject<any>
 }) {
   // Build position lookup
   const positionMap = useMemo(() => {
@@ -300,6 +302,7 @@ function SefiroticScene({
 
       {/* Orbit Controls */}
       <OrbitControls
+        ref={orbitRef}
         enablePan
         enableZoom
         enableRotate
@@ -344,8 +347,18 @@ function SephirahInfoPanel({
   ]
 
   return (
-    <div className="absolute top-4 right-4 bottom-4 w-80 z-20 pointer-events-auto">
-      <Card className="h-full bg-[#0d0d1a]/95 border-amber-500/20 backdrop-blur-md text-white overflow-y-auto shadow-2xl shadow-amber-900/20">
+    <div
+      className="
+        absolute z-20 pointer-events-auto
+        left-0 right-0 bottom-0 top-[35%]
+        md:left-auto md:right-4 md:bottom-4 md:top-4 md:w-80
+      "
+    >
+      <Card className="h-full rounded-t-2xl md:rounded-lg bg-[#0d0d1a]/95 border-amber-500/20 backdrop-blur-md text-white overflow-y-auto shadow-2xl shadow-amber-900/20">
+        {/* Mobile drag handle */}
+        <div className="flex justify-center pt-2 md:hidden">
+          <div className="w-10 h-1 bg-amber-500/30 rounded-full" />
+        </div>
         <CardHeader className="pb-3 border-b border-amber-500/10">
           <div className="flex items-start justify-between">
             <div>
@@ -407,6 +420,7 @@ function SephirahInfoPanel({
 
 export default function SefiroticTree() {
   const [selectedSephirah, setSelectedSephirah] = useState<Sephirah | null>(null)
+  const orbitControlsRef = useRef<any>(null)
 
   const handleSephirahClick = useCallback(async (id: string) => {
     const sephirah = SEPHIROTH.find((s) => s.id === id)
@@ -430,6 +444,30 @@ export default function SefiroticTree() {
     setSelectedSephirah(null)
   }, [])
 
+  const handleZoomIn = useCallback(() => {
+    const controls = orbitControlsRef.current
+    if (!controls) return
+    const camera = controls.object
+    const target = controls.target
+    const direction = new THREE.Vector3().subVectors(camera.position, target).normalize()
+    const currentDist = camera.position.distanceTo(target)
+    const newDist = Math.max(4, Math.min(18, currentDist - 1.5))
+    camera.position.copy(target).addScaledVector(direction, newDist)
+    controls.update()
+  }, [])
+
+  const handleZoomOut = useCallback(() => {
+    const controls = orbitControlsRef.current
+    if (!controls) return
+    const camera = controls.object
+    const target = controls.target
+    const direction = new THREE.Vector3().subVectors(camera.position, target).normalize()
+    const currentDist = camera.position.distanceTo(target)
+    const newDist = Math.max(4, Math.min(18, currentDist + 1.5))
+    camera.position.copy(target).addScaledVector(direction, newDist)
+    controls.update()
+  }, [])
+
   return (
     <div className="relative w-full h-full bg-[#0a0a14]" style={{ minHeight: 'calc(100vh - 3.5rem)' }}>
       {/* 3D Canvas */}
@@ -445,21 +483,51 @@ export default function SefiroticTree() {
         <SefiroticScene
           onSephirahClick={handleSephirahClick}
           selectedId={selectedSephirah?.id ?? null}
+          orbitRef={orbitControlsRef}
         />
       </Canvas>
 
-      {/* Instruction overlay */}
+      {/* Instruction overlay - responsive text */}
       {!selectedSephirah && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
-          <div className="bg-black/50 backdrop-blur-sm rounded-full px-4 py-2 border border-amber-500/10">
-            <p className="text-amber-200/60 text-xs text-center whitespace-nowrap">
-              Cliquez sur une séphira pour en découvrir les associations · Tournez et zoomez avec la souris
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 pointer-events-none px-4 w-full max-w-lg">
+          <div className="bg-black/50 backdrop-blur-sm rounded-full px-3 py-1.5 md:px-4 md:py-2 border border-amber-500/10">
+            <p className="text-amber-200/60 text-[10px] md:text-xs text-center">
+              Cliquez sur une séphira pour en découvrir les associations · Tournez et zoomez avec{' '}
+              <span className="md:hidden">les gestes</span>
+              <span className="hidden md:inline">la souris</span>
             </p>
           </div>
         </div>
       )}
 
-      {/* Info Panel */}
+      {/* Zoom controls - bottom left */}
+      <div className="absolute bottom-6 left-4 z-10 pointer-events-none flex flex-col gap-2">
+        <button
+          onClick={handleZoomIn}
+          className="pointer-events-auto size-10 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-sm border border-amber-500/20 text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/40 active:bg-amber-500/30 transition-colors"
+          aria-label="Zoom in"
+        >
+          <Plus className="size-5" />
+        </button>
+        <button
+          onClick={handleZoomOut}
+          className="pointer-events-auto size-10 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-sm border border-amber-500/20 text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/40 active:bg-amber-500/30 transition-colors"
+          aria-label="Zoom out"
+        >
+          <Minus className="size-5" />
+        </button>
+      </div>
+
+      {/* Mobile backdrop overlay when panel is open */}
+      {selectedSephirah && (
+        <div
+          className="absolute inset-0 bg-black/40 z-10 md:hidden"
+          onClick={handleClosePanel}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Info Panel - bottom sheet on mobile, side panel on desktop */}
       {selectedSephirah && (
         <SephirahInfoPanel sephirah={selectedSephirah} onClose={handleClosePanel} />
       )}

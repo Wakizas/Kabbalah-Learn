@@ -1,4 +1,4 @@
-import { createClient } from './server'
+import { createClient, createAdminClient } from './server'
 
 // ─── Level calculation ─────────────────────────────────────────────────────
 
@@ -90,10 +90,7 @@ async function ensureProfile(userId: string, email?: string, name?: string) {
 
 // ─── Admin client helper for public/guest access ──────────────────────────
 
-export async function getAdminSupabase() {
-  // Use the server-side admin client from the server module
-  // which uses @supabase/ssr (static import) instead of dynamic import
-  const { createAdminClient } = await import('@/lib/supabase/server')
+export function getAdminSupabase() {
   return createAdminClient()
 }
 

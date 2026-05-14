@@ -266,12 +266,15 @@
   background-clip: text;
 }
 
-/* Book-like typography for chapter content */
+/* Book-like typography for chapter content — immersive reading experience */
 .prose-kabbalah {
   font-family: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
-  font-size: 16px;
-  line-height: 1.8;
+  font-size: 17px;
+  line-height: 1.85;
   color: var(--foreground);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .prose-kabbalah h1,
@@ -282,11 +285,12 @@
 .prose-kabbalah h6 {
   font-family: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
   color: var(--gold);
-  margin-top: 2em;
+  margin-top: 2.5em;
   margin-bottom: 0.75em;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -0.01em;
+  position: relative;
 }
 
 .prose-kabbalah h1 { font-size: clamp(1.5rem, 4vw, 2rem); }
@@ -294,17 +298,27 @@
 .prose-kabbalah h3 { font-size: clamp(1.1rem, 3vw, 1.375rem); }
 .prose-kabbalah h4 { font-size: 1.1rem; }
 
+/* Decorative accent before headings */
+.prose-kabbalah h2::before {
+  content: '✦ ';
+  font-size: 0.6em;
+  vertical-align: middle;
+  margin-right: 0.3em;
+  opacity: 0.6;
+}
+
 /* Drop cap for first paragraph after headings */
 .prose-kabbalah h2 + p::first-letter,
 .prose-kabbalah h1 + p::first-letter {
   float: left;
-  font-size: 3.5em;
-  line-height: 0.8;
-  padding-right: 0.1em;
+  font-size: 3.8em;
+  line-height: 0.75;
+  padding-right: 0.12em;
   padding-top: 0.05em;
   color: var(--gold);
   font-weight: 700;
   font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  text-shadow: 0 1px 2px oklch(0.70 0.15 75 / 20%);
 }
 
 .prose-kabbalah p {
@@ -314,29 +328,60 @@
   hanging-punctuation: first;
 }
 
+/* Highlight key terms */
+.prose-kabbalah strong {
+  font-weight: 700;
+  color: var(--foreground);
+  background: linear-gradient(to top, oklch(0.70 0.15 75 / 12%) 40%, transparent 40%);
+  padding: 0 0.1em;
+}
+
+.prose-kabbalah em {
+  font-style: italic;
+  color: oklch(0.55 0.08 75);
+}
+
+.dark .prose-kabbalah em {
+  color: oklch(0.78 0.08 80);
+}
+
 .prose-kabbalah blockquote {
   border-left: 3px solid var(--gold);
-  padding: 1em 0 1em 1.5em;
+  padding: 1.25em 1.25em 1.25em 1.75em;
   margin: 2em 0;
   font-style: italic;
   color: var(--muted-foreground);
   position: relative;
-  background: oklch(0.70 0.15 75 / 3%);
-  border-radius: 0 8px 8px 0;
+  background: oklch(0.70 0.15 75 / 4%);
+  border-radius: 0 12px 12px 0;
+  box-shadow: inset 0 0 30px oklch(0.70 0.15 75 / 3%);
 }
 
 .dark .prose-kabbalah blockquote {
-  background: oklch(0.75 0.15 75 / 5%);
+  background: oklch(0.75 0.15 75 / 6%);
+  box-shadow: inset 0 0 30px oklch(0.75 0.15 75 / 4%);
 }
 
 .prose-kabbalah blockquote::before {
   content: '\201C';
   position: absolute;
-  top: -0.1em;
-  left: 0.3em;
-  font-size: 2.5em;
+  top: -0.15em;
+  left: 0.2em;
+  font-size: 3em;
   color: var(--gold);
-  opacity: 0.3;
+  opacity: 0.25;
+  font-family: var(--font-playfair), Georgia, serif;
+  line-height: 1;
+}
+
+.prose-kabbalah blockquote::after {
+  content: '\201D';
+  position: absolute;
+  bottom: -0.3em;
+  right: 0.5em;
+  font-size: 3em;
+  color: var(--gold);
+  opacity: 0.25;
   font-family: var(--font-playfair), Georgia, serif;
   line-height: 1;
 }
@@ -347,17 +392,28 @@
   padding-left: 1.5em;
 }
 
+.prose-kabbalah ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.prose-kabbalah ul li {
+  position: relative;
+  padding-left: 1.5em;
+}
+
+.prose-kabbalah ul li::before {
+  content: '✦';
+  position: absolute;
+  left: 0;
+  top: 0.05em;
+  color: var(--gold);
+  opacity: 0.6;
+  font-size: 0.7em;
+}
+
 .prose-kabbalah li {
   margin-bottom: 0.5em;
-}
-
-.prose-kabbalah strong {
-  font-weight: 700;
-  color: var(--foreground);
-}
-
-.prose-kabbalah em {
-  font-style: italic;
 }
 
 .prose-kabbalah hr {
@@ -366,12 +422,26 @@
   background: linear-gradient(
     90deg,
     transparent,
-    oklch(0.70 0.15 75 / 30%),
+    oklch(0.70 0.15 75 / 20%),
     oklch(0.70 0.15 75 / 50%),
-    oklch(0.70 0.15 75 / 30%),
+    oklch(0.70 0.15 75 / 20%),
     transparent
   );
   margin: 2.5em 0;
+  position: relative;
+}
+
+.prose-kabbalah hr::after {
+  content: '✦';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--gold);
+  opacity: 0.4;
+  font-size: 0.8em;
+  background: var(--background);
+  padding: 0 0.5em;
 }
 
 .prose-kabbalah a {
@@ -386,6 +456,8 @@
 .prose-kabbalah a:hover {
   text-decoration-color: var(--gold);
   text-decoration-thickness: 2px;
+  background: oklch(0.70 0.15 75 / 8%);
+  border-radius: 2px;
 }
 
 .prose-kabbalah table {
@@ -406,6 +478,7 @@
   font-weight: 600;
   font-size: 0.875rem;
   font-family: var(--font-sans);
+  color: var(--gold);
 }
 
 .prose-kabbalah code {
@@ -433,8 +506,9 @@
 .prose-kabbalah img {
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
-  margin: 1.5em 0;
+  border-radius: 12px;
+  margin: 2em 0;
+  box-shadow: 0 4px 24px oklch(0.15 0.02 60 / 10%);
 }
 
 .prose-kabbalah sup {

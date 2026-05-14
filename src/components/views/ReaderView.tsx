@@ -15,10 +15,6 @@ async function loadDOMPurify() {
   return null
 }
 
-/**
- * Simple HTML sanitizer for server-side fallback.
- * Removes script tags and dangerous event handlers.
- */
 function simpleSanitize(html: string): string {
   return html
     .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
@@ -69,6 +65,8 @@ import {
   Sparkles,
   StickyNote,
   PanelLeft,
+  GraduationCap,
+  ArrowRight,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -101,8 +99,6 @@ interface ProgressItem {
   notes: string | null
   lastReadAt: string | null
 }
-
-// ─── Flat chapter list helper ───────────────────────────────────────────────
 
 interface FlatChapter {
   id: number
@@ -277,10 +273,14 @@ function MobileTOC({
 
 function OrnamentalDivider() {
   return (
-    <div className="flex items-center justify-center gap-3 my-6 text-gold/30">
-      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gold/20 to-gold/40" />
-      <span className="text-lg">✦</span>
-      <div className="h-px flex-1 bg-gradient-to-l from-transparent via-gold/20 to-gold/40" />
+    <div className="flex items-center justify-center gap-3 my-8 text-gold/25">
+      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gold/20 to-gold/30" />
+      <div className="flex items-center gap-1.5">
+        <span className="text-[8px]">✦</span>
+        <span className="text-sm">✦</span>
+        <span className="text-[8px]">✦</span>
+      </div>
+      <div className="h-px flex-1 bg-gradient-to-l from-transparent via-gold/20 to-gold/30" />
     </div>
   )
 }
@@ -312,6 +312,7 @@ export function ReaderView() {
   const [mobileTocOpen, setMobileTocOpen] = useState(false)
   const [progressMap, setProgressMap] = useState<Map<number, ProgressItem>>(new Map())
   const [scrollProgress, setScrollProgress] = useState(0)
+  const [showNotes, setShowNotes] = useState(false)
 
   // Refs
   const readTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -322,7 +323,6 @@ export function ReaderView() {
   // Flat list for prev/next navigation
   const flatChapters = useMemo(() => flattenChapters(chapters), [chapters])
 
-  // Current position in flat list
   const currentIndex = useMemo(
     () => flatChapters.findIndex((c) => c.id === selectedChapterId),
     [flatChapters, selectedChapterId]
@@ -331,7 +331,6 @@ export function ReaderView() {
   const prevChapter = currentIndex > 0 ? flatChapters[currentIndex - 1] : null
   const nextChapter = currentIndex >= 0 && currentIndex < flatChapters.length - 1 ? flatChapters[currentIndex + 1] : null
 
-  // Reading progress
   const readingProgressPercent = flatChapters.length > 0
     ? Math.round((readChapterIds.length / flatChapters.length) * 100)
     : 0
@@ -390,6 +389,7 @@ export function ReaderView() {
       hasMarkedReadRef.current = false
       notesLoadedRef.current = false
       setScrollProgress(0)
+      setShowNotes(false)
       try {
         const res = await fetch(`/api/chapters/${selectedChapterId}`)
         if (res.ok && !cancelled) {
@@ -438,14 +438,13 @@ export function ReaderView() {
         addReadChapterId(chapterId)
 
         if (data.pointsAwarded) {
-          // Refresh user points
           const userRes = await fetch('/api/user')
           if (userRes.ok) {
             const userData = await userRes.json()
             setUserPoints(userData.user.totalPoints)
             setUserLevel(userData.user.level)
           }
-          toast.success('Chapitre lu ! +10 points', {
+          toast.success('Chapitre lu ! +20 points', {
             description: 'Votre progression a été sauvegardée.',
             icon: <Sparkles className="size-4 text-gold" />,
           })
@@ -462,7 +461,6 @@ export function ReaderView() {
 
   // ─── Auto-read timer (5 seconds) ──────────────────────────────────────
   useEffect(() => {
-    // Clear any existing timer
     if (readTimerRef.current) {
       clearTimeout(readTimerRef.current)
       readTimerRef.current = null
@@ -495,12 +493,10 @@ export function ReaderView() {
 
     const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current
 
-    // Update scroll progress for reading bar
     if (scrollHeight > clientHeight) {
       setScrollProgress(Math.min((scrollTop / (scrollHeight - clientHeight)) * 100, 100))
     }
 
-    // Auto-mark as read at bottom
     if (!selectedChapterId || hasMarkedReadRef.current || isRead) return
 
     if (scrollTop + clientHeight >= scrollHeight - 100) {
@@ -549,7 +545,7 @@ export function ReaderView() {
     setSelectedChapterId(id)
   }
 
-  // Load DOMPurify on mount (client-side only)
+  // Load DOMPurify on mount
   useEffect(() => {
     loadDOMPurify()
   }, [])
@@ -590,18 +586,26 @@ export function ReaderView() {
             transition={{ duration: 0.5 }}
             className="text-center max-w-md"
           >
+            {/* Decorative book icon with animated glow */}
             <div className="relative inline-block mb-8">
-              <div className="size-20 rounded-2xl bg-gold/10 flex items-center justify-center border border-gold/15">
-                <BookOpen className="size-10 text-gold/60" />
+              <div className="size-24 rounded-2xl bg-gradient-to-br from-gold/15 via-gold/10 to-gold/5 flex items-center justify-center border border-gold/20 shadow-lg shadow-gold/10">
+                <BookOpen className="size-12 text-gold/70" />
               </div>
               <motion.div
-                animate={{ scale: [1, 1.2, 1], opacity: [0.4, 0.8, 0.4] }}
+                animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.7, 0.3] }}
                 transition={{ duration: 3, repeat: Infinity }}
-                className="absolute -top-2 -right-2"
+                className="absolute -top-3 -right-3"
               >
-                <Sparkles className="size-5 text-gold" />
+                <Sparkles className="size-6 text-gold" />
               </motion.div>
+              {/* Rotating ring */}
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+                className="absolute inset-[-8px] rounded-2xl border border-dashed border-gold/15"
+              />
             </div>
+
             <h2 className="font-serif text-2xl md:text-3xl font-bold text-foreground mb-3">
               Bienvenue dans le lecteur
             </h2>
@@ -819,10 +823,13 @@ export function ReaderView() {
               <OrnamentalDivider />
             </header>
 
-            {/* Chapter content with subtle background */}
+            {/* Chapter content with enhanced styling */}
             <div className="relative">
-              {/* Subtle background texture */}
-              <div className="absolute -inset-4 rounded-2xl bg-gradient-to-b from-card/50 via-transparent to-card/30 pointer-events-none" />
+              {/* Decorative parchment-like background */}
+              <div className="absolute -inset-4 sm:-inset-6 rounded-2xl pointer-events-none">
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-card/60 via-transparent to-card/40" />
+                <div className="absolute inset-0 rounded-2xl border border-gold/5" />
+              </div>
 
               <article
                 className="prose-kabbalah relative"
@@ -833,51 +840,86 @@ export function ReaderView() {
             {/* Ornamental end divider */}
             <OrnamentalDivider />
 
-            {/* Notes section */}
-            <section className="mt-8">
-              <div className="glass-card rounded-2xl p-4 sm:p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="size-9 rounded-xl bg-gold/10 flex items-center justify-center">
-                    <StickyNote className="size-4 text-gold" />
-                  </div>
-                  <div>
-                    <h3 className="font-serif text-base font-semibold text-foreground">
-                      Notes personnelles
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      Notez vos réflexions, questions ou insights sur ce chapitre.
-                    </p>
-                  </div>
-                </div>
-                <Textarea
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Écrivez vos notes ici…"
-                  className="min-h-[120px] resize-y text-sm leading-relaxed bg-background/50 border-border/30 focus:border-gold/30"
-                />
-                <div className="flex items-center justify-between mt-3">
-                  <span className="text-[10px] text-muted-foreground">
-                    {notes.length > 0 ? `${notes.length} caractères` : 'Aucune note'}
-                  </span>
-                  <Button
-                    onClick={handleSaveNotes}
-                    disabled={notesSaving}
-                    size="sm"
-                    className="gap-2 bg-gold/90 hover:bg-gold text-gold-foreground shadow-sm shadow-gold/20"
-                  >
-                    {notesSaving ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <Save className="size-3.5" />
-                    )}
-                    {notesSaving ? 'Sauvegarde…' : 'Sauvegarder'}
-                  </Button>
-                </div>
-              </div>
-            </section>
+            {/* Action buttons after reading */}
+            <div className="flex flex-col sm:flex-row gap-3 mt-6 mb-6">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setActiveView('learn')
+                }}
+                className="gap-2 border-gold/20 hover:border-gold/40 hover:bg-gold/5 hover:text-gold transition-all"
+              >
+                <GraduationCap className="size-4" />
+                Voir la synthèse du cours
+                <ArrowRight className="size-4" />
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setShowNotes(!showNotes)}
+                className="gap-2 border-border/30 hover:border-gold/30 hover:bg-gold/5 transition-all"
+              >
+                <StickyNote className="size-4" />
+                {showNotes ? 'Masquer les notes' : 'Prendre des notes'}
+              </Button>
+            </div>
+
+            {/* Notes section (collapsible) */}
+            <AnimatePresence>
+              {showNotes && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="overflow-hidden"
+                >
+                  <section className="mb-8">
+                    <div className="glass-card rounded-2xl p-4 sm:p-6">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="size-9 rounded-xl bg-gold/10 flex items-center justify-center">
+                          <StickyNote className="size-4 text-gold" />
+                        </div>
+                        <div>
+                          <h3 className="font-serif text-base font-semibold text-foreground">
+                            Notes personnelles
+                          </h3>
+                          <p className="text-xs text-muted-foreground">
+                            Notez vos réflexions, questions ou insights sur ce chapitre.
+                          </p>
+                        </div>
+                      </div>
+                      <Textarea
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        placeholder="Écrivez vos notes ici…"
+                        className="min-h-[120px] resize-y text-sm leading-relaxed bg-background/50 border-border/30 focus:border-gold/30"
+                      />
+                      <div className="flex items-center justify-between mt-3">
+                        <span className="text-[10px] text-muted-foreground">
+                          {notes.length > 0 ? `${notes.length} caractères` : 'Aucune note'}
+                        </span>
+                        <Button
+                          onClick={handleSaveNotes}
+                          disabled={notesSaving}
+                          size="sm"
+                          className="gap-2 bg-gold/90 hover:bg-gold text-gold-foreground shadow-sm shadow-gold/20"
+                        >
+                          {notesSaving ? (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          ) : (
+                            <Save className="size-3.5" />
+                          )}
+                          {notesSaving ? 'Sauvegarde…' : 'Sauvegarder'}
+                        </Button>
+                      </div>
+                    </div>
+                  </section>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Chapter navigation */}
-            <nav className="mt-10 pb-10">
+            <nav className="mt-6 pb-10">
               <div className="flex items-center justify-between gap-4">
                 {prevChapter ? (
                   <Button

@@ -14,6 +14,7 @@ import {
   Sparkles,
   LogOut,
   User,
+  ArrowLeft,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -40,7 +41,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
 }
 
 export function Navbar() {
-  const { activeView, setActiveView, isAdmin, userPoints, userLevel, setSidebarOpen, userName, userEmail } = useAppStore()
+  const { activeView, setActiveView, isAdmin, userPoints, userLevel, setSidebarOpen, userName, userEmail, viewHistory, goBack } = useAppStore()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const supabase = createClient()
@@ -62,9 +63,24 @@ export function Navbar() {
     }
   }
 
+  const canGoBack = viewHistory.length > 0
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/30 bg-gradient-to-r from-header via-header to-header/95 backdrop-blur-lg supports-[backdrop-filter]:bg-header/90">
       <div className="flex h-13 items-center px-3 md:px-6">
+        {/* Back button */}
+        {canGoBack && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={goBack}
+            className="size-8 mr-1 text-header-foreground/60 hover:text-header-foreground hover:bg-header-foreground/5 shrink-0"
+            aria-label="Retour"
+          >
+            <ArrowLeft className="size-4" />
+          </Button>
+        )}
+
         {/* Logo */}
         <div className="flex items-center gap-2 mr-3 md:mr-6">
           <div className="flex items-center justify-center size-8 rounded-lg bg-gold/10 border border-gold/20 shadow-sm shadow-gold/5">
@@ -162,6 +178,17 @@ export function Navbar() {
                 </SheetTitle>
               </SheetHeader>
               <div className="flex flex-col gap-1 px-3 py-4">
+                {/* Back button in mobile */}
+                {canGoBack && (
+                  <button
+                    onClick={() => { goBack(); setMobileOpen(false) }}
+                    className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-header-foreground/60 hover:text-header-foreground hover:bg-header-foreground/5 transition-all mb-1"
+                  >
+                    <ArrowLeft className="size-5" />
+                    Retour
+                  </button>
+                )}
+
                 {/* Points in mobile */}
                 <div className="flex items-center gap-2 px-3 py-2.5 mb-2 rounded-xl bg-gold/8 border border-gold/15">
                   <div className="flex items-center justify-center size-8 rounded-lg bg-gold/10">

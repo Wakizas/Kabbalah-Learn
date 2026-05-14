@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 export type ViewType = 'dashboard' | 'reader' | 'learn' | 'tree3d' | 'flashcards' | 'admin'
 
@@ -14,7 +15,11 @@ interface AppState {
   userEmail: string | null
   userName: string | null
 
+  // Navigation history for back button
+  viewHistory: ViewType[]
+
   setActiveView: (view: ViewType) => void
+  goBack: () => void
   setSelectedChapterId: (id: number | null) => void
   setSidebarOpen: (open: boolean) => void
   toggleSidebar: () => void
@@ -38,26 +43,56 @@ const initialState = {
   isAuthenticated: false,
   userEmail: null as string | null,
   userName: null as string | null,
+  viewHistory: [] as ViewType[],
 }
 
-export const useAppStore = create<AppState>((set) => ({
-  ...initialState,
+export const useAppStore = create<AppState>()(
+  persist(
+    (set, get) => ({
+      ...initialState,
 
-  setActiveView: (view) => set({ activeView: view }),
-  setSelectedChapterId: (id) => set({ selectedChapterId: id }),
-  setSidebarOpen: (open) => set({ sidebarOpen: open }),
-  toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
-  setIsAdmin: (isAdmin) => set({ isAdmin }),
-  setUserPoints: (points) => set({ userPoints: points }),
-  setUserLevel: (level) => set({ userLevel: level }),
-  setReadChapterIds: (ids) => set({ readChapterIds: ids }),
-  addReadChapterId: (id) => set((state) => ({
-    readChapterIds: state.readChapterIds.includes(id) ? state.readChapterIds : [...state.readChapterIds, id],
-  })),
-  setAuth: (auth) => set({
-    isAuthenticated: auth.isAuthenticated,
-    userEmail: auth.email,
-    userName: auth.name,
-  }),
-  reset: () => set(initialState),
-}))
+      setActiveView: (view) => set((state) => ({
+        activeView: view,
+        viewHistory: [...state.viewHistory, state.activeView].slice(-10), // Keep last 10
+      })),
+
+      goBack: () => set((state) => {
+        const history = [...state.viewHistory]
+        const prev = history.pop()
+        return {
+          activeView: prev ?? 'dashboard',
+          viewHistory: history,
+        }
+      }),
+
+      setSelectedChapterId: (id) => set({ selectedChapterId: id }),
+      setSidebarOpen: (open) => set({ sidebarOpen: open }),
+      toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+      setIsAdmin: (isAdmin) => set({ isAdmin }),
+      setUserPoints: (points) => set({ userPoints: points }),
+      setUserLevel: (level) => set({ userLevel: level }),
+      setReadChapterIds: (ids) => set({ readChapterIds: ids }),
+      addReadChapterId: (id) => set((state) => ({
+        readChapterIds: state.readChapterIds.includes(id) ? state.readChapterIds : [...state.readChapterIds, id],
+      })),
+      setAuth: (auth) => set({
+        isAuthenticated: auth.isAuthenticated,
+        userEmail: auth.email,
+        userName: auth.name,
+      }),
+      reset: () => set(initialState),
+    }),
+    {
+      name: 'kabbalah-app-store',
+      // Only persist these fields — others are re-fetched on load
+      partialize: (state) => ({
+        activeView: state.activeView,
+        selectedChapterId: state.selectedChapterId,
+        isAuthenticated: state.isAuthenticated,
+        userEmail: state.userEmail,
+        userName: state.userName,
+        viewHistory: state.viewHistory,
+      }),
+    }
+  )
+)

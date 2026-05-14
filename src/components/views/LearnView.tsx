@@ -27,6 +27,18 @@ import {
   ArrowRight,
   Lightbulb,
   ScrollText,
+  ArrowLeft,
+  Eye,
+  Crown,
+  Flame,
+  Zap,
+  Gem,
+  Compass,
+  Brain,
+  Heart,
+  Sun,
+  Moon,
+  Globe,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -77,204 +89,245 @@ interface Challenge {
 }
 
 // ─── Chapter Syntheses ──────────────────────────────────────────────────────
-// Key takeaways for each chapter, designed for the learning mode.
-// These are syntheses of the essential concepts, not full content.
 
 function getChapterSynthesis(chapter: Chapter): {
   keyPoints: string[]
   essence: string
+  color: string
+  icon: React.ElementType
 } {
   const title = chapter.title.toLowerCase()
   const num = chapter.number
 
-  // Map chapter titles to their key concepts
-  // The book "De l'Homme à Dieu" by Omraam Mikhaël Aïvanhov has specific chapters
   if (title.includes('arbre') && title.includes('vie') || title.includes('arbre séphirotique')) {
     return {
-      essence: 'L\'Arbre séphirotique est la carte fondamentale de la Kabbale, représentant les 10 émanations divines.',
+      essence: 'L\'Arbre séphirotique est la carte fondamentale de la Kabbale, représentant les 10 émanations divines par lesquelles l\'Infini se manifeste dans le monde fini.',
       keyPoints: [
-        'Les 10 séphiroth sont les canaux de la lumière divine',
-        'L\'Arbre structure l\'univers en 4 mondes : Atsilouth, Briah, Iétsirah, Assiah',
-        'Les 3 piliers (Droit, Central, Gauche) expriment l\'équilibre cosmique',
-        'Daath, la séphirah cachée, représente le savoir initiatique',
+        'Les 10 séphiroth sont les canaux de la lumière divine, chacune exprimant un attribut du Créateur',
+        'L\'Arbre structure l\'univers en 4 mondes : Atsilouth (Émanation), Briah (Création), Iétsirah (Formation), Assiah (Action)',
+        'Les 3 piliers (Droit, Central, Gauche) expriment l\'équilibre cosmique entre Clémence et Rigueur',
+        'Daath, la séphirah cachée, représente le savoir initiatique — la connaissance qui transforme',
       ],
+      color: '#FADA5E',
+      icon: TreePineIcon,
     }
   }
   if (title.includes('kéther') || title.includes('kether')) {
     return {
-      essence: 'Kéther est la Couronne, la première émanation, le point de départ de toute création.',
+      essence: 'Kéther est la Couronne suprême, la première émanation divine, le point d\'origine pur d\'où jaillit toute la création.',
       keyPoints: [
-        'Kéther = la Volonté divine pure, l\'origine de tout',
-        'Nom divin : Ehiéh (« Je suis »)',
-        'Archange : Métatron, le plus élevé',
-        'Correspondance : la tête, le chakra couronne',
+        'Kéther = la Volonté divine pure, le point le plus élevé de l\'Arbre, au-delà de la compréhension humaine',
+        'Nom divin : Ehiéh (« Je suis ») — l\'affirmation de l\'être absolu',
+        'Archange : Métatron, le prince des faces, le plus élevé de la hiérarchie',
+        'Correspondance : la tête, le chakra couronne — le centre de connexion au divin',
       ],
+      color: '#FFFFFF',
+      icon: Crown,
     }
   }
   if (title.includes('hohmah') || title.includes('hokhmah') || title.includes('sagesse')) {
     return {
-      essence: 'Hohmah est la Sagesse primordiale, la force créatrice masculine qui émane de Kéther.',
+      essence: 'Hohmah est la Sagesse primordiale, l\'étincelle créatrice masculine qui jaillit de Kéther comme la lumière du soleil levant.',
       keyPoints: [
-        'Hohmah = la Pensée divine, le principe masculin actif',
-        'Nom divin : Iah, la force créatrice',
-        'Archange : Raziel, gardien des secrets',
-        'Pilier droit : Clémence et expansion',
+        'Hohmah = la Pensée divine, le principe masculin actif, l\'impulsion créatrice première',
+        'Nom divin : Iah, la force créatrice qui initie le mouvement',
+        'Archange : Raziel, gardien des secrets cosmiques et du livre de la connaissance',
+        'Pilier droit : Clémence et expansion — l\'énergie qui donne sans retenue',
       ],
+      color: '#8DA9C4',
+      icon: Lightbulb,
     }
   }
   if (title.includes('binah') || title.includes('intelligence')) {
     return {
-      essence: 'Binah est l\'Intelligence, le principe féminin qui donne forme à la création.',
+      essence: 'Binah est l\'Intelligence compréhensive, le principe féminin qui reçoit l\'étincelle de Hohmah et lui donne forme.',
       keyPoints: [
-        'Binah = la Forme, le principe féminin récepteur',
-        'Nom divin : Jéhovah, le bâtisseur',
-        'Archange : Tsaphkiel, contemplateur divin',
-        'Pilier gauche : Rigueur et structuration',
+        'Binah = la Forme, le principe féminin récepteur, la Mère suprême qui structure la création',
+        'Nom divin : Jéhovah, le bâtisseur qui organise le chaos en harmonie',
+        'Archange : Tsaphkiel, le contemplateur divin qui voit la beauté dans la structure',
+        'Pilier gauche : Rigueur et structuration — la limite qui donne un contour à l\'infini',
       ],
+      color: '#3D3D6B',
+      icon: Brain,
     }
   }
   if (title.includes('hessed') || title.includes('grâce')) {
     return {
-      essence: 'Hessed est la Grâce, l\'amour inconditionnel qui donne sans compter.',
+      essence: 'Hessed est la Grâce expansive, l\'amour inconditionnel qui coule sans mesure, comme un océan de bonté divine.',
       keyPoints: [
-        'Hessed = l\'Amour expansif, la générosité divine',
-        'Nom divin : El, la bonté',
-        'Planète : Jupiter, l\'abondance',
-        'Vertu : L\'obéissance à la loi d\'amour',
+        'Hessed = l\'Amour expansif, la générosité sans limites, la miséricorde infinie',
+        'Nom divin : El, la bonté suprême qui ne connaît pas de frontières',
+        'Planète : Jupiter, l\'abondance et l\'expansion bénie',
+        'Vertu : L\'obéissance à la loi d\'amour, la générosité du cœur',
       ],
+      color: '#4A90D9',
+      icon: Heart,
     }
   }
   if (title.includes('gebourah') || title.includes('force') || title.includes('rigueur')) {
     return {
-      essence: 'Gébourah est la Force, la justice qui équilibre la grâce infinie de Hessed.',
+      essence: 'Gébourah est la Force justicière, la rigueur qui pose les limites nécessaires pour que la grâce ne devienne pas dissolution.',
       keyPoints: [
-        'Gébourah = la Justice, la limite nécessaire',
-        'Nom divin : Elohim Gibor, Dieu fort',
-        'Planète : Mars, l\'énergie de transformation',
-        'Vertu : Le courage face à l\'adversité',
+        'Gébourah = la Justice, la limite sacrée, la discipline qui protège l\'équilibre',
+        'Nom divin : Elohim Gibor, Dieu fort et puissant',
+        'Planète : Mars, l\'énergie de transformation par le feu',
+        'Vertu : Le courage face à l\'adversité, la force morale de tenir bon',
       ],
+      color: '#C41E3A',
+      icon: Flame,
     }
   }
   if (title.includes('tiphreth') || title.includes('beauté')) {
     return {
-      essence: 'Tiphéreth est la Beauté, le centre de l\'Arbre, l\'équilibre parfait entre grâce et rigueur.',
+      essence: 'Tiphéreth est la Beauté harmonieuse, le cœur de l\'Arbre, le point d\'équilibre parfait où grâce et rigueur se rejoignent dans la splendeur.',
       keyPoints: [
-        'Tiphéreth = l\'Équilibre, le Fils, le Médiateur',
-        'Nom divin : Eloha vaDaath',
-        'Archange : Mikhaël, le protecteur',
-        'Planète : Soleil, la lumière centrale',
+        'Tiphéreth = l\'Équilibre, le Fils, le Médiateur entre le haut et le bas, le Ciel et la Terre',
+        'Nom divin : Eloha vaDaath, le Dieu de la connaissance intime',
+        'Archange : Mikhaël, le protecteur, le gardier de la lumière centrale',
+        'Planète : Soleil, la lumière dorée qui illumine tout l\'Arbre',
       ],
+      color: '#FADA5E',
+      icon: Sun,
     }
   }
   if (title.includes('netsah') || title.includes('victoire')) {
     return {
-      essence: 'Netsah est la Victoire, l\'endurance qui permet de persévérer dans la voie spirituelle.',
+      essence: 'Netsah est la Victoire de l\'endurance, la persévérance triomphante qui permet de maintenir le cap spirituel à travers les épreuves.',
       keyPoints: [
-        'Netsah = la Persévérance, l\'énergie durable',
-        'Nom divin : Jéhovah Tsébaoth',
-        'Planète : Vénus, l\'harmonie',
-        'Vertu : La fidélité à l\'idéal',
+        'Netsah = la Persévérance, l\'énergie durable qui ne faiblit jamais',
+        'Nom divin : Jéhovah Tsébaoth, le Seigneur des armées célestes',
+        'Planète : Vénus, l\'harmonie et la beauté dans l\'action',
+        'Vertu : La fidélité à l\'idéal, la constance dans l\'effort',
       ],
+      color: '#50C878',
+      icon: Zap,
     }
   }
   if (title.includes('hod') || title.includes('gloire')) {
     return {
-      essence: 'Hod est la Gloire, l\'intelligence communicante qui transmet la lumière spirituelle.',
+      essence: 'Hod est la Gloire de la transmission, l\'intelligence communicante qui transmute la lumière spirituelle en parole et en enseignement.',
       keyPoints: [
-        'Hod = la Transmission, la parole créatrice',
-        'Nom divin : Elohim Tsébaoth',
-        'Planète : Mercure, la communication',
-        'Vertu : La vérité et la sincérité',
+        'Hod = la Transmission, la parole créatrice, la rigueur dans la communication',
+        'Nom divin : Elohim Tsébaoth, le Dieu des armées spirituelles',
+        'Planète : Mercure, la communication rapide et précise',
+        'Vertu : La vérité et la sincérité, l\'art de transmettre avec justesse',
       ],
+      color: '#FF8C00',
+      icon: Compass,
     }
   }
   if (title.includes('iesod') || title.includes('fondement')) {
     return {
-      essence: 'Iésod est le Fondement, la base qui relie le spirituel au matériel.',
+      essence: 'Iésod est le Fondement, la base lumineuse qui relie le monde spirituel au monde matériel, comme la lune reflète la lumière du soleil.',
       keyPoints: [
-        'Iésod = le Pont, l\'imagination créatrice',
-        'Nom divin : Chadaï El Haï, le Tout-Puissant',
-        'Planète : Lune, le reflet de la lumière',
-        'Vertu : La pureté de l\'âme',
+        'Iésod = le Pont, l\'imagination créatrice, le réservoir des énergies',
+        'Nom divin : Chadaï El Haï, le Tout-Puissant vivant',
+        'Planète : Lune, le reflet de la lumière, les cycles et les rythmes',
+        'Vertu : La pureté de l\'âme, l\'intégrité du fondement',
       ],
+      color: '#9370DB',
+      icon: Moon,
     }
   }
   if (title.includes('malhouth') || title.includes('royaume')) {
     return {
-      essence: 'Malhouth est le Royaume, le monde matériel où la lumière divine se manifeste.',
+      essence: 'Malhouth est le Royaume, la sphère où la lumière divine se manifeste dans la matière, le but ultime de la création.',
       keyPoints: [
-        'Malhouth = la Manifestation, la Mère divine',
-        'Nom divin : Adonaï Méleh',
-        'Planète : Terre, le plan d\'action',
-        'Vertu : L\'humilité et le service',
+        'Malhouth = la Manifestation, la Mère divine, la Shekhinah dans le monde',
+        'Nom divin : Adonaï Méleh, le Seigneur Roi de l\'univers',
+        'Planète : Terre, le plan d\'action où tout se réalise',
+        'Vertu : L\'humilité et le service, la conscience d\'être un canal du divin',
       ],
+      color: '#8B4513',
+      icon: Globe,
     }
   }
   if (title.includes('hiérarchie') || title.includes('ange') || title.includes('archange') || title.includes('angél')) {
     return {
-      essence: 'Les hiérarchies angéliques sont les intermédiaires entre le divin et l\'humain.',
+      essence: 'Les hiérarchies angéliques sont les intermédiaires entre le divin et l\'humain, organisées en neuf chœurs qui transmettent la lumière à travers les mondes.',
       keyPoints: [
-        '9 chœurs angéliques organisés en 3 triades',
-        'Séraphins → Chérubins → Trônes (monde divin)',
-        'Dominations → Vertus → Puissances (monde spirituel)',
-        'Principautés → Archanges → Anges (monde matériel)',
+        '9 chœurs angéliques organisés en 3 triades correspondant aux 3 mondes supérieurs',
+        'Séraphins → Chérubins → Trônes (monde divin : amour, sagesse, justice)',
+        'Dominations → Vertus → Puissances (monde spirituel : gouvernement, force, purification)',
+        'Principautés → Archanges → Anges (monde matériel : guidance, protection, messagers)',
       ],
+      color: '#FFD700',
+      icon: Sparkles,
     }
   }
   if (title.includes('nom') && title.includes('dieu')) {
     return {
-      essence: 'Les Noms divins sont les clés vibratoires qui ouvrent les portes de chaque séphirah.',
+      essence: 'Les Noms divins sont les clés vibratoires qui ouvrent les portes de chaque séphirah, des formules sacrées qui activent les énergies cosmiques.',
       keyPoints: [
-        'Chaque séphirah possède un Nom divin unique',
-        'La prononciation sacrée active l\'énergie correspondante',
-        'Les 72 Noms de Dieu encodent les forces créatrices',
-        'La méditation sur les Noms élève la conscience',
+        'Chaque séphirah possède un Nom divin unique — une fréquence sacrée spécifique',
+        'La prononciation consciente du Nom active l\'énergie correspondante dans l\'Arbre',
+        'Les 72 Noms de Dieu encodent les forces créatrices de l\'univers',
+        'La méditation sur les Noms élève la conscience vers les mondes supérieurs',
       ],
+      color: '#C4A35A',
+      icon: Gem,
     }
   }
   if (title.includes('lumière') || title.includes('lumiere')) {
     return {
-      essence: 'La lumière est la substance même de la création, l\'énergie primordiale qui anime tout.',
+      essence: 'La lumière est la substance même de la création, l\'énergie primordiale qui anime tout ce qui existe, du plus subtil au plus dense.',
       keyPoints: [
-        'La lumière divine se condense à travers les séphiroth',
-        'L\'homme est un conducteur de lumière',
-        'La purification permet de mieux canaliser la lumière',
-        'La prière et la méditation attirent la lumière',
+        'La lumière divine se condense à travers les séphiroth, passant du subtil au dense',
+        'L\'homme est un conducteur de lumière — sa pureté détermine sa capacité de canaliser',
+        'La purification du corps et de l\'âme permet de mieux conduire la lumière',
+        'La prière et la méditation attirent la lumière céleste dans le monde matériel',
       ],
+      color: '#FFE4B5',
+      icon: Sun,
     }
   }
   if (title.includes('pilier')) {
     return {
-      essence: 'Les trois piliers de l\'Arbre représentent les principes actif, passif et équilibrant.',
+      essence: 'Les trois piliers de l\'Arbre représentent les principes actif, passif et équilibrant — le ternaire fondamental qui structure toute la création.',
       keyPoints: [
-        'Pilier droit (Yakîn) : Clémence, expansion, masculin',
-        'Pilier gauche (Boaz) : Rigueur, concentration, féminin',
-        'Pilier central : Équilibre, harmonie, la Voie du milieu',
-        'L\'initié doit équilibrer les trois énergies',
+        'Pilier droit (Yakîn) : Clémence, expansion, masculin — donne sans compter',
+        'Pilier gauche (Boaz) : Rigueur, concentration, féminin — structure et limite',
+        'Pilier central : Équilibre, harmonie, la Voie du milieu — l\'idéal du kabbaliste',
+        'L\'initié doit équilibrer les trois énergies pour atteindre la réalisation spirituelle',
       ],
+      color: '#D4AF37',
+      icon: Eye,
     }
   }
   if (title.includes('quatre') && title.includes('monde')) {
     return {
-      essence: 'Les quatre mondes représentent les niveaux de manifestation de la réalité.',
+      essence: 'Les quatre mondes représentent les niveaux de manifestation de la réalité, du divin le plus subtil au matériel le plus dense.',
       keyPoints: [
-        'Atsilouth : Monde des émanations (Divin)',
-        'Briah : Monde de la création (Spirituel)',
-        'Iétsirah : Monde de la formation (Psychique)',
-        'Assiah : Monde de l\'action (Matériel)',
+        'Atsilouth : Monde des émanations (Divin) — la volonté pure, Kéther et au-delà',
+        'Briah : Monde de la création (Spirituel) — l\'intellect créateur, Hessed à Tiphéreth',
+        'Iétsirah : Monde de la formation (Psychique) — l\'émotion et l\'imagination, Netsah à Iésod',
+        'Assiah : Monde de l\'action (Matériel) — la manifestation physique, Malhouth',
       ],
+      color: '#8B6914',
+      icon: Globe,
     }
   }
 
-  // Default synthesis for chapters we don't specifically match
   return {
-    essence: `Le chapitre ${num} explore des enseignements essentiels de la sagesse kabbalistique.`,
+    essence: `Le chapitre ${num} explore des enseignements essentiels de la sagesse kabbalistique, révélant les structures cachées de l'univers spirituel.`,
     keyPoints: [
-      'Les concepts clés de ce chapitre éclairent la structure de l\'univers spirituel',
-      'L\'étude attentive permet d\'intégrer ces vérités dans la vie quotidienne',
-      'La pratique et la méditation approfondissent la compréhension',
+      'Les concepts clés de ce chapitre éclairent la structure de l\'univers spirituel et sa relation avec l\'homme',
+      'L\'étude attentive permet d\'intégrer ces vérités dans la vie quotidienne et la pratique méditative',
+      'La pratique et la méditation approfondissent la compréhension au-delà de l\'intellect',
     ],
+    color: '#D4AF37',
+    icon: BookOpen,
   }
+}
+
+// ─── Small tree icon ──────────────────────────────────────────────────────
+
+function TreePineIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M12 2L4 18h4l-4 4h16l-4-4h4L12 2z" />
+    </svg>
+  )
 }
 
 // ─── Status Badge ─────────────────────────────────────────────────────────────
@@ -304,20 +357,18 @@ function StatusBadge({ isRead, quizPassed }: { isRead: boolean; quizPassed: bool
   )
 }
 
-// ─── Lesson Card (Synthesis Style) ──────────────────────────────────────────
+// ─── Lesson List Card (compact, for the list view) ──────────────────────────
 
-function LessonCard({
+function LessonListCard({
   chapter,
   progress,
-  onStartQuiz,
-  onReadChapter,
+  onSelect,
   index,
   isSubChapter,
 }: {
   chapter: Chapter
   progress: ProgressEntry | undefined
-  onStartQuiz: (chapter: Chapter) => void
-  onReadChapter: (chapterId: number) => void
+  onSelect: (chapter: Chapter) => void
   index: number
   isSubChapter?: boolean
 }) {
@@ -325,7 +376,7 @@ function LessonCard({
   const quizPassed = progress?.quizPassed ?? false
   const quizCount = chapter._count?.quizzes ?? 0
   const hasQuizzes = quizCount > 0
-  const { keyPoints, essence } = getChapterSynthesis(chapter)
+  const { essence, color, icon: ChapterIcon } = getChapterSynthesis(chapter)
 
   const accentClass = quizPassed
     ? 'border-l-emerald-500'
@@ -339,101 +390,269 @@ function LessonCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: Math.min(index * 0.03, 0.3) }}
     >
-      <Card
-        className={`glass-card border-l-4 ${accentClass} transition-all duration-300 hover:shadow-lg ${isSubChapter ? 'ml-4 md:ml-8' : ''}`}
+      <button
+        onClick={() => onSelect(chapter)}
+        className={`w-full text-left glass-card border-l-4 ${accentClass} rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-gold/5 ${isSubChapter ? 'ml-4 md:ml-8' : ''}`}
       >
-        <CardContent className={`p-4 md:p-5 ${isSubChapter ? 'p-3 md:p-4' : ''}`}>
-          <div className="flex flex-col gap-3">
-            {/* Header */}
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                  <span className={`font-bold text-gold tracking-wider ${isSubChapter ? 'text-[10px]' : 'text-xs'}`}>
-                    {isSubChapter ? '§' : 'Chapitre'} {chapter.number}
-                  </span>
-                  <StatusBadge isRead={isRead} quizPassed={quizPassed} />
-                </div>
-                <h3 className={`font-serif font-semibold leading-snug ${isSubChapter ? 'text-sm' : 'text-base md:text-lg'}`}>
-                  {chapter.title}
-                </h3>
-              </div>
+        <div className={`p-4 md:p-5 ${isSubChapter ? 'p-3 md:p-4' : ''}`}>
+          <div className="flex items-start gap-3">
+            {/* Colored icon */}
+            <div
+              className="flex items-center justify-center size-10 md:size-12 rounded-xl shrink-0"
+              style={{ backgroundColor: `${color}15`, border: `1px solid ${color}30` }}
+            >
+              <ChapterIcon className="size-5" style={{ color }} />
             </div>
 
-            {/* Essence (synthesis intro) */}
-            <div className="flex items-start gap-2.5">
-              <div className="flex items-center justify-center size-6 rounded-full bg-gold/10 border border-gold/15 shrink-0 mt-0.5">
-                <Lightbulb className="size-3 text-gold" />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                <span className={`font-bold tracking-wider ${isSubChapter ? 'text-[10px]' : 'text-xs'}`} style={{ color }}>
+                  {isSubChapter ? '§' : 'Chapitre'} {chapter.number}
+                </span>
+                <StatusBadge isRead={isRead} quizPassed={quizPassed} />
               </div>
-              <p className="text-sm text-foreground/80 leading-relaxed italic">
+              <h3 className={`font-serif font-semibold leading-snug ${isSubChapter ? 'text-sm' : 'text-base md:text-lg'} text-foreground`}>
+                {chapter.title}
+              </h3>
+              <p className="text-xs md:text-sm text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
                 {essence}
               </p>
-            </div>
 
-            {/* Key Points */}
-            <div className="bg-muted/20 rounded-lg p-3 space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-gold">
-                <Target className="size-3" />
-                Points clés à retenir
-              </div>
-              <ul className="space-y-1.5">
-                {keyPoints.map((point, i) => (
-                  <li key={i} className="flex items-start gap-2 text-xs md:text-sm text-foreground/70">
-                    <span className="text-gold/60 mt-1.5 shrink-0 text-[8px]">✦</span>
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* CTA to Reader + Quiz */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onReadChapter(chapter.id)}
-                className="gap-1.5 text-xs border-gold/20 hover:border-gold/40 hover:bg-gold/5 hover:text-gold transition-all"
-              >
-                <ScrollText className="size-3.5" />
-                Lire le chapitre complet
-                <ArrowRight className="size-3" />
-              </Button>
-
-              {hasQuizzes && (
-                <Button
-                  size="sm"
-                  onClick={() => onStartQuiz(chapter)}
-                  className="gap-1.5 text-xs bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white shadow-sm"
-                  disabled={quizPassed}
-                >
-                  {quizPassed ? (
-                    <>
-                      <CheckCircle2 className="size-3.5" />
-                      Quiz réussi
-                    </>
-                  ) : (
-                    <>
-                      <GraduationCap className="size-3.5" />
-                      Tester mes connaissances
-                    </>
-                  )}
-                </Button>
-              )}
-
-              {hasQuizzes && (
-                <span className="text-xs text-muted-foreground sm:ml-auto">
-                  {quizCount} question{quizCount > 1 ? 's' : ''}
+              {/* Tags row */}
+              <div className="flex items-center gap-2 mt-2 flex-wrap">
+                {hasQuizzes && (
+                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-gold/10 text-gold border border-gold/20">
+                    <GraduationCap className="size-2.5" />
+                    {quizCount} question{quizCount > 1 ? 's' : ''}
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                  <ChevronRight className="size-3" />
+                  Voir le cours
                 </span>
-              )}
+              </div>
             </div>
+          </div>
+        </div>
+      </button>
+    </motion.div>
+  )
+}
 
-            {/* Deep reading invitation */}
-            <p className="text-[10px] text-muted-foreground/70 flex items-center gap-1">
-              <BookOpen className="size-2.5" />
-              Pour approfondir ces concepts, rendez-vous dans le mode Lecteur
+// ─── Course Detail View (shown when a course is selected) ──────────────────
+
+function CourseDetailView({
+  chapter,
+  progress,
+  onStartQuiz,
+  onReadChapter,
+  onBack,
+  isSubChapter,
+}: {
+  chapter: Chapter
+  progress: ProgressEntry | undefined
+  onStartQuiz: (chapter: Chapter) => void
+  onReadChapter: (chapterId: number) => void
+  onBack: () => void
+  isSubChapter?: boolean
+}) {
+  const isRead = progress?.isRead ?? false
+  const quizPassed = progress?.quizPassed ?? false
+  const quizCount = chapter._count?.quizzes ?? 0
+  const hasQuizzes = quizCount > 0
+  const { keyPoints, essence, color, icon: ChapterIcon } = getChapterSynthesis(chapter)
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ duration: 0.3 }}
+      className="pb-8"
+    >
+      {/* Back button */}
+      <button
+        onClick={onBack}
+        className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4 group"
+      >
+        <ArrowLeft className="size-4 group-hover:-translate-x-0.5 transition-transform" />
+        <span>Retour aux cours</span>
+      </button>
+
+      {/* Hero header with gradient */}
+      <div
+        className="relative rounded-2xl overflow-hidden mb-6"
+        style={{
+          background: `linear-gradient(135deg, ${color}15 0%, ${color}05 50%, transparent 100%)`,
+        }}
+      >
+        <div className="p-6 md:p-8">
+          <div className="flex items-center gap-4 mb-4">
+            <div
+              className="flex items-center justify-center size-14 md:size-16 rounded-2xl"
+              style={{ backgroundColor: `${color}20`, border: `2px solid ${color}35` }}
+            >
+              <ChapterIcon className="size-7 md:size-8" style={{ color }} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="font-bold text-sm tracking-wider" style={{ color }}>
+                  Chapitre {chapter.number}
+                </span>
+                <StatusBadge isRead={isRead} quizPassed={quizPassed} />
+              </div>
+              <h1 className="font-serif text-2xl md:text-3xl font-bold text-foreground leading-tight">
+                {chapter.title}
+              </h1>
+            </div>
+          </div>
+
+          {/* Decorative divider */}
+          <div className="flex items-center gap-3 mt-4 mb-4">
+            <div className="h-px flex-1" style={{ background: `linear-gradient(to right, ${color}40, transparent)` }} />
+            <span style={{ color: `${color}80` }} className="text-lg">✦</span>
+            <div className="h-px flex-1" style={{ background: `linear-gradient(to left, ${color}40, transparent)` }} />
+          </div>
+
+          {/* Essence paragraph */}
+          <div className="flex items-start gap-3">
+            <div
+              className="flex items-center justify-center size-8 rounded-full shrink-0 mt-0.5"
+              style={{ backgroundColor: `${color}15`, border: `1px solid ${color}25` }}
+            >
+              <Lightbulb className="size-4" style={{ color }} />
+            </div>
+            <p className="text-base md:text-lg text-foreground/90 leading-relaxed italic font-serif">
+              {essence}
             </p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
+
+      {/* Key Concepts Section */}
+      <div className="mb-8">
+        <div className="flex items-center gap-2 mb-4">
+          <div
+            className="flex items-center justify-center size-8 rounded-lg"
+            style={{ backgroundColor: `${color}15` }}
+          >
+            <Target className="size-4" style={{ color }} />
+          </div>
+          <h2 className="text-lg font-serif font-semibold text-foreground">
+            Notions essentielles
+          </h2>
+        </div>
+
+        <div className="grid gap-3">
+          {keyPoints.map((point, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.08 }}
+              className="flex items-start gap-3 p-3 md:p-4 rounded-xl border border-border/30 bg-card/50 hover:bg-card/80 transition-colors"
+            >
+              <div
+                className="flex items-center justify-center size-7 rounded-lg shrink-0 mt-0.5 text-xs font-bold"
+                style={{ backgroundColor: `${color}15`, color, border: `1px solid ${color}25` }}
+              >
+                {i + 1}
+              </div>
+              <p className="text-sm md:text-base text-foreground/80 leading-relaxed">
+                {point}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+
+      {/* Action Section */}
+      <div className="mb-6">
+        <div className="flex items-center gap-2 mb-4">
+          <div
+            className="flex items-center justify-center size-8 rounded-lg"
+            style={{ backgroundColor: `${color}15` }}
+          >
+            <Compass className="size-4" style={{ color }} />
+          </div>
+          <h2 className="text-lg font-serif font-semibold text-foreground">
+            Approfondir
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Read full chapter */}
+          <motion.button
+            whileHover={{ scale: 1.01 }}
+            whileTap={{ scale: 0.99 }}
+            onClick={() => onReadChapter(chapter.id)}
+            className="flex items-center gap-3 p-4 md:p-5 rounded-xl border-2 border-gold/20 bg-gold/5 hover:bg-gold/10 hover:border-gold/40 transition-all text-left group"
+          >
+            <div className="flex items-center justify-center size-12 rounded-xl bg-gold/10 border border-gold/20 group-hover:bg-gold/15 transition-colors">
+              <ScrollText className="size-6 text-gold" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-serif font-semibold text-foreground text-sm md:text-base">
+                Lire le chapitre complet
+              </h3>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Accédez au texte intégral dans le mode Lecteur
+              </p>
+            </div>
+            <ArrowRight className="size-4 text-gold/50 group-hover:text-gold group-hover:translate-x-0.5 transition-all" />
+          </motion.button>
+
+          {/* Take quiz */}
+          {hasQuizzes && (
+            <motion.button
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              onClick={() => onStartQuiz(chapter)}
+              disabled={quizPassed}
+              className={`flex items-center gap-3 p-4 md:p-5 rounded-xl border-2 transition-all text-left group ${
+                quizPassed
+                  ? 'border-emerald-500/20 bg-emerald-500/5 opacity-70'
+                  : 'border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10 hover:border-amber-500/40'
+              }`}
+            >
+              <div className={`flex items-center justify-center size-12 rounded-xl border transition-colors ${
+                quizPassed
+                  ? 'bg-emerald-500/10 border-emerald-500/20'
+                  : 'bg-amber-500/10 border-amber-500/20 group-hover:bg-amber-500/15'
+              }`}>
+                {quizPassed ? (
+                  <CheckCircle2 className="size-6 text-emerald-500" />
+                ) : (
+                  <GraduationCap className="size-6 text-amber-500" />
+                )}
+              </div>
+              <div className="flex-1">
+                <h3 className={`font-serif font-semibold text-sm md:text-base ${
+                  quizPassed ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'
+                }`}>
+                  {quizPassed ? 'Quiz réussi !' : 'Tester mes connaissances'}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {quizPassed
+                    ? 'Félicitations, vous maîtrisez ce chapitre'
+                    : `${quizCount} question${quizCount > 1 ? 's' : ''} pour vérifier votre compréhension`
+                  }
+                </p>
+              </div>
+              {!quizPassed && (
+                <ArrowRight className="size-4 text-amber-500/50 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all" />
+              )}
+            </motion.button>
+          )}
+        </div>
+      </div>
+
+      {/* Decorative end */}
+      <div className="flex items-center justify-center gap-3 text-gold/20 mt-8">
+        <div className="h-px w-16 bg-gradient-to-r from-transparent to-gold/20" />
+        <span className="text-sm">✦</span>
+        <div className="h-px w-16 bg-gradient-to-l from-transparent to-gold/20" />
+      </div>
     </motion.div>
   )
 }
@@ -460,7 +679,7 @@ function ChallengeCard({
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: index * 0.08 }}
-      className="flex items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/30"
+      className="flex items-center gap-3 p-3 rounded-xl bg-muted/20 border border-border/30 hover:bg-muted/30 transition-colors"
     >
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1">
@@ -516,13 +735,16 @@ export default function LearnView() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  // Selected course for detail view
+  const [selectedCourse, setSelectedCourse] = useState<Chapter | null>(null)
+
   // Quiz modal state
   const [quizOpen, setQuizOpen] = useState(false)
   const [quizChapterId, setQuizChapterId] = useState<number>(0)
   const [quizChapterTitle, setQuizChapterTitle] = useState('')
   const [quizQuestions, setQuizQuestions] = useState<ChapterQuiz[]>([])
 
-  // Fetch data — combined endpoint to reduce server memory pressure
+  // Fetch data
   useEffect(() => {
     let cancelled = false
 
@@ -532,7 +754,6 @@ export default function LearnView() {
         if (cancelled) return
 
         if (!res.ok) {
-          // Retry on server errors (5xx) if retries remain
           if (res.status >= 500 && retries > 0) {
             await new Promise((r) => setTimeout(r, 1000))
             return fetchData(retries - 1)
@@ -551,7 +772,6 @@ export default function LearnView() {
       } catch (err) {
         if (cancelled) return
         console.error('Fetch error:', err)
-        // Retry on network errors if retries remain
         if (retries > 0) {
           await new Promise((r) => setTimeout(r, 1000))
           return fetchData(retries - 1)
@@ -566,7 +786,7 @@ export default function LearnView() {
     return () => { cancelled = true }
   }, [])
 
-  // Separate top-level chapters from their children for grouped display
+  // Separate top-level chapters from their children
   const topLevelChapters = chapters.filter((ch) => ch.parentId === null)
 
   // Compute progress
@@ -593,6 +813,16 @@ export default function LearnView() {
   const progressPercent = totalLessons > 0
     ? Math.round((completedLessons / totalLessons) * 100)
     : 0
+
+  // Handle course selection (go to detail view)
+  const handleSelectCourse = useCallback((chapter: Chapter) => {
+    setSelectedCourse(chapter)
+  }, [])
+
+  // Handle back from detail view
+  const handleBackToList = useCallback(() => {
+    setSelectedCourse(null)
+  }, [])
 
   // Handle read chapter
   const handleReadChapter = useCallback((chapterId: number) => {
@@ -630,7 +860,7 @@ export default function LearnView() {
     }
   }, [])
 
-  // Handle quiz complete - refresh progress
+  // Handle quiz complete
   const handleQuizComplete = useCallback(async () => {
     try {
       const [progressRes, userRes] = await Promise.all([
@@ -666,7 +896,6 @@ export default function LearnView() {
       const data = await res.json()
       toast.success(`+${data.pointsAwarded} points gagnés !`)
 
-      // Refresh challenges and user points
       const [challengesRes, userRes] = await Promise.all([
         fetch('/api/challenges'),
         fetch('/api/user'),
@@ -720,7 +949,59 @@ export default function LearnView() {
     )
   }
 
-  // ─── Render ───────────────────────────────────────────────────────────────
+  // ─── Course Detail View ─────────────────────────────────────────────────
+
+  if (selectedCourse) {
+    const progress = progressData.find((p) => p.chapterId === selectedCourse.id)
+    return (
+      <div className="p-4 md:p-6 lg:p-8 max-w-3xl mx-auto">
+        <CourseDetailView
+          chapter={selectedCourse}
+          progress={progress}
+          onStartQuiz={handleStartQuiz}
+          onReadChapter={handleReadChapter}
+          onBack={handleBackToList}
+        />
+
+        {/* Child chapters if any */}
+        {selectedCourse.children && selectedCourse.children.length > 0 && (
+          <div className="mt-4">
+            <div className="flex items-center gap-2 mb-3">
+              <BookOpen className="size-4 text-gold" />
+              <h3 className="text-base font-serif font-semibold">Sous-chapitres</h3>
+            </div>
+            <div className="space-y-2">
+              {selectedCourse.children.map((child, idx) => {
+                const childProgress = progressData.find((p) => p.chapterId === child.id)
+                return (
+                  <LessonListCard
+                    key={child.id}
+                    chapter={{ ...child, _count: child._count ?? { quizzes: 0 } }}
+                    progress={childProgress}
+                    onSelect={handleSelectCourse}
+                    index={idx}
+                    isSubChapter
+                  />
+                )
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Quiz Modal */}
+        <QuizModal
+          open={quizOpen}
+          onOpenChange={setQuizOpen}
+          chapterId={quizChapterId}
+          chapterTitle={quizChapterTitle}
+          quizzes={quizQuestions}
+          onComplete={handleQuizComplete}
+        />
+      </div>
+    )
+  }
+
+  // ─── Course List View ───────────────────────────────────────────────────
 
   return (
     <div className="p-4 md:p-6 lg:p-8 max-w-4xl mx-auto">
@@ -746,16 +1027,16 @@ export default function LearnView() {
         </div>
 
         {/* Info banner */}
-        <div className="flex items-start gap-2.5 p-3 rounded-lg bg-gold/5 border border-gold/15 mb-4">
+        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-gradient-to-r from-gold/8 via-gold/5 to-transparent border border-gold/15 mb-4">
           <BookOpen className="size-4 text-gold mt-0.5 shrink-0" />
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Cette section présente les <strong className="text-foreground">synthèses et points clés</strong> de chaque chapitre.
-            Pour une lecture approfondie, rendez-vous dans le <strong className="text-foreground">mode Lecteur</strong> via les liens ci-dessous.
+            Cliquez sur un cours pour voir sa <strong className="text-foreground">synthèse et les notions clés</strong>.
+            Vous pourrez ensuite <strong className="text-foreground">lire le chapitre complet</strong> ou <strong className="text-foreground">tester vos connaissances</strong>.
           </p>
         </div>
 
         {/* Overall Progress */}
-        <Card className="glass-card">
+        <Card className="glass-card overflow-hidden">
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium">Progression globale</span>
@@ -788,7 +1069,7 @@ export default function LearnView() {
       </motion.div>
 
       {/* Lesson list with parent-child grouping */}
-      <div className="space-y-4 mb-8">
+      <div className="space-y-3 mb-8">
         <AnimatePresence>
           {topLevelChapters.map((chapter, index) => {
             const progress = progressData.find((p) => p.chapterId === chapter.id)
@@ -796,22 +1077,20 @@ export default function LearnView() {
 
             return (
               <div key={chapter.id} className="space-y-2">
-                <LessonCard
+                <LessonListCard
                   chapter={chapter}
                   progress={progress}
-                  onStartQuiz={handleStartQuiz}
-                  onReadChapter={handleReadChapter}
+                  onSelect={handleSelectCourse}
                   index={index}
                 />
                 {hasChildren && chapter.children!.map((child, childIdx) => {
                   const childProgress = progressData.find((p) => p.chapterId === child.id)
                   return (
-                    <LessonCard
+                    <LessonListCard
                       key={child.id}
                       chapter={{ ...child, _count: child._count ?? { quizzes: 0 } }}
                       progress={childProgress}
-                      onStartQuiz={handleStartQuiz}
-                      onReadChapter={handleReadChapter}
+                      onSelect={handleSelectCourse}
                       index={index + childIdx + 1}
                       isSubChapter
                     />
